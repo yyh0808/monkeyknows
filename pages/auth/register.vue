@@ -3,49 +3,265 @@ const auth = useAuthStore()
 const form = reactive({
   username: '',
   email: '',
-  password: ''
+  password: '',
+  confirmPassword: '',
+  emailCode: ''
 })
 const loading = ref(false)
+const captchaVerified = ref(false)
+const captchaToken = ref('')
+const captchaRef = ref<{ reset: () => void } | null>(null)
+const error = ref('')
+const codeSent = ref(false)
+const codeSending = ref(false)
+const codeCountdown = ref(0)
+
+function onCaptchaSuccess(token: string) {
+  captchaVerified.value = true
+  captchaToken.value = token
+}
+
+function onCaptchaFail() {
+  captchaVerified.value = false
+  captchaToken.value = ''
+}
+
+// Send email verification code
+async function sendCode() {
+  if (!form.email || !captchaVerified.value) {
+    error.value = 'Please enter email and complete verification first'
+    return
+  }
+
+  codeSending.value = true
+  error.value = ''
+
+  try {
+    await $fetch('/api/auth/send-code', {
+      method: 'POST',
+      body: {
+        email: form.email,
+        captchaToken: captchaToken.value
+      }
+    })
+    codeSent.value = true
+    // Start countdown
+    codeCountdown.value = 60
+    const timer = setInterval(() => {
+      codeCountdown.value--
+      if (codeCountdown.value <= 0) {
+        clearInterval(timer)
+      }
+    }, 1000)
+  } catch (e: any) {
+    error.value = e.statusMessage || 'Failed to send verification code'
+  } finally {
+    codeSending.value = false
+  }
+}
 
 async function onSubmit() {
+  // Validate form
+  if (form.password !== form.confirmPassword) {
+    error.value = 'Passwords do not match'
+    return
+  }
+
+  if (form.password.length < 8) {
+    error.value = 'Password must be at least 8 characters'
+    return
+  }
+
+  if (!captchaVerified.value) {
+    error.value = 'Please complete the slider verification'
+    return
+  }
+
+  error.value = ''
   loading.value = true
+
   try {
-    await auth.register(form)
+    await auth.register({
+      username: form.username,
+      email: form.email,
+      password: form.password,
+      captchaToken: captchaToken.value,
+      emailCode: form.emailCode || undefined
+    })
     navigateTo('/')
-  } catch (error: any) {
-    alert(error.statusMessage || 'Registration failed')
+  } catch (e: any) {
+    error.value = e.statusMessage || e.message || 'Registration failed'
+    captchaRef.value?.reset()
+    captchaVerified.value = false
+    captchaToken.value = ''
   } finally {
     loading.value = false
   }
 }
+
+function loginWithGitHub() {
+  window.location.href = '/api/auth/oauth/github?redirect=/'
+}
+
+function loginWithGoogle() {
+  window.location.href = '/api/auth/oauth/google?redirect=/'
+}
 </script>
 
 <template>
-  <div class="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900">
-    <UCard class="w-full max-w-md">
+  <div class="flex items-center justify-center min-h-screen bg-zinc-50 dark:bg-zinc-950 px-4 py-8">
+    <UCard class="w-full max-w-md shadow-subtle">
       <template #header>
-        <h1 class="text-xl font-bold">Register</h1>
+        <h1 class="text-xl font-bold text-center text-zinc-900 dark:text-zinc-100 font-title">Create Account</h1>
       </template>
 
+      <!-- OAuth Buttons -->
+      <div class="space-y-3 mb-6">
+        <UButton
+          block
+          color="gray"
+          variant="outline"
+          size="lg"
+          @click="loginWithGitHub"
+        >
+          <template #leading>
+            <UIcon name="i-simple-icons-github" class="w-5 h-5" />
+          </template>
+          Continue with GitHub
+        </UButton>
+
+        <UButton
+          block
+          color="gray"
+          variant="outline"
+          size="lg"
+          @click="loginWithGoogle"
+        >
+          <template #leading>
+            <UIcon name="i-simple-icons-google" class="w-5 h-5" />
+          </template>
+          Continue with Google
+        </UButton>
+      </div>
+
+      <!-- Divider -->
+      <div class="relative my-6">
+        <div class="absolute inset-0 flex items-center">
+          <div class="w-full border-t border-zinc-200 dark:border-zinc-700"></div>
+        </div>
+        <div class="relative flex justify-center text-sm">
+          <span class="px-2 bg-white dark:bg-zinc-900 text-zinc-500">Or create with email</span>
+        </div>
+      </div>
+
+      <!-- Error Alert -->
+      <UAlert
+        v-if="error"
+        color="red"
+        variant="soft"
+        class="mb-4"
+        :title="error"
+        icon="i-heroicons-exclamation-circle"
+      />
+
       <form @submit.prevent="onSubmit" class="space-y-4">
-        <UFormGroup label="Username" name="username">
-          <UInput v-model="form.username" required />
+        <UFormGroup label="Username" name="username" hint="3-20 characters, alphanumeric only">
+          <UInput
+            v-model="form.username"
+            placeholder="your_username"
+            icon="i-heroicons-user"
+            required
+            pattern="^[a-zA-Z0-9_]{3,20}$"
+          />
         </UFormGroup>
 
         <UFormGroup label="Email" name="email">
-          <UInput v-model="form.email" type="email" required />
+          <UInput
+            v-model="form.email"
+            type="email"
+            placeholder="your@email.com"
+            icon="i-heroicons-envelope"
+            required
+          />
         </UFormGroup>
 
-        <UFormGroup label="Password" name="password">
-          <UInput v-model="form.password" type="password" required />
+        <UFormGroup label="Password" name="password" hint="At least 8 characters">
+          <UInput
+            v-model="form.password"
+            type="password"
+            placeholder="Create a password"
+            icon="i-heroicons-lock-closed"
+            required
+            minlength="8"
+          />
         </UFormGroup>
 
-        <UButton type="submit" block :loading="loading">Register</UButton>
+        <UFormGroup label="Confirm Password" name="confirmPassword">
+          <UInput
+            v-model="form.confirmPassword"
+            type="password"
+            placeholder="Confirm your password"
+            icon="i-heroicons-lock-closed"
+            required
+          />
+        </UFormGroup>
+
+        <!-- Slider Captcha -->
+        <UFormGroup label="Verification" name="captcha">
+          <AuthSliderCaptcha
+            ref="captchaRef"
+            v-model="captchaVerified"
+            @success="onCaptchaSuccess"
+            @fail="onCaptchaFail"
+          />
+        </UFormGroup>
+
+        <!-- Email Verification Code (Optional) -->
+        <UFormGroup label="Email Verification Code" name="emailCode" hint="Optional">
+          <div class="flex gap-2">
+            <UInput
+              v-model="form.emailCode"
+              placeholder="6-digit code"
+              class="flex-1"
+              maxlength="6"
+            />
+            <UButton
+              type="button"
+              color="gray"
+              :loading="codeSending"
+              :disabled="!captchaVerified || !form.email || codeCountdown > 0"
+              @click="sendCode"
+            >
+              {{ codeCountdown > 0 ? `${codeCountdown}s` : 'Send Code' }}
+            </UButton>
+          </div>
+        </UFormGroup>
+
+        <UButton
+          type="submit"
+          block
+          size="lg"
+          color="black"
+          :loading="loading"
+          :disabled="!captchaVerified"
+        >
+          Create Account
+        </UButton>
+
+        <p class="text-xs text-zinc-500 text-center">
+          By creating an account, you agree to our
+          <NuxtLink to="/terms" class="text-zinc-700 dark:text-zinc-300 hover:underline">Terms of Service</NuxtLink>
+          and
+          <NuxtLink to="/privacy" class="text-zinc-700 dark:text-zinc-300 hover:underline">Privacy Policy</NuxtLink>
+        </p>
       </form>
 
       <template #footer>
-        <p class="text-sm text-center">
-          Already have an account? <NuxtLink to="/auth/login" class="text-primary hover:underline">Login</NuxtLink>
+        <p class="text-sm text-center text-zinc-600 dark:text-zinc-400">
+          Already have an account?
+          <NuxtLink to="/auth/login" class="text-zinc-900 dark:text-zinc-100 font-medium hover:underline">
+            Login
+          </NuxtLink>
         </p>
       </template>
     </UCard>

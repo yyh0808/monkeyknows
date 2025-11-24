@@ -41,7 +41,7 @@ watch(results, (newResults) => {
   <div class="min-h-screen bg-gray-50 dark:bg-gray-950 py-12">
     <UContainer>
       <div class="max-w-2xl mx-auto mb-12">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6 text-center">Search Wiki</h1>
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6 text-center font-title">Search Wiki</h1>
         <div class="flex gap-2">
           <UInput
             v-model="query"
@@ -68,7 +68,7 @@ watch(results, (newResults) => {
         <UCard v-for="entry in results" :key="(entry as any).slug" class="hover:ring-2 hover:ring-primary-500 transition-all">
           <template #header>
             <NuxtLink :to="`/wiki/${(entry as any).slug}`" class="block">
-              <h3 class="text-xl font-bold text-primary-600 dark:text-primary-400 hover:underline">{{ (entry as any).title }}</h3>
+              <h3 class="text-xl font-bold text-primary-600 dark:text-primary-400 hover:underline font-title">{{ (entry as any).title }}</h3>
             </NuxtLink>
           </template>
           <p class="text-gray-600 dark:text-gray-300 line-clamp-2 mb-3">{{ (entry as any).excerpt || 'No description available.' }}</p>

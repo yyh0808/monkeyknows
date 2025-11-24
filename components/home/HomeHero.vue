@@ -26,7 +26,7 @@ onMounted(() => {
     </div>
 
     <UContainer class="text-center relative z-10">
-      <h1 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl mb-4">
+      <h1 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl mb-4 font-title">
         Monkey Knows <span class="text-primary-500">Wiki</span>
       </h1>
       <p class="text-base leading-7 text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">

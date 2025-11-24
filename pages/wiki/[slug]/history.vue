@@ -27,7 +27,7 @@ function formatDate(date: string) {
 <template>
   <div class="max-w-4xl mx-auto">
     <div class="flex items-center justify-between mb-6">
-      <h1 class="text-3xl font-bold">History: {{ slug }}</h1>
+      <h1 class="text-3xl font-bold font-title">History: {{ slug }}</h1>
       <UButton :to="`/wiki/${slug}`" icon="i-heroicons-arrow-left" variant="ghost">Back to Entry</UButton>
     </div>
 

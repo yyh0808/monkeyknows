@@ -6,7 +6,7 @@
         <div class="md:col-span-1">
           <div class="flex items-center gap-2 mb-4">
             <UIcon name="i-heroicons-book-open" class="w-8 h-8 text-primary" />
-            <span class="text-lg font-bold">Monkey Knows Wiki</span>
+            <span class="text-lg font-bold font-title">Monkey Knows Wiki</span>
           </div>
           <p class="text-sm text-gray-600 dark:text-gray-400">
             The developer encyclopedia that even a monkey can understand.
@@ -15,7 +15,7 @@
 
         <!-- Quick Links -->
         <div>
-          <h3 class="font-semibold text-gray-900 dark:text-white mb-4">Quick Links</h3>
+          <h3 class="font-bold text-gray-900 dark:text-white mb-4 font-title">Quick Links</h3>
           <ul class="space-y-2">
             <li>
               <NuxtLink to="/categories" class="text-sm text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
@@ -42,7 +42,7 @@
 
         <!-- Resources -->
         <div>
-          <h3 class="font-semibold text-gray-900 dark:text-white mb-4">Resources</h3>
+          <h3 class="font-bold text-gray-900 dark:text-white mb-4 font-title">Resources</h3>
           <ul class="space-y-2">
             <li>
               <a href="#" class="text-sm text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
@@ -69,7 +69,7 @@
 
         <!-- Legal -->
         <div>
-          <h3 class="font-semibold text-gray-900 dark:text-white mb-4">Legal</h3>
+          <h3 class="font-bold text-gray-900 dark:text-white mb-4 font-title">Legal</h3>
           <ul class="space-y-2">
             <li>
               <NuxtLink to="/terms" class="text-sm text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">

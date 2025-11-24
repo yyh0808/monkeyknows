@@ -3,12 +3,36 @@ compatibility_date = "2024-01-01"
 
 # D1 Database binding for authentication
 [[d1_databases]]
-binding = "DB"  # This will be accessible as event.context.cloudflare.env.DB
+binding = "DB"  # event.context.cloudflare.env.DB
 database_name = "dev-wiki-auth"
-database_id = "YOUR_D1_DATABASE_ID"  # Replace with your actual D1 database ID after creating it
+database_id = "YOUR_D1_DATABASE_ID"  # Replace after: wrangler d1 create dev-wiki-auth
+
+# KV Namespaces for caching and temporary data
+[[kv_namespaces]]
+binding = "AUTH_KV"  # event.context.cloudflare.env.AUTH_KV
+id = "YOUR_KV_NAMESPACE_ID"  # Replace after: wrangler kv:namespace create AUTH_KV
+
+# Preview KV for local development
+[[kv_namespaces]]
+binding = "AUTH_KV"
+id = "YOUR_KV_PREVIEW_ID"  # Replace after: wrangler kv:namespace create AUTH_KV --preview
+preview_id = "YOUR_KV_PREVIEW_ID"
 
 # Environment variables for runtime configuration
 [vars]
 AUTH_DB_TYPE = "d1"
 CONTENT_DB_TYPE = "mongodb"
-# Note: Add MONGODB_URI and JWT_SECRET as secrets using: wrangler secret put MONGODB_URI
+# Token expiration settings (in seconds)
+ACCESS_TOKEN_EXPIRES = "900"        # 15 minutes
+REFRESH_TOKEN_EXPIRES = "604800"    # 7 days
+EMAIL_CODE_EXPIRES = "600"          # 10 minutes
+OAUTH_STATE_EXPIRES = "600"         # 10 minutes
+
+# Secrets (add via: wrangler secret put <NAME>)
+# - JWT_SECRET: Secret key for signing JWT tokens
+# - MONGODB_URI: MongoDB connection string
+# - GITHUB_CLIENT_ID: GitHub OAuth client ID
+# - GITHUB_CLIENT_SECRET: GitHub OAuth client secret
+# - GOOGLE_CLIENT_ID: Google OAuth client ID
+# - GOOGLE_CLIENT_SECRET: Google OAuth client secret
+# - RESEND_API_KEY: Resend API key for sending emails

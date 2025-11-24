@@ -1,3 +1,245 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    /* ==========================================
+     * Space Mono Font Family - Local Only
+     * Loaded from /public/fonts/
+     * Safari-compatible (no local() directives)
+     * ========================================== */
+
+    /* Regular (400) */
+    @font-face {
+        font-family: 'Space Mono';
+        src: url('/fonts/SpaceMono-Regular.ttf') format('truetype');
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+    }
+
+    /* Bold (700) */
+    @font-face {
+        font-family: 'Space Mono';
+        src: url('/fonts/SpaceMono-Bold.ttf') format('truetype');
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+    }
+
+    /* Italic (400) */
+    @font-face {
+        font-family: 'Space Mono';
+        src: url('/fonts/SpaceMono-Italic.ttf') format('truetype');
+        font-weight: 400;
+        font-style: italic;
+        font-display: swap;
+    }
+
+    /* Bold Italic (700) */
+    @font-face {
+        font-family: 'Space Mono';
+        src: url('/fonts/SpaceMono-BoldItalic.ttf') format('truetype');
+        font-weight: 700;
+        font-style: italic;
+        font-display: swap;
+    }
+
+    :root {
+        /* ============================================
+         * Brand/Primary Colors (Zinc - Dark Gray)
+         * Used for: buttons, links, focus states, accents
+         * ============================================ */
+        --color-brand: #71717a;
+        /* zinc-500 */
+        --color-brand-50: #fafafa;
+        /* zinc-50 */
+        --color-brand-100: #f4f4f5;
+        /* zinc-100 */
+        --color-brand-200: #e4e4e7;
+        /* zinc-200 */
+        --color-brand-300: #d4d4d8;
+        /* zinc-300 */
+        --color-brand-400: #a1a1aa;
+        /* zinc-400 */
+        --color-brand-500: #71717a;
+        /* zinc-500 */
+        --color-brand-600: #52525b;
+        /* zinc-600 */
+        --color-brand-700: #3f3f46;
+        /* zinc-700 */
+        --color-brand-800: #27272a;
+        /* zinc-800 */
+        --color-brand-900: #18181b;
+        /* zinc-900 */
+        --color-brand-950: #09090b;
+        /* zinc-950 */
+
+        /* ============================================
+         * Surface Colors (Backgrounds)
+         * ============================================ */
+        --color-surface: #ffffff;
+        /* Main background */
+        --color-surface-secondary: #fafafa;
+        /* Cards, modals */
+        --color-surface-tertiary: #f4f4f5;
+        /* Hover states */
+
+        /* ============================================
+         * Content Colors (Text)
+         * ============================================ */
+        --color-content: #18181b;
+        /* Primary text - zinc-900 */
+        --color-content-secondary: #52525b;
+        /* Secondary text - zinc-600 */
+        --color-content-tertiary: #a1a1aa;
+        /* Muted text - zinc-400 */
+
+        /* ============================================
+         * Border Colors
+         * ============================================ */
+        --color-border: #e4e4e7;
+        /* Default border - zinc-200 */
+        --color-border-secondary: #d4d4d8;
+        /* Hover border - zinc-300 */
+    }
+
+    /* ============================================
+     * Dark Mode Overrides
+     * ============================================ */
+    .dark {
+        --color-brand: #a1a1aa;
+        /* zinc-400 - lighter in dark mode */
+        --color-brand-50: #09090b;
+        --color-brand-100: #18181b;
+        --color-brand-200: #27272a;
+        --color-brand-300: #3f3f46;
+        --color-brand-400: #52525b;
+        --color-brand-500: #71717a;
+        --color-brand-600: #a1a1aa;
+        --color-brand-700: #d4d4d8;
+        --color-brand-800: #e4e4e7;
+        --color-brand-900: #f4f4f5;
+        --color-brand-950: #fafafa;
+
+        --color-surface: #09090b;
+        /* zinc-950 */
+        --color-surface-secondary: #18181b;
+        /* zinc-900 */
+        --color-surface-tertiary: #27272a;
+        /* zinc-800 */
+
+        --color-content: #fafafa;
+        /* zinc-50 */
+        --color-content-secondary: #a1a1aa;
+        /* zinc-400 */
+        --color-content-tertiary: #52525b;
+        /* zinc-600 */
+
+        --color-border: #27272a;
+        /* zinc-800 */
+        --color-border-secondary: #3f3f46;
+        /* zinc-700 */
+    }
+
+    /* ============================================
+     * Base Element Styles
+     * ============================================ */
+    html {
+        @apply antialiased;
+    }
+
+    body {
+        @apply bg-surface text-content;
+        font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    /* Smooth scrolling */
+    html {
+        scroll-behavior: smooth;
+    }
+
+    /* Selection highlight */
+    ::selection {
+        @apply bg-brand-200 dark:bg-brand-700;
+    }
+
+    /* Focus outline style */
+    *:focus-visible {
+        @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-surface;
+    }
+}
+
+@layer components {
+    /* ============================================
+     * Custom Component Classes
+     * Use these for consistent styling across the app
+     * ============================================ */
+
+    /* Primary button style */
+    .btn-primary {
+        @apply bg-brand-800 hover:bg-brand-700 text-white dark:bg-brand-200 dark:hover:bg-brand-300 dark:text-brand-900 transition-colors duration-150;
+    }
+
+    /* Secondary/outline button */
+    .btn-secondary {
+        @apply bg-transparent border border-brand-300 text-brand-700 hover:bg-brand-50 dark:border-brand-600 dark:text-brand-300 dark:hover:bg-brand-800 transition-colors duration-150;
+    }
+
+    /* Ghost button (no border) */
+    .btn-ghost {
+        @apply bg-transparent text-brand-600 hover:bg-brand-100 dark:text-brand-400 dark:hover:bg-brand-800 transition-colors duration-150;
+    }
+
+    /* Card container */
+    .card {
+        @apply bg-surface-secondary rounded-lg border border-border dark:bg-surface-secondary dark:border-border;
+    }
+
+    /* Input field */
+    .input-field {
+        @apply bg-surface border border-border rounded-md px-3 py-2 text-content placeholder:text-content-tertiary focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:bg-surface-secondary dark:border-border;
+    }
+
+    /* Badge/Tag */
+    .badge {
+        @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-100 text-brand-800 dark:bg-brand-800 dark:text-brand-200;
+    }
+
+    /* Link style */
+    .link {
+        @apply text-brand-600 hover:text-brand-800 underline-offset-4 hover:underline dark:text-brand-400 dark:hover:text-brand-200 transition-colors duration-150;
+    }
+
+    /* Divider */
+    .divider {
+        @apply border-t border-border;
+    }
+}
+
+@layer utilities {
+    /* ============================================
+     * Custom Utility Classes
+     * ============================================ */
+
+    /* Text gradient (for special headings) */
+    .text-gradient {
+        @apply bg-gradient-to-r from-brand-600 to-brand-800 dark:from-brand-400 dark:to-brand-200 bg-clip-text text-transparent;
+    }
+
+    /* Subtle shadow */
+    .shadow-subtle {
+        box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.03),
+            0 1px 3px 0 rgb(0 0 0 / 0.06);
+    }
+
+    .dark .shadow-subtle {
+        box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.2),
+            0 1px 3px 0 rgb(0 0 0 / 0.3);
+    }
+
+    /* Glow effect for dark mode */
+    .glow {
+        @apply dark:shadow-[0_0_15px_rgba(161, 161, 170, 0.15)];
+    }
+}

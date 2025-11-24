@@ -11,10 +11,31 @@ export default defineNuxtConfig({
     },
   },
   runtimeConfig: {
+    // Server-only secrets
     jwtSecret: process.env.JWT_SECRET,
     authDbType: process.env.AUTH_DB_TYPE || 'sqlite',
     authDbPath: process.env.AUTH_DB_PATH || './auth.db',
     contentDbType: process.env.CONTENT_DB_TYPE || 'json',
     mongodbUri: process.env.MONGODB_URI,
+    // OAuth credentials
+    githubClientId: process.env.GITHUB_CLIENT_ID,
+    githubClientSecret: process.env.GITHUB_CLIENT_SECRET,
+    googleClientId: process.env.GOOGLE_CLIENT_ID,
+    googleClientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    // Email service
+    resendApiKey: process.env.RESEND_API_KEY,
+    // Public config (exposed to client)
+    public: {
+      accessTokenExpires: process.env.ACCESS_TOKEN_EXPIRES || '900',
+      refreshTokenExpires: process.env.REFRESH_TOKEN_EXPIRES || '604800',
+    }
+  },
+  fonts: {
+    families: [
+      {
+        name: 'Space Mono',
+        provider: 'none' // Using local files in /public/fonts/
+      }
+    ]
   }
 })

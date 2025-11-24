@@ -2,18 +2,27 @@ import { resolve } from 'node:path'
 import SQLiteAuthDb from './sqliteDb'
 import D1AuthDb from './d1Db'
 import MongoContentDb from './mongoDb'
-import type { User } from './sqliteDb'
+import type { User, RefreshToken } from './sqliteDb'
 import type { Entry, Version } from './mongoDb'
 import type { D1Database } from './d1Db'
 import { db } from './jsonDb'
 
 // Auth Database Interface
-interface AuthDatabase {
+export interface AuthDatabase {
     users: {
         findOne: (predicate: (u: User) => boolean) => Promise<User | null>
         findById: (id: string) => Promise<User | null>
+        findByEmail?: (email: string) => Promise<User | null>
+        findByUsername?: (username: string) => Promise<User | null>
         create: (user: Partial<User>) => Promise<User>
         update: (id: string, updates: Partial<User>) => Promise<User | null>
+        updateLastLogin?: (id: string) => Promise<void>
+    }
+    refreshTokens?: {
+        create: (token: Partial<RefreshToken>) => Promise<RefreshToken>
+        findByHash: (tokenHash: string) => Promise<(RefreshToken & { user: User }) | null>
+        revoke: (tokenHash: string) => Promise<void>
+        revokeAllForUser: (userId: string) => Promise<void>
     }
 }
 
@@ -46,11 +55,11 @@ class JsonDbAdapter implements ContentDatabase {
     }
 }
 
-let authDbInstance: AuthDatabase | null = null
+let authDbInstance: SQLiteAuthDb | null = null
 let contentDbInstance: ContentDatabase | null = null
 
-// Initialize Auth Database
-function getAuthDb(): AuthDatabase {
+// Initialize Auth Database (SQLite for local dev)
+function getAuthDb(): SQLiteAuthDb {
     if (authDbInstance) return authDbInstance
 
     const config = useRuntimeConfig()
@@ -59,13 +68,13 @@ function getAuthDb(): AuthDatabase {
     if (authDbType === 'd1') {
         // In Cloudflare Workers/Pages environment
         // The D1 database will be available via the event context
-        // This will be handled in the API routes directly
-        throw new Error('D1 database must be accessed via event context')
-    } else {
-        // SQLite for local development
-        const dbPath = config.authDbPath || resolve(process.cwd(), 'auth.db')
-        authDbInstance = new SQLiteAuthDb(dbPath)
+        // Return null and let the caller use getD1AuthDb instead
+        throw new Error('D1 database must be accessed via event context. Use getD1AuthDb(event) instead.')
     }
+
+    // SQLite for local development
+    const dbPath = config.authDbPath || resolve(process.cwd(), 'auth.db')
+    authDbInstance = new SQLiteAuthDb(dbPath)
 
     return authDbInstance
 }
@@ -92,17 +101,33 @@ function getContentDb(): ContentDatabase {
 }
 
 // Helper to get D1 auth database from event context (for Cloudflare)
-function getD1AuthDb(event: any): AuthDatabase | null {
+function getD1AuthDb(event: any): D1Database | null {
     // In Cloudflare environment, D1 database is bound to event.context.cloudflare.env.DB
     if (event?.context?.cloudflare?.env?.DB) {
-        const d1Database = event.context.cloudflare.env.DB as D1Database
-        return new D1AuthDb(d1Database)
+        return event.context.cloudflare.env.DB as D1Database
     }
     return null
 }
 
+// Safe getter that doesn't throw (for use in API handlers)
+function getSafeAuthDb(): SQLiteAuthDb | null {
+    try {
+        return getAuthDb()
+    } catch {
+        return null
+    }
+}
+
 // Export the database instances
-export const authDb = getAuthDb()
+export const authDb = getSafeAuthDb() || {
+    users: {
+        findOne: async () => null,
+        findById: async () => null,
+        create: async () => { throw new Error('Auth DB not available') },
+        update: async () => null
+    }
+} as unknown as SQLiteAuthDb
+
 export const contentDb = getContentDb()
 
 // Helper to get all entries (for search/listing)
@@ -113,5 +138,5 @@ export async function getEntries(): Promise<Entry[]> {
 }
 
 // Export types and helpers
-export type { AuthDatabase, ContentDatabase, User, Entry, Version }
-export { getD1AuthDb }
+export type { AuthDatabase, ContentDatabase, User, Entry, Version, RefreshToken }
+export { getD1AuthDb, getAuthDb, getSafeAuthDb }

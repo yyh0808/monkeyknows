@@ -16,7 +16,7 @@ const { data: entries, pending } = await useFetch(`/api/entries/search`, {
     <UContainer>
       <div class="mb-8">
         <UButton to="/categories" variant="ghost" icon="i-heroicons-arrow-left" class="mb-4">Back to Categories</UButton>
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-3 font-title">
           <UIcon name="i-heroicons-folder" class="text-primary-500" />
           {{ categoryTitle }}
         </h1>
@@ -32,7 +32,7 @@ const { data: entries, pending } = await useFetch(`/api/entries/search`, {
           <div class="flex justify-between items-start">
             <div>
               <NuxtLink :to="`/wiki/${entry.slug}`">
-                <h3 class="text-lg font-bold text-gray-900 dark:text-white hover:text-primary-500">{{ entry.title }}</h3>
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white hover:text-primary-500 font-title">{{ entry.title }}</h3>
               </NuxtLink>
               <p class="text-gray-600 dark:text-gray-400 text-sm mt-1 line-clamp-2">{{ entry.excerpt }}</p>
             </div>

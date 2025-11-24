@@ -162,7 +162,7 @@ watch(isHomePage, () => {
 <template>
   <header class="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
     <div ref="navbarContainerRef" class="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
-      <NuxtLink to="/" class="text-xl font-bold flex items-center gap-2 flex-shrink-0">
+      <NuxtLink to="/" class="text-xl font-bold flex items-center gap-2 flex-shrink-0 font-title">
         <UIcon name="i-heroicons-book-open" class="w-8 h-8 text-primary" />
         Monkey Knows Wiki
       </NuxtLink>

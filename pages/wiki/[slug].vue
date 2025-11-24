@@ -28,7 +28,7 @@ const renderedContent = computed(() => {
         <!-- Main Content -->
         <article class="lg:col-span-3 bg-white dark:bg-gray-900 rounded-lg shadow-sm p-6">
           <!-- Title -->
-          <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">
+          <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-3 font-title">
             {{ (entry as any).title }}
           </h1>
 
@@ -51,10 +51,10 @@ const renderedContent = computed(() => {
 
           <!-- Content with compact wiki styling -->
           <div class="prose prose-sm dark:prose-invert max-w-none
-            prose-headings:font-semibold
-            prose-h1:text-xl prose-h1:mt-6 prose-h1:mb-3 prose-h1:border-b prose-h1:border-gray-200 prose-h1:pb-2
-            prose-h2:text-lg prose-h2:mt-5 prose-h2:mb-2
-            prose-h3:text-base prose-h3:mt-4 prose-h3:mb-2
+            prose-headings:font-title
+            prose-h1:text-xl prose-h1:mt-6 prose-h1:mb-3 prose-h1:border-b prose-h1:border-gray-200 prose-h1:pb-2 prose-h1:font-bold
+            prose-h2:text-lg prose-h2:mt-5 prose-h2:mb-2 prose-h2:font-bold
+            prose-h3:text-base prose-h3:mt-4 prose-h3:mb-2 prose-h3:font-bold
             prose-p:text-sm prose-p:leading-relaxed prose-p:my-2
             prose-li:text-sm prose-li:my-0.5
             prose-ul:my-2 prose-ol:my-2
@@ -63,6 +63,7 @@ const renderedContent = computed(() => {
             prose-blockquote:text-sm prose-blockquote:my-3
             prose-a:text-primary-600 prose-a:no-underline hover:prose-a:underline
             prose-strong:font-semibold
+            prose-em:italic
             prose-table:text-sm
             prose-img:rounded-lg prose-img:my-3">
             <div v-html="renderedContent"></div>
@@ -88,7 +89,7 @@ const renderedContent = computed(() => {
           <!-- Info Box -->
           <UCard>
             <template #header>
-              <h3 class="text-sm font-bold">Project Info</h3>
+              <h3 class="text-sm font-bold font-title">Project Info</h3>
             </template>
             
             <div class="space-y-3 text-xs">
@@ -148,7 +149,7 @@ const renderedContent = computed(() => {
           <!-- Links -->
           <UCard>
             <template #header>
-              <h3 class="text-sm font-bold">Resources</h3>
+              <h3 class="text-sm font-bold font-title">Resources</h3>
             </template>
             
             <div class="space-y-2">
@@ -197,7 +198,7 @@ const renderedContent = computed(() => {
           <!-- User Reviews (if any) -->
           <UCard v-if="(entry as any).userProjectReviews?.length">
             <template #header>
-              <h3 class="text-sm font-bold">User Reviews</h3>
+              <h3 class="text-sm font-bold font-title">User Reviews</h3>
             </template>
             
             <div class="space-y-3">

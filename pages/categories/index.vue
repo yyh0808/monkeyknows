@@ -16,7 +16,7 @@ const categories = [
   <div class="min-h-screen bg-gray-50 dark:bg-gray-950 py-12">
     <UContainer>
       <div class="text-center mb-12">
-        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">Wiki Categories</h1>
+        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4 font-title">Wiki Categories</h1>
         <p class="text-xl text-gray-600 dark:text-gray-400">Browse documentation by topic</p>
       </div>
 
@@ -33,7 +33,7 @@ const categories = [
                 <UIcon :name="category.icon" class="w-8 h-8" />
               </div>
               <div>
-                <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-1 group-hover:text-primary-600 dark:group-hover:text-primary-400">
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-1 group-hover:text-primary-600 dark:group-hover:text-primary-400 font-title">
                   {{ category.name }}
                 </h3>
                 <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">{{ category.count }} entries</p>

@@ -29,7 +29,7 @@ tags.sort((a, b) => b.count - a.count)
   <div class="min-h-screen bg-gray-50 dark:bg-gray-950 py-12">
     <UContainer>
       <div class="text-center mb-12">
-        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">Browse Tags</h1>
+        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4 font-title">Browse Tags</h1>
         <p class="text-xl text-gray-600 dark:text-gray-400">Explore content by keywords</p>
       </div>
 

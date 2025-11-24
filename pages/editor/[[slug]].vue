@@ -59,7 +59,7 @@ async function save() {
 
 <template>
   <div class="max-w-4xl mx-auto">
-    <h1 class="text-3xl font-bold mb-6">{{ slug ? 'Edit Entry' : 'New Entry' }}</h1>
+    <h1 class="text-3xl font-bold mb-6 font-title">{{ slug ? 'Edit Entry' : 'New Entry' }}</h1>
     
     <div class="space-y-4">
       <UFormGroup label="Title">

@@ -5,43 +5,168 @@ const form = reactive({
   password: ''
 })
 const loading = ref(false)
+const captchaVerified = ref(false)
+const captchaToken = ref('')
+const captchaRef = ref<{ reset: () => void } | null>(null)
+const error = ref('')
+
+function onCaptchaSuccess(token: string) {
+  captchaVerified.value = true
+  captchaToken.value = token
+}
+
+function onCaptchaFail() {
+  captchaVerified.value = false
+  captchaToken.value = ''
+}
 
 async function onSubmit() {
+  if (!captchaVerified.value) {
+    error.value = 'Please complete the slider verification'
+    return
+  }
+
+  error.value = ''
   loading.value = true
+
   try {
-    await auth.login(form)
+    await auth.login({
+      ...form,
+      captchaToken: captchaToken.value
+    })
     navigateTo('/')
-  } catch (error: any) {
-    alert(error.statusMessage || 'Login failed')
+  } catch (e: any) {
+    error.value = e.statusMessage || e.message || 'Login failed'
+    // Reset captcha on error
+    captchaRef.value?.reset()
+    captchaVerified.value = false
+    captchaToken.value = ''
   } finally {
     loading.value = false
   }
 }
+
+function loginWithGitHub() {
+  window.location.href = '/api/auth/oauth/github?redirect=/'
+}
+
+function loginWithGoogle() {
+  window.location.href = '/api/auth/oauth/google?redirect=/'
+}
 </script>
 
 <template>
-  <div class="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900">
-    <UCard class="w-full max-w-md">
+  <div class="flex items-center justify-center min-h-screen bg-zinc-50 dark:bg-zinc-950 px-4">
+    <UCard class="w-full max-w-md shadow-subtle">
       <template #header>
-        <h1 class="text-xl font-bold">Login</h1>
+        <h1 class="text-xl font-bold text-center text-zinc-900 dark:text-zinc-100 font-title">Login</h1>
       </template>
 
+      <!-- OAuth Buttons -->
+      <div class="space-y-3 mb-6">
+        <UButton
+          block
+          color="gray"
+          variant="outline"
+          size="lg"
+          @click="loginWithGitHub"
+        >
+          <template #leading>
+            <UIcon name="i-simple-icons-github" class="w-5 h-5" />
+          </template>
+          Continue with GitHub
+        </UButton>
+
+        <UButton
+          block
+          color="gray"
+          variant="outline"
+          size="lg"
+          @click="loginWithGoogle"
+        >
+          <template #leading>
+            <UIcon name="i-simple-icons-google" class="w-5 h-5" />
+          </template>
+          Continue with Google
+        </UButton>
+      </div>
+
+      <!-- Divider -->
+      <div class="relative my-6">
+        <div class="absolute inset-0 flex items-center">
+          <div class="w-full border-t border-zinc-200 dark:border-zinc-700"></div>
+        </div>
+        <div class="relative flex justify-center text-sm">
+          <span class="px-2 bg-white dark:bg-zinc-900 text-zinc-500">Or continue with email</span>
+        </div>
+      </div>
+
+      <!-- Error Alert -->
+      <UAlert
+        v-if="error"
+        color="red"
+        variant="soft"
+        class="mb-4"
+        :title="error"
+        icon="i-heroicons-exclamation-circle"
+      />
+
       <form @submit.prevent="onSubmit" class="space-y-4">
-        <UFormGroup label="Email" name="email">
-          <UInput v-model="form.email" type="email" required />
+        <UFormGroup label="Email or Username" name="email">
+          <UInput
+            v-model="form.email"
+            placeholder="your@email.com"
+            icon="i-heroicons-envelope"
+            required
+          />
         </UFormGroup>
 
         <UFormGroup label="Password" name="password">
-          <UInput v-model="form.password" type="password" required />
+          <UInput
+            v-model="form.password"
+            type="password"
+            placeholder="Enter your password"
+            icon="i-heroicons-lock-closed"
+            required
+          />
         </UFormGroup>
 
-        <UButton type="submit" block :loading="loading">Login</UButton>
+        <!-- Slider Captcha -->
+        <UFormGroup label="Verification" name="captcha">
+          <AuthSliderCaptcha
+            ref="captchaRef"
+            v-model="captchaVerified"
+            @success="onCaptchaSuccess"
+            @fail="onCaptchaFail"
+          />
+        </UFormGroup>
+
+        <UButton
+          type="submit"
+          block
+          size="lg"
+          color="black"
+          :loading="loading"
+          :disabled="!captchaVerified"
+        >
+          Login
+        </UButton>
       </form>
 
       <template #footer>
-        <p class="text-sm text-center">
-          Don't have an account? <NuxtLink to="/auth/register" class="text-primary hover:underline">Register</NuxtLink>
-        </p>
+        <div class="space-y-2 text-center">
+          <p class="text-sm text-zinc-600 dark:text-zinc-400">
+            Don't have an account?
+            <NuxtLink to="/auth/register" class="text-zinc-900 dark:text-zinc-100 font-medium hover:underline">
+              Register
+            </NuxtLink>
+          </p>
+          <p class="text-sm">
+            <NuxtLink to="/auth/forgot-password" class="text-zinc-500 hover:underline">
+              Forgot password?
+            </NuxtLink>
+          </p>
+        </div>
       </template>
     </UCard>
   </div>

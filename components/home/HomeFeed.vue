@@ -65,7 +65,7 @@ const categories = [
           >
             <UCard class="h-full hover:ring-2 hover:ring-primary-500 transition-all hover:-translate-y-0.5">
               <div class="space-y-2">
-                <h3 class="text-sm font-semibold text-gray-900 dark:text-white line-clamp-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 min-h-[2.5rem]">
+                <h3 class="text-sm font-bold text-gray-900 dark:text-white line-clamp-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 min-h-[2.5rem] font-title">
                   {{ entry.title }}
                 </h3>
                 <p class="text-xs text-gray-600 dark:text-gray-400 line-clamp-2">
@@ -101,7 +101,7 @@ const categories = [
             <UCard class="h-full hover:ring-2 hover:ring-primary-500 transition-all hover:-translate-y-0.5">
               <div class="space-y-2">
                 <div class="flex items-start justify-between gap-2">
-                  <h3 class="text-sm font-semibold text-gray-900 dark:text-white line-clamp-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 flex-1 min-h-[2.5rem]">
+                  <h3 class="text-sm font-bold text-gray-900 dark:text-white line-clamp-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 flex-1 min-h-[2.5rem] font-title">
                     {{ entry.title }}
                   </h3>
                   <UBadge color="primary" variant="soft" size="xs" class="flex-shrink-0">
@@ -133,7 +133,7 @@ const categories = [
                   <UIcon :name="category.icon" class="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 class="font-bold text-gray-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400">
+                  <h3 class="font-bold text-gray-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 font-title">
                     {{ category.name }}
                   </h3>
                   <p class="text-xs text-gray-500 dark:text-gray-400">{{ category.count }} entries</p>
