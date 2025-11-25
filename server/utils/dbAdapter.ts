@@ -2,7 +2,7 @@ import { resolve } from 'node:path'
 import SQLiteAuthDb from './sqliteDb'
 import D1AuthDb from './d1Db'
 import MongoContentDb from './mongoDb'
-import type { User, RefreshToken } from './sqliteDb'
+import type { User, RefreshToken, UserPR } from './sqliteDb'
 import type { Entry, Version } from './mongoDb'
 import type { D1Database } from './d1Db'
 import { db } from './jsonDb'
@@ -23,6 +23,10 @@ export interface AuthDatabase {
         findByHash: (tokenHash: string) => Promise<(RefreshToken & { user: User }) | null>
         revoke: (tokenHash: string) => Promise<void>
         revokeAllForUser: (userId: string) => Promise<void>
+    }
+    userPrs?: {
+        create: (pr: Partial<UserPR>) => Promise<UserPR>
+        findByUserId: (userId: string) => Promise<UserPR[]>
     }
 }
 
@@ -109,6 +113,15 @@ function getD1AuthDb(event: any): D1Database | null {
     return null
 }
 
+// Helper to get unified AuthDatabase from event (D1 or SQLite)
+function getAuthDbFromEvent(event: any): AuthDatabase {
+    const d1 = getD1AuthDb(event)
+    if (d1) {
+        return new D1AuthDb(d1) as unknown as AuthDatabase
+    }
+    return authDb
+}
+
 // Safe getter that doesn't throw (for use in API handlers)
 function getSafeAuthDb(): SQLiteAuthDb | null {
     try {
@@ -138,5 +151,5 @@ export async function getEntries(): Promise<Entry[]> {
 }
 
 // Export types and helpers
-export type { AuthDatabase, ContentDatabase, User, Entry, Version, RefreshToken }
-export { getD1AuthDb, getAuthDb, getSafeAuthDb }
+export type { ContentDatabase, User, Entry, Version, RefreshToken, UserPR }
+export { getD1AuthDb, getAuthDb, getSafeAuthDb, getAuthDbFromEvent }

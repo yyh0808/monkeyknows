@@ -31,6 +31,17 @@ export interface RefreshToken {
     last_used_at: string | null
 }
 
+export interface UserPR {
+    id: string
+    user_id: string
+    pr_number: number
+    pr_url: string
+    entry_slug: string
+    action_type: string
+    status: string
+    created_at: string
+}
+
 class SQLiteAuthDb {
     private db: Database.Database
 
@@ -185,9 +196,7 @@ class SQLiteAuthDb {
 
             const stmt = this.db.prepare(`
                 UPDATE users
-                SET username = ?, email = ?, password = ?, role = ?, avatar_url = ?,
-                    email_verified = ?, oauth_provider = ?, oauth_provider_id = ?,
-                    last_login_at = ?, login_count = ?, updated_at = ?
+                SET username = ?, email = ?, password = ?, role = ?, avatar_url = ?, email_verified = ?, oauth_provider = ?, oauth_provider_id = ?, last_login_at = ?, login_count = ?, updated_at = ?
                 WHERE id = ?
             `)
 
@@ -283,6 +292,44 @@ class SQLiteAuthDb {
         revokeAllForUser: async (userId: string): Promise<void> => {
             const stmt = this.db.prepare('UPDATE refresh_tokens SET revoked = 1 WHERE user_id = ?')
             stmt.run(userId)
+        }
+    }
+
+    userPrs = {
+        create: async (pr: Partial<UserPR>): Promise<UserPR> => {
+            const newPR: UserPR = {
+                id: randomUUID(),
+                user_id: pr.user_id!,
+                pr_number: pr.pr_number!,
+                pr_url: pr.pr_url!,
+                entry_slug: pr.entry_slug!,
+                action_type: pr.action_type!,
+                status: pr.status || 'open',
+                created_at: new Date().toISOString()
+            }
+
+            const stmt = this.db.prepare(`
+                INSERT INTO user_prs (id, user_id, pr_number, pr_url, entry_slug, action_type, status, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            `)
+
+            stmt.run(
+                newPR.id,
+                newPR.user_id,
+                newPR.pr_number,
+                newPR.pr_url,
+                newPR.entry_slug,
+                newPR.action_type,
+                newPR.status,
+                newPR.created_at
+            )
+
+            return newPR
+        },
+
+        findByUserId: async (userId: string): Promise<UserPR[]> => {
+            const stmt = this.db.prepare('SELECT * FROM user_prs WHERE user_id = ? ORDER BY created_at DESC')
+            return stmt.all(userId) as UserPR[]
         }
     }
 

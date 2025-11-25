@@ -21,6 +21,9 @@
 - **内容数据**：JSON 文件 (本地开发) / MongoDB (生产环境)
 
 详细架构说明请参阅 [数据库架构文档](./docs/DATABASE_ARCHITECTURE.md)
+测试账号
+Admin: <admin@example.com> / password
+User: <user@example.com> / password
 
 ## 📦 技术栈
 

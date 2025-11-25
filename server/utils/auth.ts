@@ -9,12 +9,20 @@ import type { H3Event } from 'h3'
 // =====================================================
 // Types
 // =====================================================
+
+// Stub for Cloudflare KVNamespace if not available globally
+interface KVNamespace {
+  get(key: string, options?: any): Promise<string | null>;
+  put(key: string, value: string, options?: any): Promise<void>;
+  delete(key: string): Promise<void>;
+}
+
 export interface User {
   id: string
   username: string
   email: string
   password: string | null
-  role: string
+  role: 'admin' | 'user'
   avatar_url: string | null
   email_verified: number
   oauth_provider: string | null
@@ -93,9 +101,9 @@ export function generateEmailCode(): string {
 export function getClientIP(event: H3Event): string {
   const headers = getHeaders(event)
   return headers['cf-connecting-ip'] ||
-         headers['x-forwarded-for']?.split(',')[0]?.trim() ||
-         headers['x-real-ip'] ||
-         '127.0.0.1'
+    headers['x-forwarded-for']?.split(',')[0]?.trim() ||
+    headers['x-real-ip'] ||
+    '127.0.0.1'
 }
 
 /**
@@ -322,12 +330,12 @@ export async function refreshTokenPair(
   const now = new Date().toISOString()
 
   // Find valid refresh token
-  const result = await db.prepare(`
+  const result = (await db.prepare(`
     SELECT rt.*, u.id as user_id, u.username, u.email, u.role, u.email_verified
     FROM refresh_tokens rt
     JOIN users u ON rt.user_id = u.id
     WHERE rt.token_hash = ? AND rt.revoked = 0 AND rt.expires_at > ?
-  `).bind(tokenHash, now).first()
+  `).bind(tokenHash, now).first()) as any
 
   if (!result) {
     return null
@@ -344,7 +352,7 @@ export async function refreshTokenPair(
     username: result.username as string,
     email: result.email as string,
     password: null,
-    role: result.role as string,
+    role: result.role as 'admin' | 'user',
     avatar_url: null,
     email_verified: result.email_verified as number,
     oauth_provider: null,
@@ -385,7 +393,7 @@ export async function cleanupExpiredTokens(db: D1Database): Promise<number> {
   const result = await db.prepare(`
     DELETE FROM refresh_tokens WHERE expires_at < ? OR revoked = 1
   `).bind(now).run()
-  return result.meta.changes || 0
+  return (result as any).meta.changes || 0
 }
 
 // =====================================================
@@ -494,6 +502,17 @@ export async function markEmailVerified(db: D1Database, userId: string): Promise
   await db.prepare(`
     UPDATE users SET email_verified = 1, updated_at = ? WHERE id = ?
   `).bind(now, userId).run()
+}
+
+// =====================================================
+// Admin Check
+// =====================================================
+
+/**
+ * Check if user is admin
+ */
+export function isAdmin(user: User): boolean {
+  return user.role === 'admin'
 }
 
 // =====================================================

@@ -51,23 +51,25 @@ onMounted(() => {
   })
 })
 
-const items = [
+// Get user initials for avatar
+const getUserInitials = (username?: string) => {
+  if (!username) return '?'
+  return username.charAt(0).toUpperCase()
+}
+
+const items = computed(() => [
   [{
     label: 'Profile',
-    avatar: {
-      src: 'https://avatars.githubusercontent.com/u/739984?v=4'
-    },
+    avatar: auth.user?.avatar_url
+      ? { src: auth.user.avatar_url }
+      : undefined,
+    chip: !auth.user?.avatar_url
+      ? { text: getUserInitials(auth.user?.username), color: 'primary' as const }
+      : undefined,
     click: () => {
-      router.push('/profile')
+      router.push('/user/profile')
     }
   }],
-  [{
-    label: 'Settings',
-    icon: 'i-heroicons-cog-8-tooth',
-    click: () => {
-      router.push('/settings')
-    }
-  }], 
   [{
     label: 'Sign out',
     icon: 'i-heroicons-arrow-left-on-rectangle',
@@ -76,7 +78,7 @@ const items = [
       router.push('/')
     }
   }]
-]
+])
 
 
 
@@ -227,8 +229,17 @@ watch(isHomePage, () => {
         />
 
         <template v-if="auth.user">
+           <UButton to="/editor" icon="i-heroicons-plus" color="primary" variant="soft" class="mr-2">Create Entry</UButton>
            <UDropdown :items="items" :popper="{ placement: 'bottom-start' }">
-            <UAvatar :alt="auth.user.username" />
+            <UAvatar
+              v-if="auth.user.avatar_url"
+              :src="auth.user.avatar_url"
+              :alt="auth.user.username"
+            />
+            <UAvatar
+              v-else
+              :alt="auth.user.username"
+            />
           </UDropdown>
         </template>
         <template v-else>

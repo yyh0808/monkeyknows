@@ -1,0 +1,126 @@
+name: Submit Wiki Entry to Backend
+
+on:
+  pull_request:
+    types: [closed]
+    paths:
+      - 'entries/**/*.json'
+
+jobs:
+  submit-to-backend:
+    # Only run if PR was merged (not just closed)
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+      
+      - name: Get changed files
+        id: changed-files
+        uses: tj-actions/changed-files@v41
+        with:
+          files: |
+            entries/**/*.json
+      
+      - name: Process merged PR
+        env:
+          BACKEND_API_URL: ${{ secrets.BACKEND_API_URL }}
+          GITHUB_WEBHOOK_SECRET: ${{ secrets.GITHUB_WEBHOOK_SECRET }}
+        run: |
+          echo "Processing PR #${{ github.event.pull_request.number }}"
+          echo "PR Labels: ${{ join(github.event.pull_request.labels.*.name, ', ') }}"
+          
+          # Check if this is a baseline PR (should skip backend submission)
+          if echo "${{ join(github.event.pull_request.labels.*.name, ' ') }}" | grep -q "status:baseline"; then
+            echo "Baseline PR detected - skipping backend submission"
+            exit 0
+          fi
+          
+          # Process each changed JSON file
+          for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
+            echo "Processing file: $file"
+            
+            if [ ! -f "$file" ]; then
+              echo "File not found, skipping: $file"
+              continue
+            fi
+            
+            # Read JSON content
+            JSON_CONTENT=$(cat "$file")
+            
+            # Determine action type from labels
+            ACTION_TYPE="unknown"
+            if echo "${{ join(github.event.pull_request.labels.*.name, ' ') }}" | grep -q "type:new-entry"; then
+              ACTION_TYPE="create"
+            elif echo "${{ join(github.event.pull_request.labels.*.name, ' ') }}" | grep -q "type:update-entry"; then
+              ACTION_TYPE="update"
+            fi
+            
+            echo "Action type: $ACTION_TYPE"
+            
+            # Prepare payload
+            PAYLOAD=$(jq -n \
+              --arg pr_number "${{ github.event.pull_request.number }}" \
+              --arg pr_url "${{ github.event.pull_request.html_url }}" \
+              --arg action "$ACTION_TYPE" \
+              --arg merged_by "${{ github.event.pull_request.merged_by.login }}" \
+              --argjson entry_data "$JSON_CONTENT" \
+              '{
+                pr_number: ($pr_number | tonumber),
+                pr_url: $pr_url,
+                action: $action,
+                merged_by: $merged_by,
+                entry_data: $entry_data,
+                merged_at: now | todate
+              }')
+            
+            echo "Payload prepared"
+            
+            # Submit to backend API
+            RESPONSE=$(curl -X POST \
+              -H "Content-Type: application/json" \
+              -H "X-GitHub-Webhook-Secret: $GITHUB_WEBHOOK_SECRET" \
+              -d "$PAYLOAD" \
+              -w "\n%{http_code}" \
+              "$BACKEND_API_URL/api/github/webhook")
+            
+            HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+            BODY=$(echo "$RESPONSE" | head -n-1)
+            
+            echo "Backend response code: $HTTP_CODE"
+            echo "Response body: $BODY"
+            
+            if [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 300 ]; then
+              echo "✅ Successfully submitted to backend"
+            else
+              echo "❌ Failed to submit to backend"
+              exit 1
+            fi
+          done
+      
+      - name: Add success comment
+        if: success()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: '✅ **Wiki entry successfully submitted to database!**\n\nThe entry has been processed and is now live on the website.'
+            })
+      
+      - name: Add failure comment  
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: '❌ **Failed to submit wiki entry to database.**\n\nPlease contact the administrators for assistance.'
+            })

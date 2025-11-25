@@ -1,4 +1,6 @@
-import { authDb, contentDb, getD1AuthDb } from '~/server/utils/dbAdapter'
+import { authDb, contentDb, getD1AuthDb, getAuthDbFromEvent } from '~/server/utils/dbAdapter'
+import { GitHubService } from '~/server/utils/github'
+import { isAdmin } from '~/server/utils/auth'
 
 export default defineEventHandler(async (event) => {
     const token = getCookie(event, 'auth_token')
@@ -7,20 +9,35 @@ export default defineEventHandler(async (event) => {
     }
 
     const config = useRuntimeConfig()
-    let userId
+    let user
     try {
         const jwt = await import('jsonwebtoken')
         const decoded = jwt.default.verify(token, config.jwtSecret) as any
-        userId = decoded.id
+
+        // Fetch full user to get latest role
+        if (authDb) {
+            user = await authDb.users.findById(decoded.id)
+        } else {
+            // Fallback to token data if DB not available (e.g. D1 logic in future)
+            user = decoded
+        }
     } catch (e) {
         throw createError({ statusCode: 401, statusMessage: 'Invalid token' })
     }
 
+    if (!user) {
+        throw createError({ statusCode: 401, statusMessage: 'User not found' })
+    }
+
     const body = await readBody(event)
-    const { title, content, infobox, tags } = body
+    const { title, sections, tags, ...otherFields } = body
 
     if (!title) {
         throw createError({ statusCode: 400, statusMessage: 'Title is required' })
+    }
+
+    if (!sections || !Array.isArray(sections) || sections.length === 0) {
+        throw createError({ statusCode: 400, statusMessage: 'At least one section is required' })
     }
 
     const slug = body.slug || generateSlug(title)
@@ -31,23 +48,63 @@ export default defineEventHandler(async (event) => {
         throw createError({ statusCode: 409, statusMessage: 'Entry with this slug already exists' })
     }
 
-    const entry = await contentDb.entries.create({
+    const entryData = {
         slug,
         title,
-        infobox,
-        sections: [{ title: 'Introduction', content: content || '' }],
+        sections,
         tags,
-        author: userId,
-        latestVersion: 1
-    })
+        authorId: user.id,
+        category: otherFields.category || 'General',
+        views: 0,
+        latestVersion: 1,
+        ...otherFields
+    }
 
-    await contentDb.versions.create({
-        entry: entry._id,
-        version: 1,
-        snapshot: JSON.parse(JSON.stringify(entry)),
-        editor: userId,
-        changeLog: 'Initial creation'
-    })
+    if (isAdmin(user as any)) {
+        // Admin: Direct Insert
+        const entry = await contentDb.entries.create(entryData)
 
-    return entry
+        await contentDb.versions.create({
+            entry: entry._id,
+            version: 1,
+            snapshot: JSON.parse(JSON.stringify(entry)),
+            editor: user.id,
+            changeLog: 'Initial creation'
+        })
+
+        return { success: true, entry, message: 'Entry created successfully' }
+    } else {
+        // User: Create GitHub PR
+        const github = new GitHubService({
+            owner: config.githubOwner,
+            repo: config.githubRepo,
+            token: config.githubToken
+        })
+
+        try {
+            const pr = await github.createEntryPR({ username: user.username, email: user.email }, entryData)
+
+            // Log PR to user_prs table
+            const db = getAuthDbFromEvent(event)
+            if (db.userPrs) {
+                try {
+                    await db.userPrs.create({
+                        user_id: user.id,
+                        pr_number: pr.number,
+                        pr_url: pr.html_url,
+                        entry_slug: slug,
+                        action_type: 'create',
+                        status: 'open'
+                    })
+                } catch (e) {
+                    console.error('Failed to log PR to user_prs table:', e)
+                    // Don't fail the request if logging fails
+                }
+            }
+
+            return { success: true, prUrl: pr.html_url, message: 'Pull Request created for review' }
+        } catch (e: any) {
+            throw createError({ statusCode: 500, statusMessage: `Failed to create PR: ${e.message}` })
+        }
+    }
 })

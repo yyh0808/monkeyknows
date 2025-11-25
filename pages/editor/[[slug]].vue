@@ -1,12 +1,43 @@
 <script setup lang="ts">
+import { randomUUID } from 'uncrypto'
+import type { Section, SectionType } from '~/server/utils/mongoDb'
+
 const route = useRoute()
 const slug = route.params.slug as string | undefined
 const auth = useAuthStore()
 
+// Section type options
+const sectionTypeOptions = [
+  { value: 'introduction', label: 'Introduction' },
+  { value: 'features', label: 'Features' },
+  { value: 'installation', label: 'Installation' },
+  { value: 'usage', label: 'Usage' },
+  { value: 'api', label: 'API Reference' },
+  { value: 'examples', label: 'Examples' },
+  { value: 'troubleshooting', label: 'Troubleshooting' },
+  { value: 'faq', label: 'FAQ' },
+  { value: 'custom', label: 'Custom Section' }
+]
+
 const state = reactive({
   title: '',
-  content: '',
   tags: [] as string[],
+  sections: [] as Section[],
+  // Expanded fields
+  language: '',
+  type: '',
+  license: '',
+  version: '',
+  documentationUrl: '',
+  officialWebsiteUrl: '',
+  forumUrl: '',
+  tutorialVideoUrl: '',
+  securityRisk: '',
+  reliabilityIndex: 0,
+  applicableScenarios: [] as string[],
+  comparison: [] as string[],
+  dependencyTopology: [] as string[],
+  
   loading: false
 })
 
@@ -16,20 +47,120 @@ onMounted(async () => {
     try {
       const { data } = await useFetch(`/api/entries/${slug}`)
       if (data.value) {
-        state.title = data.value.title
-        state.content = data.value.sections?.[0]?.content || ''
-        state.tags = data.value.tags || []
+        const entry = data.value as any
+        state.title = entry.title
+        state.tags = entry.tags || []
+        
+        // Load sections (with backward compatibility for old data)
+        if (entry.sections && Array.isArray(entry.sections)) {
+          state.sections = entry.sections.map((s: any, index: number) => ({
+            id: s.id || randomUUID(),
+            type: s.type || 'custom',
+            title: s.title,
+            content: s.content,
+            order: s.order !== undefined ? s.order : index,
+            required: s.required || false
+          }))
+        } else if (entry.content) {
+          // Migrate old single content field to introduction section
+          state.sections = [{
+            id: randomUUID(),
+            type: 'introduction',
+            title: 'Introduction',
+            content: entry.content,
+            order: 0,
+            required: true
+          }]
+        }
+        
+        // Load expanded fields
+        state.language = entry.language || ''
+        state.type = entry.type || ''
+        state.license = entry.license || ''
+        state.version = entry.version || ''
+        state.documentationUrl = entry.documentationUrl || ''
+        state.officialWebsiteUrl = entry.officialWebsiteUrl || ''
+        state.forumUrl = entry.forumUrl || ''
+        state.tutorialVideoUrl = entry.tutorialVideoUrl || ''
+        state.securityRisk = entry.securityRisk || ''
+        state.reliabilityIndex = entry.reliabilityIndex || 0
+        state.applicableScenarios = entry.applicableScenarios || []
+        state.comparison = entry.comparison || []
+        state.dependencyTopology = entry.dependencyTopology || []
       }
     } finally {
       state.loading = false
     }
+  } else {
+    // New entry - add default introduction section
+    addSection()
   }
 })
+
+function addSection() {
+  const newSection: Section = {
+    id: randomUUID(),
+    type: 'custom',
+    title: '',
+    content: '',
+    order: state.sections.length,
+    required: false
+  }
+  state.sections.push(newSection)
+}
+
+function removeSection(index: number) {
+  state.sections.splice(index, 1)
+  // Re-order remaining sections
+  state.sections.forEach((s, i) => {
+    s.order = i
+  })
+}
+
+function moveSectionUp(index: number) {
+  if (index === 0 || !state.sections[index] || !state.sections[index - 1]) return
+  const temp = state.sections[index]!
+  state.sections[index] = state.sections[index - 1]!
+  state.sections[index - 1] = temp
+  // Update orders
+  state.sections.forEach((s, i) => {
+    s.order = i
+  })
+}
+
+function moveSectionDown(index: number) {
+  if (index === state.sections.length - 1 || !state.sections[index] || !state.sections[index + 1]) return
+  const temp = state.sections[index]!
+  state.sections[index] = state.sections[index + 1]!
+  state.sections[index + 1] = temp
+  // Update orders
+  state.sections.forEach((s, i) => {
+    s.order = i
+  })
+}
 
 async function save() {
   if (!auth.user) {
     alert('Please login to save')
     return
+  }
+  
+  if (!state.title.trim()) {
+    alert('Title is required')
+    return
+  }
+  
+  if (state.sections.length === 0) {
+    alert('Please add at least one section')
+    return
+  }
+  
+  // Validate sections
+  for (const section of state.sections) {
+    if (!section.title.trim() || !section.content.trim()) {
+      alert(`Section "${section.title || 'Untitled'}" must have both title and content`)
+      return
+    }
   }
   
   state.loading = true
@@ -41,14 +172,34 @@ async function save() {
       method,
       body: {
         title: state.title,
-        content: state.content,
-        tags: state.tags
+        tags: state.tags,
+        sections: state.sections,
+        // Expanded fields
+        language: state.language,
+        type: state.type,
+        license: state.license,
+        version: state.version,
+        documentationUrl: state.documentationUrl,
+        officialWebsiteUrl: state.officialWebsiteUrl,
+        forumUrl: state.forumUrl,
+        tutorialVideoUrl: state.tutorialVideoUrl,
+        securityRisk: state.securityRisk,
+        reliabilityIndex: state.reliabilityIndex,
+        applicableScenarios: state.applicableScenarios,
+        comparison: state.comparison,
+        dependencyTopology: state.dependencyTopology
       }
     })
     
     if (error.value) throw error.value
     
-    navigateTo(`/wiki/${data.value?.slug}`)
+    const response = data.value as any
+    if (response.prUrl || response.pr1Url) {
+        alert(`Request submitted! PR created: ${response.prUrl || response.pr1Url}`)
+        navigateTo('/user/profile')
+    } else {
+        navigateTo(`/wiki/${response.slug || response.entry?.slug || slug}`)
+    }
   } catch (e: any) {
     alert(e.statusMessage || 'Error saving entry')
   } finally {
@@ -58,25 +209,165 @@ async function save() {
 </script>
 
 <template>
-  <div class="max-w-4xl mx-auto">
+  <div class="max-w-6xl mx-auto py-8 px-4">
     <h1 class="text-3xl font-bold mb-6 font-title">{{ slug ? 'Edit Entry' : 'New Entry' }}</h1>
     
-    <div class="space-y-4">
-      <UFormGroup label="Title">
-        <UInput v-model="state.title" size="lg" placeholder="Entry Title" />
-      </UFormGroup>
+    <div class="space-y-8">
+      <!-- Basic Info -->
+      <UCard>
+        <template #header>
+          <h2 class="text-lg font-bold font-title">Basic Information</h2>
+        </template>
+        
+        <div class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <UFormGroup label="Title" required>
+                <UInput v-model="state.title" size="lg" placeholder="Entry Title" />
+            </UFormGroup>
+            <UFormGroup label="Version">
+                <UInput v-model="state.version" placeholder="e.g. 1.0.0" />
+            </UFormGroup>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <UFormGroup label="Language">
+                <UInput v-model="state.language" placeholder="e.g. TypeScript" />
+            </UFormGroup>
+            <UFormGroup label="Type">
+                <UInput v-model="state.type" placeholder="e.g. Library" />
+            </UFormGroup>
+            <UFormGroup label="License">
+                <UInput v-model="state.license" placeholder="e.g. MIT" />
+            </UFormGroup>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <UFormGroup label="Documentation URL">
+                <UInput v-model="state.documentationUrl" placeholder="https://..." />
+            </UFormGroup>
+            <UFormGroup label="Official Website">
+                <UInput v-model="state.officialWebsiteUrl" placeholder="https://..." />
+            </UFormGroup>
+            <UFormGroup label="Forum URL">
+                <UInput v-model="state.forumUrl" placeholder="https://..." />
+            </UFormGroup>
+            <UFormGroup label="Tutorial Video URL">
+                <UInput v-model="state.tutorialVideoUrl" placeholder="https://..." />
+            </UFormGroup>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+             <UFormGroup label="Reliability Index (0-10)">
+                <UInput v-model="state.reliabilityIndex" type="number" min="0" max="10" />
+             </UFormGroup>
+             <UFormGroup label="Security Risk">
+                <UInput v-model="state.securityRisk" placeholder="Low/Medium/High" />
+             </UFormGroup>
+          </div>
+
+          <UFormGroup label="Tags">
+            <USelectMenu v-model="state.tags" multiple searchable creatable placeholder="Select or create tags" />
+          </UFormGroup>
+
+          <UFormGroup label="Applicable Scenarios">
+            <USelectMenu v-model="state.applicableScenarios" multiple searchable creatable placeholder="Add scenarios" />
+          </UFormGroup>
+
+          <UFormGroup label="Comparison">
+            <USelectMenu v-model="state.comparison" multiple searchable creatable placeholder="Add comparisons" />
+          </UFormGroup>
+        </div>
+      </UCard>
+
+      <!-- Sections -->
+      <UCard>
+        <template #header>
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold font-title">Content Sections</h2>
+            <UButton @click="addSection" icon="i-heroicons-plus" size="sm" color="primary">
+              Add Section
+            </UButton>
+          </div>
+        </template>
+        
+        <div class="space-y-4">
+          <div v-if="state.sections.length === 0" class="text-center py-8 text-gray-500">
+            No sections yet. Click "Add Section" to start.
+          </div>
+          
+          <div
+            v-for="(section, index) in state.sections"
+            :key="section.id"
+            class="border border-gray-200 dark:border-gray-800 rounded-lg p-4 space-y-3"
+          >
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3">
+                <UFormGroup label="Section Type" required>
+                  <USelectMenu
+                    v-model="section.type"
+                    :options="sectionTypeOptions"
+                    placeholder="Select type"
+                    value-attribute="value"
+                  />
+                </UFormGroup>
+                
+                <UFormGroup label="Section Title" required>
+                  <UInput v-model="section.title" placeholder="e.g. Getting Started" />
+                </UFormGroup>
+              </div>
+              
+              <div class="flex items-center gap-1 flex-shrink-0">
+                <UButton
+                  @click="moveSectionUp(index)"
+                  :disabled="index === 0"
+                  icon="i-heroicons-arrow-up"
+                  size="xs"
+                  color="gray"
+                  variant="ghost"
+                  title="Move up"
+                />
+                <UButton
+                  @click="moveSectionDown(index)"
+                  :disabled="index === state.sections.length - 1"
+                  icon="i-heroicons-arrow-down"
+                  size="xs"
+                  color="gray"
+                  variant="ghost"
+                  title="Move down"
+                />
+                <UButton
+                  @click="removeSection(index)"
+                  icon="i-heroicons-trash"
+                  size="xs"
+                  color="red"
+                  variant="ghost"
+                  title="Delete section"
+                />
+              </div>
+            </div>
+            
+            <UFormGroup label="Content (Markdown)" required>
+              <UTextarea
+                v-model="section.content"
+                :rows="8"
+                placeholder="# Heading&#10;&#10;Your content here..."
+              />
+            </UFormGroup>
+            
+            <div class="flex items-center gap-2 text-xs text-gray-500">
+              <UIcon name="i-heroicons-information-circle" class="w-4 h-4" />
+              <span>Section {{ index + 1 }} of {{ state.sections.length }}</span>
+            </div>
+          </div>
+        </div>
+      </UCard>
       
-      <UFormGroup label="Content (Markdown)">
-        <UTextarea v-model="state.content" :rows="15" placeholder="# Heading\n\nContent..." />
-      </UFormGroup>
-      
-      <UFormGroup label="Tags">
-        <USelectMenu v-model="state.tags" multiple searchable creatable placeholder="Select or create tags" />
-      </UFormGroup>
-      
-      <div class="flex justify-end gap-4">
+      <!-- Actions -->
+      <div class="flex justify-end gap-4 pt-4 border-t border-gray-200 dark:border-gray-800">
         <UButton to="/" color="gray" variant="ghost">Cancel</UButton>
-        <UButton @click="save" :loading="state.loading">Save Entry</UButton>
+        <UButton @click="save" :loading="state.loading" size="lg" icon="i-heroicons-check">
+            {{ slug ? 'Update Entry' : 'Create Entry' }}
+        </UButton>
       </div>
     </div>
   </div>

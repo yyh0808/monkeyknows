@@ -1,16 +1,38 @@
 import { MongoClient, Db, ObjectId } from 'mongodb'
 
+// Section types for structured wiki content
+export type SectionType =
+    | 'introduction'
+    | 'features'
+    | 'installation'
+    | 'usage'
+    | 'api'
+    | 'examples'
+    | 'troubleshooting'
+    | 'faq'
+    | 'custom'
+
+export interface Section {
+    id: string
+    type: SectionType
+    title: string
+    content: string
+    order: number
+    required?: boolean
+}
+
 export interface Entry {
     _id?: string
     slug: string
     title: string
-    content: string
     category: string
     tags: string[]
     authorId: string
     createdAt: string
     updatedAt: string
     views: number
+    sections: Section[]
+    latestVersion: number
     // Expanded fields
     language?: string
     type?: string

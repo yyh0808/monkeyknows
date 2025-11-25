@@ -1,7 +1,13 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const DB_PATH = resolve(process.cwd(), 'db.json')
+const ROOT_DIR = fileURLToPath(new URL('../..', import.meta.url))
+const DEFAULT_DB_PATH = resolve(ROOT_DIR, 'db.json')
+const CUSTOM_DB_PATH = process.env.DB_JSON_PATH
+    ? resolve(process.cwd(), process.env.DB_JSON_PATH)
+    : null
+const DB_PATH = CUSTOM_DB_PATH || DEFAULT_DB_PATH
 
 interface DB {
     users: any[]

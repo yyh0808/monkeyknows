@@ -6,14 +6,54 @@ import type { Entry } from '~/server/utils/mongoDb'
 const route = useRoute()
 const slug = route.params.slug as string
 const md = new MarkdownIt()
+const auth = useAuthStore()
 
 const { data: entry, pending, error } = await useFetch<Entry>(`/api/entries/${slug}`)
 
-const renderedContent = computed(() => {
-  if (entry.value?.content) {
-    return md.render(entry.value.content)
+// Render sections with proper ordering
+const renderedSections = computed(() => {
+  if (!entry.value) return []
+  
+  // Handle new sections structure
+  if (entry.value.sections && Array.isArray(entry.value.sections)) {
+    return [...entry.value.sections]
+      .sort((a, b) => (a.order || 0) - (b.order || 0))
+      .map(section => ({
+        ...section,
+        renderedContent: md.render(section.content || '')
+      }))
   }
-  return ''
+  
+  // Backward compatibility: if there's an old 'content' field, render it
+  if ((entry.value as any).content) {
+    return [{
+      id: 'legacy',
+      type: 'introduction',
+      title: 'Content',
+      content: (entry.value as any).content,
+      renderedContent: md.render((entry.value as any).content),
+      order: 0
+    }]
+  }
+  
+  return []
+})
+
+const reliabilityScore = computed(() => {
+  const value = Number((entry.value as any)?.reliabilityIndex)
+  if (Number.isFinite(value)) {
+    const clamped = Math.min(Math.max(value, 0), 10)
+    return {
+      hasValue: true,
+      percent: (clamped / 10) * 100,
+      display: Number((clamped / 2).toFixed(1))
+    }
+  }
+  return {
+    hasValue: false,
+    percent: 0,
+    display: 0
+  }
 })
 </script>
 
@@ -27,10 +67,23 @@ const renderedContent = computed(() => {
       <div v-else-if="entry" class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <!-- Main Content -->
         <article class="lg:col-span-3 bg-white dark:bg-gray-900 rounded-lg shadow-sm p-6">
-          <!-- Title -->
-          <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-3 font-title">
-            {{ (entry as any).title }}
-          </h1>
+          <!-- Title with Edit Button -->
+          <div class="flex items-start justify-between mb-3">
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white font-title flex-1">
+              {{ (entry as any).title }}
+            </h1>
+            <UButton 
+              v-if="auth.user"
+              :to="`/editor/${slug}`"
+              icon="i-heroicons-pencil-square"
+              color="gray"
+              variant="ghost"
+              size="sm"
+              class="ml-4 flex-shrink-0"
+            >
+              Edit
+            </UButton>
+          </div>
 
           <!-- Meta Info -->
           <div class="flex flex-wrap items-center gap-3 text-xs text-gray-600 dark:text-gray-400 mb-6 pb-4 border-b border-gray-200 dark:border-gray-800">
@@ -49,24 +102,37 @@ const renderedContent = computed(() => {
             <UBadge :label="(entry as any).category" color="primary" variant="soft" size="xs" />
           </div>
 
-          <!-- Content with compact wiki styling -->
-          <div class="prose prose-sm dark:prose-invert max-w-none
-            prose-headings:font-title
-            prose-h1:text-xl prose-h1:mt-6 prose-h1:mb-3 prose-h1:border-b prose-h1:border-gray-200 prose-h1:pb-2 prose-h1:font-bold
-            prose-h2:text-lg prose-h2:mt-5 prose-h2:mb-2 prose-h2:font-bold
-            prose-h3:text-base prose-h3:mt-4 prose-h3:mb-2 prose-h3:font-bold
-            prose-p:text-sm prose-p:leading-relaxed prose-p:my-2
-            prose-li:text-sm prose-li:my-0.5
-            prose-ul:my-2 prose-ol:my-2
-            prose-code:text-xs prose-code:px-1 prose-code:py-0.5
-            prose-pre:text-xs prose-pre:leading-relaxed prose-pre:my-3
-            prose-blockquote:text-sm prose-blockquote:my-3
-            prose-a:text-primary-600 prose-a:no-underline hover:prose-a:underline
-            prose-strong:font-semibold
-            prose-em:italic
-            prose-table:text-sm
-            prose-img:rounded-lg prose-img:my-3">
-            <div v-html="renderedContent"></div>
+          <!-- Sections Content with compact wiki styling -->
+          <div class="space-y-8">
+            <div 
+              v-for="section in renderedSections" 
+              :key="section.id"
+              class="prose prose-sm dark:prose-invert max-w-none
+                prose-headings:font-title
+                prose-h1:text-xl prose-h1:mt-6 prose-h1:mb-3 prose-h1:border-b prose-h1:border-gray-200 prose-h1:pb-2 prose-h1:font-bold
+                prose-h2:text-lg prose-h2:mt-5 prose-h2:mb-2 prose-h2:font-bold
+                prose-h3:text-base prose-h3:mt-4 prose-h3:mb-2 prose-h3:font-bold
+                prose-p:text-sm prose-p:leading-relaxed prose-p:my-2
+                prose-li:text-sm prose-li:my-0.5
+                prose-ul:my-2 prose-ol:my-2
+                prose-code:text-xs prose-code:px-1 prose-code:py-0.5
+                prose-pre:text-xs prose-pre:leading-relaxed prose-pre:my-3
+                prose-blockquote:text-sm prose-blockquote:my-3
+                prose-a:text-primary-600 prose-a:no-underline hover:prose-a:underline
+                prose-strong:font-semibold
+                prose-em:italic
+                prose-table:text-sm
+                prose-img:rounded-lg prose-img:my-3"
+            >
+              <h2 class="text-lg font-bold font-title mb-3 pb-2 border-b border-gray-200 dark:border-gray-700">
+                {{ section.title }}
+              </h2>
+              <div v-html="section.renderedContent"></div>
+            </div>
+
+            <div v-if="renderedSections.length === 0" class="text-center py-8 text-gray-500">
+              No content available.
+            </div>
           </div>
 
           <!-- Tags -->
@@ -121,16 +187,16 @@ const renderedContent = computed(() => {
                 <div class="font-medium font-mono">{{ (entry as any).version }}</div>
               </div>
 
-              <div v-if="(entry as any).reliabilityIndex">
+              <div v-if="reliabilityScore.hasValue">
                 <div class="text-gray-500 dark:text-gray-400 mb-0.5">Reliability</div>
                 <div class="flex items-center gap-1">
-                  <div class="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
+                  <div class="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-1.5 overflow-hidden">
                     <div 
-                      class="bg-green-500 h-1.5 rounded-full" 
-                      :style="{ width: `${(entry as any).reliabilityIndex * 20}%` }"
+                      class="bg-green-500 h-1.5 rounded-full transition-all" 
+                      :style="{ width: `${reliabilityScore.percent}%` }"
                     ></div>
                   </div>
-                  <span class="font-medium">{{ (entry as any).reliabilityIndex }}/5</span>
+                  <span class="font-medium">{{ reliabilityScore.display }}/5</span>
                 </div>
               </div>
 

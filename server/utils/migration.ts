@@ -49,19 +49,54 @@ function migrateUsers() {
     const db = new Database(SQLITE_PATH)
 
     // Create users table
-    db.exec(`
-        CREATE TABLE IF NOT EXISTS users (
-            id TEXT PRIMARY KEY,
-            username TEXT UNIQUE NOT NULL,
-            email TEXT UNIQUE NOT NULL,
-            password TEXT NOT NULL,
-            role TEXT NOT NULL DEFAULT 'user',
-            created_at TEXT NOT NULL,
-            updated_at TEXT NOT NULL
-        );
-        CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
-        CREATE INDEX IF NOT EXISTS idx_users_username ON users(username);
-    `)
+    db.prepare(`
+      CREATE TABLE IF NOT EXISTS users (
+        id TEXT PRIMARY KEY,
+        username TEXT NOT NULL,
+        email TEXT NOT NULL UNIQUE,
+        password TEXT,
+        role TEXT DEFAULT 'user',
+        avatar_url TEXT,
+        email_verified INTEGER DEFAULT 0,
+        oauth_provider TEXT,
+        oauth_provider_id TEXT,
+        last_login_at TEXT,
+        login_count INTEGER DEFAULT 0,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    `).run()
+
+    // Create refresh_tokens table
+    db.prepare(`
+      CREATE TABLE IF NOT EXISTS refresh_tokens (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        token_hash TEXT NOT NULL,
+        device_info TEXT,
+        ip_address TEXT,
+        expires_at TEXT NOT NULL,
+        revoked INTEGER DEFAULT 0,
+        created_at TEXT NOT NULL,
+        last_used_at TEXT,
+        FOREIGN KEY (user_id) REFERENCES users(id)
+      )
+    `).run()
+
+    // Create user_prs table
+    db.prepare(`
+      CREATE TABLE IF NOT EXISTS user_prs (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        pr_number INTEGER NOT NULL,
+        pr_url TEXT NOT NULL,
+        entry_slug TEXT NOT NULL,
+        action_type TEXT NOT NULL,
+        status TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        FOREIGN KEY (user_id) REFERENCES users(id)
+      )
+    `).run()
 
     // Prepare insert statement
     const insertStmt = db.prepare(`

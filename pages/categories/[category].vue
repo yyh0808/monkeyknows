@@ -1,13 +1,30 @@
 <script setup lang="ts">
+import { CATEGORY_META_MAP, formatCategoryName } from '~/constants/categories'
+
+interface CategoryEntry {
+  slug: string
+  title: string
+  excerpt: string
+  tags: string[]
+  date: string
+  updatedAt?: string
+}
+
 const route = useRoute()
-const category = route.params.category as string
+const categorySlug = computed(() => (route.params.category as string).toLowerCase())
 
-// Capitalize first letter
-const categoryTitle = computed(() => category.charAt(0).toUpperCase() + category.slice(1))
+const categoryInfo = computed(() => {
+  return CATEGORY_META_MAP[categorySlug.value] || {
+    slug: categorySlug.value,
+    name: formatCategoryName(categorySlug.value),
+    description: 'Community contributed category',
+    icon: 'i-heroicons-folder'
+  }
+})
 
-// Mock fetch entries by category (replace with API)
-const { data: entries, pending } = await useFetch(`/api/entries/search`, {
-  query: { category: categoryTitle.value } // Assuming API supports category filter
+const { data: entries, pending } = await useFetch<CategoryEntry[]>(`/api/entries/search`, {
+  query: computed(() => ({ category: categoryInfo.value.name })),
+  watch: [categorySlug]
 })
 </script>
 
@@ -17,10 +34,10 @@ const { data: entries, pending } = await useFetch(`/api/entries/search`, {
       <div class="mb-8">
         <UButton to="/categories" variant="ghost" icon="i-heroicons-arrow-left" class="mb-4">Back to Categories</UButton>
         <h1 class="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-3 font-title">
-          <UIcon name="i-heroicons-folder" class="text-primary-500" />
-          {{ categoryTitle }}
+          <UIcon :name="categoryInfo.icon" class="text-primary-500" />
+          {{ categoryInfo.name }}
         </h1>
-        <p class="text-gray-600 dark:text-gray-400 mt-2">All entries in {{ categoryTitle }}</p>
+        <p class="text-gray-600 dark:text-gray-400 mt-2">All entries in {{ categoryInfo.name }}</p>
       </div>
 
       <div v-if="pending" class="space-y-4">
@@ -37,7 +54,9 @@ const { data: entries, pending } = await useFetch(`/api/entries/search`, {
               <p class="text-gray-600 dark:text-gray-400 text-sm mt-1 line-clamp-2">{{ entry.excerpt }}</p>
             </div>
             <div class="flex flex-col items-end gap-2">
-              <span class="text-xs text-gray-500">{{ new Date(entry.updatedAt).toLocaleDateString() }}</span>
+              <span class="text-xs text-gray-500">
+                {{ entry.updatedAt ? new Date(entry.updatedAt).toLocaleDateString() : entry.date }}
+              </span>
               <div class="flex gap-1">
                 <UBadge v-for="tag in entry.tags.slice(0, 2)" :key="tag" color="gray" variant="soft" size="xs">{{ tag }}</UBadge>
               </div>
