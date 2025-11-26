@@ -9,9 +9,14 @@ interface SearchEntry {
   category: string
 }
 
+// Get current locale for API calls
+const { locale } = useI18n()
+
 // Fetch latest entries from our new search API
 const { data: entries } = await useFetch<SearchEntry[]>('/api/entries/search', {
-    transform: (entries) => entries.slice(0, 12) // Get more entries for 6-column grid
+    query: { locale: locale.value },
+    transform: (entries) => entries.slice(0, 12), // Get more entries for 6-column grid
+    watch: [locale] // Re-fetch when locale changes
 })
 
 // Mock popular entries (in real app, fetch sorted by views)
@@ -32,7 +37,7 @@ const popularEntries = computed(() => {
       <div>
         <div class="flex items-center gap-3 mb-6">
           <UIcon name="i-heroicons-clock" class="w-6 h-6 text-primary-500" />
-          <h2 class="text-2xl font-bold text-gray-900 dark:text-white font-title">Latest Updates</h2>
+          <h2 class="text-2xl font-bold text-gray-900 dark:text-white font-title">{{ $t('home.recentEntries') }}</h2>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <NuxtLink
@@ -71,7 +76,7 @@ const popularEntries = computed(() => {
       <div class="mt-8">
         <div class="flex items-center gap-3 mb-6">
           <UIcon name="i-heroicons-fire" class="w-6 h-6 text-primary-500" />
-          <h2 class="text-2xl font-bold text-gray-900 dark:text-white font-title">Most Popular</h2>
+          <h2 class="text-2xl font-bold text-gray-900 dark:text-white font-title">{{ $t('home.popularCategories') }}</h2>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <NuxtLink

@@ -8,7 +8,13 @@ const slug = route.params.slug as string
 const md = new MarkdownIt()
 const auth = useAuthStore()
 
-const { data: entry, pending, error } = await useFetch<Entry>(`/api/entries/${slug}`)
+// Get current locale for API calls
+const { locale } = useI18n()
+
+const { data: entry, pending, error } = await useFetch<Entry>(`/api/entries/${slug}`, {
+    query: { locale: locale.value },
+    watch: [locale] // Re-fetch when locale changes
+})
 
 // Render sections with proper ordering
 const renderedSections = computed(() => {
@@ -81,7 +87,7 @@ const reliabilityScore = computed(() => {
               size="sm"
               class="ml-4 flex-shrink-0"
             >
-              Edit
+              {{ $t('wiki.edit') }}
             </UButton>
           </div>
 
@@ -89,7 +95,7 @@ const reliabilityScore = computed(() => {
           <div class="flex flex-wrap items-center gap-3 text-xs text-gray-600 dark:text-gray-400 mb-6 pb-4 border-b border-gray-200 dark:border-gray-800">
             <div class="flex items-center gap-1">
               <UIcon name="i-heroicons-user" class="w-3.5 h-3.5" />
-              <span>Author ID: {{ (entry as any).authorId }}</span>
+              <span>{{ $t('wiki.authorId') }}: {{ (entry as any).authorId }}</span>
             </div>
             <div class="flex items-center gap-1">
               <UIcon name="i-heroicons-calendar" class="w-3.5 h-3.5" />
@@ -97,7 +103,7 @@ const reliabilityScore = computed(() => {
             </div>
             <div class="flex items-center gap-1">
               <UIcon name="i-heroicons-eye" class="w-3.5 h-3.5" />
-              <span>{{ (entry as any).views }} views</span>
+              <span>{{ (entry as any).views }} {{ $t('wiki.views') }}</span>
             </div>
             <UBadge :label="(entry as any).category" color="primary" variant="soft" size="xs" />
           </div>
@@ -131,7 +137,7 @@ const reliabilityScore = computed(() => {
             </div>
 
             <div v-if="renderedSections.length === 0" class="text-center py-8 text-gray-500">
-              No content available.
+              {{ $t('wiki.noContent') }}
             </div>
           </div>
 
@@ -155,27 +161,27 @@ const reliabilityScore = computed(() => {
           <!-- Info Box -->
           <UCard>
             <template #header>
-              <h3 class="text-sm font-bold font-title">Project Info</h3>
+              <h3 class="text-sm font-bold font-title">{{ $t('wiki.projectInfo') }}</h3>
             </template>
             
             <div class="space-y-3 text-xs">
               <div v-if="(entry as any).language">
-                <div class="text-gray-500 dark:text-gray-400 mb-0.5">Language</div>
+                <div class="text-gray-500 dark:text-gray-400 mb-0.5">{{ $t('wiki.language') }}</div>
                 <div class="font-medium">{{ (entry as any).language }}</div>
               </div>
 
               <div v-if="(entry as any).type">
-                <div class="text-gray-500 dark:text-gray-400 mb-0.5">Type</div>
+                <div class="text-gray-500 dark:text-gray-400 mb-0.5">{{ $t('wiki.type') }}</div>
                 <div class="font-medium">{{ (entry as any).type }}</div>
               </div>
 
               <div v-if="(entry as any).license">
-                <div class="text-gray-500 dark:text-gray-400 mb-0.5">License</div>
+                <div class="text-gray-500 dark:text-gray-400 mb-0.5">{{ $t('wiki.license') }}</div>
                 <div class="font-medium">{{ (entry as any).license }}</div>
               </div>
 
               <div v-if="(entry as any).stars">
-                <div class="text-gray-500 dark:text-gray-400 mb-0.5">Stars</div>
+                <div class="text-gray-500 dark:text-gray-400 mb-0.5">{{ $t('wiki.stars') }}</div>
                 <div class="flex items-center gap-1 font-medium">
                   <UIcon name="i-heroicons-star-solid" class="w-3 h-3 text-yellow-500" />
                   {{ (entry as any).stars?.toLocaleString() }}
@@ -183,12 +189,12 @@ const reliabilityScore = computed(() => {
               </div>
 
               <div v-if="(entry as any).version">
-                <div class="text-gray-500 dark:text-gray-400 mb-0.5">Version</div>
+                <div class="text-gray-500 dark:text-gray-400 mb-0.5">{{ $t('wiki.version') }}</div>
                 <div class="font-medium font-mono">{{ (entry as any).version }}</div>
               </div>
 
               <div v-if="reliabilityScore.hasValue">
-                <div class="text-gray-500 dark:text-gray-400 mb-0.5">Reliability</div>
+                <div class="text-gray-500 dark:text-gray-400 mb-0.5">{{ $t('wiki.reliability') }}</div>
                 <div class="flex items-center gap-1">
                   <div class="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-1.5 overflow-hidden">
                     <div 
@@ -201,7 +207,7 @@ const reliabilityScore = computed(() => {
               </div>
 
               <div v-if="(entry as any).securityRisk">
-                <div class="text-gray-500 dark:text-gray-400 mb-0.5">Security Risk</div>
+                <div class="text-gray-500 dark:text-gray-400 mb-0.5">{{ $t('wiki.securityRisk') }}</div>
                 <UBadge 
                   :label="(entry as any).securityRisk" 
                   :color="(entry as any).securityRisk === 'Low' ? 'green' : (entry as any).securityRisk === 'Medium' ? 'yellow' : 'red'"
@@ -215,7 +221,7 @@ const reliabilityScore = computed(() => {
           <!-- Links -->
           <UCard>
             <template #header>
-              <h3 class="text-sm font-bold font-title">Resources</h3>
+              <h3 class="text-sm font-bold font-title">{{ $t('wiki.resources') }}</h3>
             </template>
             
             <div class="space-y-2">
@@ -226,7 +232,7 @@ const reliabilityScore = computed(() => {
                 class="flex items-center gap-2 text-xs text-primary-600 dark:text-primary-400 hover:underline"
               >
                 <UIcon name="i-heroicons-document-text" class="w-3.5 h-3.5" />
-                <span>Documentation</span>
+                <span>{{ $t('wiki.documentation') }}</span>
               </a>
 
               <a 
@@ -236,7 +242,7 @@ const reliabilityScore = computed(() => {
                 class="flex items-center gap-2 text-xs text-primary-600 dark:text-primary-400 hover:underline"
               >
                 <UIcon name="i-heroicons-globe-alt" class="w-3.5 h-3.5" />
-                <span>Official Website</span>
+                <span>{{ $t('wiki.officialWebsite') }}</span>
               </a>
 
               <a 
@@ -246,7 +252,7 @@ const reliabilityScore = computed(() => {
                 class="flex items-center gap-2 text-xs text-primary-600 dark:text-primary-400 hover:underline"
               >
                 <UIcon name="i-heroicons-chat-bubble-left-right" class="w-3.5 h-3.5" />
-                <span>Community Forum</span>
+                <span>{{ $t('wiki.communityForum') }}</span>
               </a>
 
               <a 
@@ -256,7 +262,7 @@ const reliabilityScore = computed(() => {
                 class="flex items-center gap-2 text-xs text-primary-600 dark:text-primary-400 hover:underline"
               >
                 <UIcon name="i-heroicons-play-circle" class="w-3.5 h-3.5" />
-                <span>Video Tutorial</span>
+                <span>{{ $t('wiki.videoTutorial') }}</span>
               </a>
             </div>
           </UCard>
@@ -264,7 +270,7 @@ const reliabilityScore = computed(() => {
           <!-- User Reviews (if any) -->
           <UCard v-if="(entry as any).userProjectReviews?.length">
             <template #header>
-              <h3 class="text-sm font-bold font-title">User Reviews</h3>
+              <h3 class="text-sm font-bold font-title">{{ $t('wiki.userReviews') }}</h3>
             </template>
             
             <div class="space-y-3">
@@ -294,9 +300,9 @@ const reliabilityScore = computed(() => {
 
       <div v-else class="text-center py-20">
         <UIcon name="i-heroicons-document-magnifying-glass" class="w-16 h-16 text-gray-400 mx-auto mb-4" />
-        <h2 class="text-xl font-medium text-gray-900 dark:text-white">Entry not found</h2>
-        <p class="text-gray-500 mt-2">The wiki entry you're looking for doesn't exist.</p>
-        <UButton to="/" color="primary" variant="soft" class="mt-6">Back to Home</UButton>
+        <h2 class="text-xl font-medium text-gray-900 dark:text-white">{{ $t('wiki.entryNotFound') }}</h2>
+        <p class="text-gray-500 mt-2">{{ $t('wiki.entryNotFoundDesc') }}</p>
+        <UButton to="/" color="primary" variant="soft" class="mt-6">{{ $t('wiki.backToHome') }}</UButton>
       </div>
     </div>
   </div>

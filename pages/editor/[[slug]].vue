@@ -210,70 +210,70 @@ async function save() {
 
 <template>
   <div class="max-w-6xl mx-auto py-8 px-4">
-    <h1 class="text-3xl font-bold mb-6 font-title">{{ slug ? 'Edit Entry' : 'New Entry' }}</h1>
+    <h1 class="text-3xl font-bold mb-6 font-title">{{ slug ? $t('editor.editEntry') : $t('editor.newEntry') }}</h1>
     
     <div class="space-y-8">
       <!-- Basic Info -->
       <UCard>
         <template #header>
-          <h2 class="text-lg font-bold font-title">Basic Information</h2>
+          <h2 class="text-lg font-bold font-title">{{ $t('editor.basicInfo') }}</h2>
         </template>
         
         <div class="space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <UFormGroup label="Title" required>
-                <UInput v-model="state.title" size="lg" placeholder="Entry Title" />
+            <UFormGroup :label="$t('editor.title')" required>
+                <UInput v-model="state.title" size="lg" :placeholder="$t('editor.title')" />
             </UFormGroup>
-            <UFormGroup label="Version">
+            <UFormGroup :label="$t('editor.version')">
                 <UInput v-model="state.version" placeholder="e.g. 1.0.0" />
             </UFormGroup>
           </div>
           
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <UFormGroup label="Language">
+            <UFormGroup :label="$t('editor.language')">
                 <UInput v-model="state.language" placeholder="e.g. TypeScript" />
             </UFormGroup>
-            <UFormGroup label="Type">
+            <UFormGroup :label="$t('editor.type')">
                 <UInput v-model="state.type" placeholder="e.g. Library" />
             </UFormGroup>
-            <UFormGroup label="License">
+            <UFormGroup :label="$t('editor.license')">
                 <UInput v-model="state.license" placeholder="e.g. MIT" />
             </UFormGroup>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <UFormGroup label="Documentation URL">
+            <UFormGroup :label="$t('editor.documentationUrl')">
                 <UInput v-model="state.documentationUrl" placeholder="https://..." />
             </UFormGroup>
-            <UFormGroup label="Official Website">
+            <UFormGroup :label="$t('editor.officialWebsite')">
                 <UInput v-model="state.officialWebsiteUrl" placeholder="https://..." />
             </UFormGroup>
-            <UFormGroup label="Forum URL">
+            <UFormGroup :label="$t('editor.forumUrl')">
                 <UInput v-model="state.forumUrl" placeholder="https://..." />
             </UFormGroup>
-            <UFormGroup label="Tutorial Video URL">
+            <UFormGroup :label="$t('editor.tutorialVideoUrl')">
                 <UInput v-model="state.tutorialVideoUrl" placeholder="https://..." />
             </UFormGroup>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-             <UFormGroup label="Reliability Index (0-10)">
+             <UFormGroup :label="$t('editor.reliabilityIndex')">
                 <UInput v-model="state.reliabilityIndex" type="number" min="0" max="10" />
              </UFormGroup>
-             <UFormGroup label="Security Risk">
+             <UFormGroup :label="$t('editor.securityRisk')">
                 <UInput v-model="state.securityRisk" placeholder="Low/Medium/High" />
              </UFormGroup>
           </div>
 
-          <UFormGroup label="Tags">
+          <UFormGroup :label="$t('editor.tags')">
             <USelectMenu v-model="state.tags" multiple searchable creatable placeholder="Select or create tags" />
           </UFormGroup>
 
-          <UFormGroup label="Applicable Scenarios">
+          <UFormGroup :label="$t('editor.applicableScenarios')">
             <USelectMenu v-model="state.applicableScenarios" multiple searchable creatable placeholder="Add scenarios" />
           </UFormGroup>
 
-          <UFormGroup label="Comparison">
+          <UFormGroup :label="$t('editor.comparison')">
             <USelectMenu v-model="state.comparison" multiple searchable creatable placeholder="Add comparisons" />
           </UFormGroup>
         </div>
@@ -283,16 +283,16 @@ async function save() {
       <UCard>
         <template #header>
           <div class="flex items-center justify-between">
-            <h2 class="text-lg font-bold font-title">Content Sections</h2>
+            <h2 class="text-lg font-bold font-title">{{ $t('editor.contentSections') }}</h2>
             <UButton @click="addSection" icon="i-heroicons-plus" size="sm" color="primary">
-              Add Section
+              {{ $t('editor.addSection') }}
             </UButton>
           </div>
         </template>
         
         <div class="space-y-4">
           <div v-if="state.sections.length === 0" class="text-center py-8 text-gray-500">
-            No sections yet. Click "Add Section" to start.
+            {{ $t('editor.noSections') }}
           </div>
           
           <div
@@ -302,7 +302,7 @@ async function save() {
           >
             <div class="flex items-start justify-between gap-4">
               <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3">
-                <UFormGroup label="Section Type" required>
+                <UFormGroup :label="$t('editor.sectionType')" required>
                   <USelectMenu
                     v-model="section.type"
                     :options="sectionTypeOptions"
@@ -311,7 +311,7 @@ async function save() {
                   />
                 </UFormGroup>
                 
-                <UFormGroup label="Section Title" required>
+                <UFormGroup :label="$t('editor.sectionTitle')" required>
                   <UInput v-model="section.title" placeholder="e.g. Getting Started" />
                 </UFormGroup>
               </div>
@@ -346,7 +346,7 @@ async function save() {
               </div>
             </div>
             
-            <UFormGroup label="Content (Markdown)" required>
+            <UFormGroup :label="$t('editor.contentMarkdown')" required>
               <UTextarea
                 v-model="section.content"
                 :rows="8"
@@ -364,9 +364,9 @@ async function save() {
       
       <!-- Actions -->
       <div class="flex justify-end gap-4 pt-4 border-t border-gray-200 dark:border-gray-800">
-        <UButton to="/" color="gray" variant="ghost">Cancel</UButton>
+        <UButton to="/" color="gray" variant="ghost">{{ $t('editor.cancel') }}</UButton>
         <UButton @click="save" :loading="state.loading" size="lg" icon="i-heroicons-check">
-            {{ slug ? 'Update Entry' : 'Create Entry' }}
+            {{ slug ? $t('editor.updateEntry') : $t('editor.createEntry') }}
         </UButton>
       </div>
     </div>

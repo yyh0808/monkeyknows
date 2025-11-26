@@ -11,9 +11,25 @@ const isDark = computed({
 
 const isOpen = ref(false)
 const searchQuery = ref('')
+const { locale, locales, setLocale } = useI18n()
 
-// Check if on homepage
-const isHomePage = computed(() => route.path === '/')
+const availableLocales = computed(() => {
+  return (locales.value as any[]).map(l => ({
+    label: l.name,
+    click: () => setLocale(l.code)
+  }))
+})
+
+const languageItems = computed(() => [
+  availableLocales.value
+])
+
+// Check if on homepage (supports multilingual routes like /zh, /fr, etc.)
+const isHomePage = computed(() => {
+  const path = route.path
+  // Home is either '/' or '/{locale}' where locale is a 2-letter code
+  return path === '/' || /^\/[a-z]{2}$/.test(path)
+})
 
 // Search handler
 const handleSearch = () => {
@@ -34,7 +50,7 @@ onMounted(() => {
       e.preventDefault()
       
       // On homepage, focus the Hero banner search
-      if (route.path === '/') {
+      if (isHomePage.value) {
         const heroInput = document.querySelector('input[placeholder="Search for concepts, tools, or errors..."]') as HTMLInputElement
         if (heroInput) {
           heroInput.focus()
@@ -166,7 +182,7 @@ watch(isHomePage, () => {
     <div ref="navbarContainerRef" class="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
       <NuxtLink to="/" class="text-xl font-bold flex items-center gap-2 flex-shrink-0 font-title">
         <UIcon name="i-heroicons-book-open" class="w-8 h-8 text-primary" />
-        Monkey Knows Wiki
+        {{ $t('nav.home') }}
       </NuxtLink>
 
       <!-- Category Navigation -->
@@ -178,7 +194,7 @@ watch(isHomePage, () => {
             size="xs"
             icon="i-heroicons-squares-2x2"
           >
-            All Categories
+            {{ $t('nav.categories') }}
           </UButton>
         </NuxtLink>
         
@@ -206,7 +222,7 @@ watch(isHomePage, () => {
           color="white"
           variant="outline"
           size="sm"
-          placeholder="Search..."
+          :placeholder="$t('nav.search')"
           :ui="{ icon: { trailing: { pointer: '' } } }"
           @keyup.enter="handleSearch"
         >
@@ -220,6 +236,10 @@ watch(isHomePage, () => {
       </div>
 
       <div class="flex items-center gap-4">
+        <UDropdown :items="languageItems" :popper="{ placement: 'bottom-end' }">
+          <UButton color="gray" variant="ghost" icon="i-heroicons-language" />
+        </UDropdown>
+
         <UButton
           :icon="isDark ? 'i-heroicons-moon-20-solid' : 'i-heroicons-sun-20-solid'"
           color="gray"
@@ -229,7 +249,7 @@ watch(isHomePage, () => {
         />
 
         <template v-if="auth.user">
-           <UButton to="/editor" icon="i-heroicons-plus" color="primary" variant="soft" class="mr-2">Create Entry</UButton>
+           <UButton to="/editor" icon="i-heroicons-plus" color="primary" variant="soft" class="mr-2">{{ $t('nav.createEntry') }}</UButton>
            <UDropdown :items="items" :popper="{ placement: 'bottom-start' }">
             <UAvatar
               v-if="auth.user.avatar_url"
@@ -243,8 +263,8 @@ watch(isHomePage, () => {
           </UDropdown>
         </template>
         <template v-else>
-          <UButton to="/auth/login" variant="ghost">Login</UButton>
-          <UButton to="/auth/register" color="primary">Register</UButton>
+          <UButton to="/auth/login" variant="ghost">{{ $t('nav.login') }}</UButton>
+          <UButton to="/auth/register" color="primary">{{ $t('nav.register') }}</UButton>
         </template>
       </div>
     </div>

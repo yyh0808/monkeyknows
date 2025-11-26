@@ -1,4 +1,5 @@
-import { R2Service } from '~/server/utils/r2'
+// TODO: Re-enable R2 when Nitro configuration supports AWS SDK in Cloudflare Workers
+// import { R2Service } from '~/server/utils/r2'
 import { getAuthDbFromEvent } from '~/server/utils/dbAdapter'
 
 export default defineEventHandler(async (event) => {
@@ -12,12 +13,20 @@ export default defineEventHandler(async (event) => {
 
     try {
         const jwt = await import('jsonwebtoken')
-        const decoded = jwt.verify(token, config.jwtSecret) as any
+        const decoded = jwt.default.verify(token, config.jwtSecret) as any
         userId = decoded.id
     } catch (e) {
         throw createError({ statusCode: 401, statusMessage: 'Invalid token' })
     }
 
+    // TODO: Re-enable R2 avatar upload when AWS SDK is supported in Cloudflare Workers
+    throw createError({
+        statusCode: 501,
+        statusMessage: 'Avatar upload temporarily disabled. R2/AWS SDK not compatible with Cloudflare Workers. Will be re-enabled after Nitro configuration update.'
+    })
+
+    /* Original R2 upload code - commented out for Cloudflare Workers compatibility
+    
     // Get form data
     const formData = await readMultipartFormData(event)
     if (!formData || formData.length === 0) {
@@ -96,4 +105,5 @@ export default defineEventHandler(async (event) => {
             statusMessage: `Failed to upload avatar: ${e.message}`
         })
     }
+    */
 })

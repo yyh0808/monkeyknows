@@ -22,9 +22,15 @@ const categoryInfo = computed(() => {
   }
 })
 
+// Get current locale for API calls
+const { locale } = useI18n()
+
 const { data: entries, pending } = await useFetch<CategoryEntry[]>(`/api/entries/search`, {
-  query: computed(() => ({ category: categoryInfo.value.name })),
-  watch: [categorySlug]
+  query: computed(() => ({ 
+    category: categoryInfo.value.name,
+    locale: locale.value
+  })),
+  watch: [categorySlug, locale]
 })
 </script>
 

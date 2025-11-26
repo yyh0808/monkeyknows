@@ -1,11 +1,42 @@
 import { resolve } from 'node:path'
 import SQLiteAuthDb from './sqliteDb'
 import D1AuthDb from './d1Db'
-import MongoContentDb from './mongoDb'
+// TODO: Re-enable when Nitro configuration supports MongoDB in Cloudflare Workers
+// Currently commented out because MongoDB and AWS SDK are incompatible with Workers
+// import MongoContentDb from './mongoDb'
 import type { User, RefreshToken, UserPR } from './sqliteDb'
-import type { Entry, Version } from './mongoDb'
+// import type { Entry, Version } from './mongoDb'
 import type { D1Database } from './d1Db'
 import { db } from './jsonDb'
+
+// TODO: Import from mongoDb.ts when re-enabled
+// Temporary type definitions for Entry and Version
+export interface Entry {
+    _id?: string
+    slug: string
+    title: string
+    content?: string
+    sections?: any[]
+    tags?: string[]
+    category?: string
+    locale?: string
+    author?: string
+    authorId?: string
+    views?: number
+    latestVersion?: number
+    createdAt?: string
+    updatedAt?: string
+}
+
+export interface Version {
+    _id?: string
+    entry: string
+    version: number
+    snapshot: any
+    editor: string
+    changeLog?: string
+    createdAt?: string
+}
 
 // Auth Database Interface
 export interface AuthDatabase {
@@ -46,16 +77,23 @@ interface ContentDatabase {
 
 // Adapter for jsonDb to match the async interface
 class JsonDbAdapter implements ContentDatabase {
+    private event?: any
+
+    // Set the event context for KV access
+    setEvent(event: any) {
+        this.event = event
+    }
+
     entries = {
-        find: async (predicate: (e: any) => boolean) => db.entries.find(predicate),
-        findOne: async (predicate: (e: any) => boolean) => db.entries.findOne(predicate),
-        create: async (entry: any) => db.entries.create(entry),
-        update: async (id: string, updates: any) => db.entries.update(id, updates)
+        find: async (predicate: (e: any) => boolean) => db.entries.find(predicate, this.event),
+        findOne: async (predicate: (e: any) => boolean) => db.entries.findOne(predicate, this.event),
+        create: async (entry: any) => db.entries.create(entry, this.event),
+        update: async (id: string, updates: any) => db.entries.update(id, updates, this.event)
     }
 
     versions = {
-        find: async (predicate: (v: any) => boolean) => db.versions.find(predicate),
-        create: async (version: any) => db.versions.create(version)
+        find: async (predicate: (v: any) => boolean) => db.versions.find(predicate, this.event),
+        create: async (version: any) => db.versions.create(version, this.event)
     }
 }
 
@@ -84,24 +122,25 @@ function getAuthDb(): SQLiteAuthDb {
 }
 
 // Initialize Content Database
-function getContentDb(): ContentDatabase {
-    if (contentDbInstance) return contentDbInstance
-
+function getContentDb(event?: any): ContentDatabase {
     const config = useRuntimeConfig()
     const contentDbType = config.contentDbType || 'json'
 
-    if (contentDbType === 'mongodb') {
-        const mongoUri = config.mongodbUri
-        if (!mongoUri) {
-            throw new Error('MONGODB_URI is required when CONTENT_DB_TYPE is mongodb')
-        }
-        contentDbInstance = new MongoContentDb(mongoUri)
-    } else {
-        // Default to JSON file database
-        contentDbInstance = new JsonDbAdapter()
+    // TODO: Re-enable MongoDB when Nitro configuration supports it in Cloudflare Workers
+    // if (contentDbType === 'mongodb') {
+    //     const mongoUri = config.mongodbUri
+    //     if (!mongoUri) {
+    //         throw new Error('MONGODB_URI is required when CONTENT_DB_TYPE is mongodb')
+    //     }
+    //     return new MongoContentDb(mongoUri)
+    // } else {
+    // Default to JSON file database (KV in Cloudflare Workers)
+    const adapter = new JsonDbAdapter()
+    if (event) {
+        adapter.setEvent(event)
     }
-
-    return contentDbInstance
+    return adapter
+    // }
 }
 
 // Helper to get D1 auth database from event context (for Cloudflare)
@@ -141,15 +180,25 @@ export const authDb = getSafeAuthDb() || {
     }
 } as unknown as SQLiteAuthDb
 
-export const contentDb = getContentDb()
+// Remove cached instance since we need event-specific instances
+// export const contentDb = getContentDb()
+
+// Helper to get content database with event context
+export function getContentDbFromEvent(event?: any): ContentDatabase {
+    return getContentDb(event)
+}
 
 // Helper to get all entries (for search/listing)
-export async function getEntries(): Promise<Entry[]> {
-    const db = getContentDb()
+export async function getEntries(event?: any): Promise<Entry[]> {
+    const db = getContentDb(event)
     // Return all entries
     return db.entries.find(() => true)
 }
 
+// Backward compatibility: export a default contentDb instance (without event)
+// This will work in local dev but won't have KV access in Workers
+export const contentDb = getContentDb()
+
 // Export types and helpers
-export type { ContentDatabase, User, Entry, Version, RefreshToken, UserPR }
-export { getD1AuthDb, getAuthDb, getSafeAuthDb, getAuthDbFromEvent }
+export type { ContentDatabase, User, RefreshToken, UserPR }
+export { getD1AuthDb, getAuthDb, getSafeAuthDb, getAuthDbFromEvent, getContentDb }

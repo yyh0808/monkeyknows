@@ -1,20 +1,34 @@
-import { authDb, contentDb, getD1AuthDb } from '~/server/utils/dbAdapter'
+import { getContentDbFromEvent } from '~/server/utils/dbAdapter'
 
 export default defineEventHandler(async (event) => {
     const slug = getRouterParam(event, 'slug')
 
-    const entry = await contentDb.entries.findOne(e => e.slug === slug)
+    const query = getQuery(event)
+    const locale = query.locale as string || 'en'
 
-    if (!entry) {
-        throw createError({ statusCode: 404, statusMessage: 'Entry not found' })
+    try {
+        // Get content database with event context for KV access
+        const contentDb = getContentDbFromEvent(event)
+        
+        // Find entry by slug (locale matching is optional for now)
+        const entry = await contentDb.entries.findOne(e => e.slug === slug)
+
+        if (!entry) {
+            throw createError({ statusCode: 404, statusMessage: 'Entry not found' })
+        }
+
+        // Return entry directly - author info is already in authorId field
+        return entry
+    } catch (error: any) {
+        console.error('[API entries/slug] Error:', error?.message || error)
+        
+        if (error?.statusCode) {
+            throw error
+        }
+        
+        throw createError({ 
+            statusCode: 500, 
+            statusMessage: 'Failed to fetch entry: ' + (error?.message || 'Unknown error')
+        })
     }
-
-    // Get the appropriate auth database (D1 for Cloudflare, SQLite for local)
-    const db = getD1AuthDb(event) || authDb
-
-    // Populate author (simple version)
-    const author = await db.users.findById(entry.author)
-    const entryWithAuthor = { ...entry, author: author ? { username: author.username } : null }
-
-    return entryWithAuthor
 })

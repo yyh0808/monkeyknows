@@ -8,15 +8,22 @@ const query = ref(route.query.q as string || '')
 console.log('[Search Page] Initial query from route:', route.query.q)
 console.log('[Search Page] Query ref value:', query.value)
 
+// Get current locale for API calls
+const { locale } = useI18n()
+
 // Mock search function (replace with API call later)
 // In a real app, this would be an API endpoint like /api/search?q=...
 const { data: results, pending } = await useFetch('/api/entries/search', {
-  query: { q: query },
-  watch: [query], // Re-fetch when query changes
+  query: { 
+    q: query,
+    locale: locale.value
+  },
+  watch: [query, locale], // Re-fetch when query or locale changes
   // Mocking the response for now as the search API might not be fully ready for complex queries
   // Or we can rely on the API if it's implemented. Let's assume we need to mock for now based on the task context of "missing pages"
   // But wait, I saw `search.get.ts` in `server/api`. Let's try to use it.
 })
+
 
 console.log('[Search Page] useFetch completed, pending:', pending.value, 'results count:', results.value?.length)
 
@@ -41,18 +48,18 @@ watch(results, (newResults) => {
   <div class="min-h-screen bg-gray-50 dark:bg-gray-950 py-12">
     <UContainer>
       <div class="max-w-2xl mx-auto mb-12">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6 text-center font-title">Search Wiki</h1>
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6 text-center font-title">{{ $t('search.title') }}</h1>
         <div class="flex gap-2">
           <UInput
             v-model="query"
             icon="i-heroicons-magnifying-glass"
             size="xl"
-            placeholder="Search for anything..."
+            :placeholder="$t('search.placeholder')"
             class="flex-1"
             @keyup.enter="handleSearch"
             autofocus
           />
-          <UButton size="xl" color="primary" @click="handleSearch">Search</UButton>
+          <UButton size="xl" color="primary" @click="handleSearch">{{ $t('search.button') }}</UButton>
         </div>
       </div>
 
@@ -63,7 +70,7 @@ watch(results, (newResults) => {
 
 
       <div v-else-if="results && results.length > 0" class="space-y-4 max-w-3xl mx-auto">
-        <p class="text-sm text-gray-500 mb-4">Found {{ results.length }} results for "{{ route.query.q }}"</p>
+        <p class="text-sm text-gray-500 mb-4">{{ $t('search.foundResults', { count: results.length, query: route.query.q }) }}</p>
         
         <UCard v-for="entry in results" :key="(entry as any).slug" class="hover:ring-2 hover:ring-primary-500 transition-all">
           <template #header>
@@ -81,11 +88,11 @@ watch(results, (newResults) => {
 
       <div v-else-if="route.query.q" class="text-center py-12">
         <UIcon name="i-heroicons-face-frown" class="w-12 h-12 text-gray-400 mx-auto mb-4" />
-        <h2 class="text-xl font-medium text-gray-900 dark:text-white">No results found</h2>
-        <p class="text-gray-500">Try adjusting your search terms or browse by category.</p>
+        <h2 class="text-xl font-medium text-gray-900 dark:text-white">{{ $t('search.noResults') }}</h2>
+        <p class="text-gray-500">{{ $t('search.tryAdjusting') }}</p>
         <div class="mt-6 flex justify-center gap-4">
-          <UButton to="/categories" variant="soft">Browse Categories</UButton>
-          <UButton to="/tags" variant="soft">Browse Tags</UButton>
+          <UButton to="/categories" variant="soft">{{ $t('search.browseCategories') }}</UButton>
+          <UButton to="/tags" variant="soft">{{ $t('search.browseTags') }}</UButton>
         </div>
       </div>
     </UContainer>

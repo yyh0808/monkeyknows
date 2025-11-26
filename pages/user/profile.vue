@@ -19,23 +19,23 @@ const profile = computed(() => {
 })
 
 const tabs = [
-  { label: 'My Entries', slot: 'entries' },
-  { label: 'My PRs', slot: 'prs' }
+  { label: 'profile.myEntries', slot: 'entries' },
+  { label: 'profile.myPrs', slot: 'prs' }
 ]
 
 const columns = [
-  { key: 'title', label: 'Title' },
-  { key: 'views', label: 'Views' },
-  { key: 'updatedAt', label: 'Last Updated' },
-  { key: 'actions', label: 'Actions' }
+  { key: 'title', label: 'profile.title' },
+  { key: 'views', label: 'profile.views' },
+  { key: 'updatedAt', label: 'profile.lastUpdated' },
+  { key: 'actions', label: 'profile.actions' }
 ]
 
 const prColumns = [
-  { key: 'entry_slug', label: 'Entry' },
-  { key: 'pr_number', label: 'PR #' },
-  { key: 'status', label: 'Status' },
-  { key: 'created_at', label: 'Created At' },
-  { key: 'actions', label: 'Link' }
+  { key: 'entry_slug', label: 'profile.entry' },
+  { key: 'pr_number', label: 'profile.prNumber' },
+  { key: 'status', label: 'profile.status' },
+  { key: 'created_at', label: 'profile.createdAt' },
+  { key: 'actions', label: 'profile.link' }
 ]
 
 async function handleAvatarUpload(e: Event) {
@@ -78,9 +78,9 @@ const getUserInitials = (username?: string) => {
     <!-- Error State -->
     <div v-else-if="error" class="text-center py-12">
       <UIcon name="i-heroicons-exclamation-triangle" class="w-16 h-16 text-red-500 mx-auto mb-4" />
-      <h2 class="text-xl font-medium text-gray-900 dark:text-white">Failed to load profile</h2>
+      <h2 class="text-xl font-medium text-gray-900 dark:text-white">{{ $t('profile.failedToLoad') }}</h2>
       <p class="text-gray-500 mt-2">{{ error.message }}</p>
-      <UButton @click="refresh()" color="primary" variant="soft" class="mt-6">Try Again</UButton>
+      <UButton @click="refresh()" color="primary" variant="soft" class="mt-6">{{ $t('profile.tryAgain') }}</UButton>
     </div>
 
     <!-- Profile Content -->
@@ -115,7 +115,7 @@ const getUserInitials = (username?: string) => {
         </div>
         
         <div class="border-t pt-4">
-          <p class="text-sm text-gray-500">Joined: {{ formatDate(profile.user.created_at) }}</p>
+          <p class="text-sm text-gray-500">{{ $t('profile.joined') }}: {{ formatDate(profile.user.created_at) }}</p>
         </div>
       </div>
 
@@ -124,7 +124,7 @@ const getUserInitials = (username?: string) => {
         <UTabs :items="tabs">
           <template #entries="{ item }">
             <div class="mt-4">
-              <UTable v-if="profile.entries?.length > 0" :rows="profile.entries" :columns="columns">
+              <UTable v-if="profile.entries?.length > 0" :rows="profile.entries" :columns="columns.map(col => ({ ...col, label: $t(col.label) }))">
                 <template #title-data="{ row }">
                   <NuxtLink :to="`/wiki/${row.slug}`" class="text-primary-500 hover:underline">
                     {{ row.title }}
@@ -138,14 +138,14 @@ const getUserInitials = (username?: string) => {
                 </template>
               </UTable>
               <div v-else class="text-center py-8 text-gray-500">
-                No entries found.
+                {{ $t('profile.noEntries') }}
               </div>
             </div>
           </template>
 
           <template #prs="{ item }">
             <div class="mt-4">
-              <UTable v-if="profile.prs?.length > 0" :rows="profile.prs" :columns="prColumns">
+              <UTable v-if="profile.prs?.length > 0" :rows="profile.prs" :columns="prColumns.map(col => ({ ...col, label: $t(col.label) }))">
                 <template #status-data="{ row }">
                   <UBadge :color="row.status === 'open' ? 'green' : 'gray'">{{ row.status }}</UBadge>
                 </template>
@@ -154,12 +154,12 @@ const getUserInitials = (username?: string) => {
                 </template>
                 <template #actions-data="{ row }">
                   <UButton :to="row.pr_url" target="_blank" size="xs" variant="link" icon="i-heroicons-arrow-top-right-on-square">
-                    View
+                    {{ $t('profile.view') }}
                   </UButton>
                 </template>
               </UTable>
               <div v-else class="text-center py-8 text-gray-500">
-                No Pull Requests found.
+                {{ $t('profile.noPrs') }}
               </div>
             </div>
           </template>
@@ -170,8 +170,8 @@ const getUserInitials = (username?: string) => {
     <!-- No Data State -->
     <div v-else class="text-center py-12">
       <UIcon name="i-heroicons-user" class="w-16 h-16 text-gray-400 mx-auto mb-4" />
-      <h2 class="text-xl font-medium text-gray-900 dark:text-white">No profile data</h2>
-      <p class="text-gray-500 mt-2">Please try logging in again.</p>
+      <h2 class="text-xl font-medium text-gray-900 dark:text-white">{{ $t('profile.noData') }}</h2>
+      <p class="text-gray-500 mt-2">{{ $t('profile.loginAgain') }}</p>
     </div>
   </div>
 </template>

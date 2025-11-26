@@ -76,6 +76,10 @@ export default defineEventHandler(async (event) => {
                 latestVersion: (existingEntry.latestVersion || 1) + 1
             })
 
+            if (!updatedEntry) {
+                throw createError({ statusCode: 500, statusMessage: 'Failed to update entry' })
+            }
+
             console.log(`[Webhook] Updated entry: ${entry_data.slug}`)
 
             // Create version record

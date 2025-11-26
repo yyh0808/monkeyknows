@@ -1,4 +1,4 @@
-import { authDb, contentDb, getD1AuthDb, getAuthDbFromEvent } from '~/server/utils/dbAdapter'
+import { authDb, getContentDbFromEvent, getD1AuthDb, getAuthDbFromEvent } from '~/server/utils/dbAdapter'
 import { GitHubService } from '~/server/utils/github'
 import { isAdmin } from '~/server/utils/auth'
 
@@ -41,6 +41,9 @@ export default defineEventHandler(async (event) => {
     }
 
     const slug = body.slug || generateSlug(title)
+
+    // Get content database with event context for KV access
+    const contentDb = getContentDbFromEvent(event)
 
     // Check if slug exists
     const existing = await contentDb.entries.findOne(e => e.slug === slug)

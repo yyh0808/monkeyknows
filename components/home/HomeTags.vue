@@ -20,7 +20,7 @@ const popularTags = [
       <div class="flex flex-col md:flex-row items-center gap-4">
         <div class="flex items-center gap-2 text-gray-500 dark:text-gray-400 whitespace-nowrap">
           <UIcon name="i-heroicons-fire" class="w-5 h-5 text-orange-500" />
-          <span class="font-medium text-sm uppercase tracking-wider">Trending Topics:</span>
+          <span class="font-medium text-sm uppercase tracking-wider">{{ $t('home.popularCategories') }}:</span>
         </div>
         
         <div class="flex flex-wrap gap-2">

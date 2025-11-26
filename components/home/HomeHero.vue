@@ -27,10 +27,10 @@ onMounted(() => {
 
     <UContainer class="text-center relative z-10">
       <h1 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl mb-4 font-title">
-        Monkey Knows <span class="text-primary-500">Wiki</span>
+        {{ $t('home.heroTitle') }}
       </h1>
       <p class="text-base leading-7 text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-        The developer encyclopedia that even a monkey can understand. Simple, direct, and code-focused.
+        {{ $t('home.heroSubtitle') }}
       </p>
       
       
@@ -40,7 +40,7 @@ onMounted(() => {
             v-model="search"
             icon="i-heroicons-magnifying-glass-20-solid"
             size="md"
-            placeholder="Search for concepts, tools, or errors..."
+            :placeholder="$t('home.searchPlaceholder')"
             class="w-full shadow-sm"
           >
             <template #trailing>
@@ -52,12 +52,12 @@ onMounted(() => {
           </UInput>
         </div>
         <UButton type="submit" size="md" color="primary">
-          Search
+          {{ $t('nav.search') }}
         </UButton>
       </form>
 
       <div class="mt-6 flex justify-center gap-4">
-         <UButton to="/editor" variant="soft" size="sm" icon="i-heroicons-plus">Create Entry</UButton>
+         <UButton to="/editor" variant="soft" size="sm" icon="i-heroicons-plus">{{ $t('nav.createEntry') }}</UButton>
          <UButton to="/wiki/random" variant="ghost" size="sm" icon="i-heroicons-arrow-path">Random Page</UButton>
       </div>
     </UContainer>

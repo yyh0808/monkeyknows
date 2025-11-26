@@ -1,8 +1,8 @@
 import { getEntries } from '~/server/utils/dbAdapter'
 import { slugifyCategory, CATEGORY_META_MAP } from '~/constants/categories'
 
-export default defineEventHandler(async () => {
-    const entries = await getEntries()
+export default defineEventHandler(async (event) => {
+    const entries = await getEntries(event)
     const stats = new Map<string, { slug: string; name: string; count: number }>()
 
     for (const entry of entries) {

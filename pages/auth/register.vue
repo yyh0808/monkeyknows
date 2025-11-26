@@ -112,7 +112,7 @@ function loginWithGoogle() {
   <div class="flex items-center justify-center min-h-screen bg-zinc-50 dark:bg-zinc-950 px-4 py-8">
     <UCard class="w-full max-w-md shadow-subtle">
       <template #header>
-        <h1 class="text-xl font-bold text-center text-zinc-900 dark:text-zinc-100 font-title">Create Account</h1>
+        <h1 class="text-xl font-bold text-center text-zinc-900 dark:text-zinc-100 font-title">{{ $t('auth.register') }}</h1>
       </template>
 
       <!-- OAuth Buttons -->
@@ -127,7 +127,7 @@ function loginWithGoogle() {
           <template #leading>
             <UIcon name="i-simple-icons-github" class="w-5 h-5" />
           </template>
-          Continue with GitHub
+          {{ $t('auth.continueWithGithub') }}
         </UButton>
 
         <UButton
@@ -140,7 +140,7 @@ function loginWithGoogle() {
           <template #leading>
             <UIcon name="i-simple-icons-google" class="w-5 h-5" />
           </template>
-          Continue with Google
+          {{ $t('auth.continueWithGoogle') }}
         </UButton>
       </div>
 
@@ -150,7 +150,7 @@ function loginWithGoogle() {
           <div class="w-full border-t border-zinc-200 dark:border-zinc-700"></div>
         </div>
         <div class="relative flex justify-center text-sm">
-          <span class="px-2 bg-white dark:bg-zinc-900 text-zinc-500">Or create with email</span>
+          <span class="px-2 bg-white dark:bg-zinc-900 text-zinc-500">{{ $t('auth.orCreateWithEmail') }}</span>
         </div>
       </div>
 
@@ -165,7 +165,7 @@ function loginWithGoogle() {
       />
 
       <form @submit.prevent="onSubmit" class="space-y-4">
-        <UFormGroup label="Username" name="username" hint="3-20 characters, alphanumeric only">
+        <UFormGroup :label="$t('auth.username')" name="username" hint="3-20 characters, alphanumeric only">
           <UInput
             v-model="form.username"
             placeholder="your_username"
@@ -175,7 +175,7 @@ function loginWithGoogle() {
           />
         </UFormGroup>
 
-        <UFormGroup label="Email" name="email">
+        <UFormGroup :label="$t('auth.email')" name="email">
           <UInput
             v-model="form.email"
             type="email"
@@ -185,29 +185,29 @@ function loginWithGoogle() {
           />
         </UFormGroup>
 
-        <UFormGroup label="Password" name="password" hint="At least 8 characters">
+        <UFormGroup :label="$t('auth.password')" name="password" hint="At least 8 characters">
           <UInput
             v-model="form.password"
             type="password"
-            placeholder="Create a password"
+            :placeholder="$t('auth.password')"
             icon="i-heroicons-lock-closed"
             required
             minlength="8"
           />
         </UFormGroup>
 
-        <UFormGroup label="Confirm Password" name="confirmPassword">
+        <UFormGroup :label="$t('auth.confirmPassword')" name="confirmPassword">
           <UInput
             v-model="form.confirmPassword"
             type="password"
-            placeholder="Confirm your password"
+            :placeholder="$t('auth.confirmPassword')"
             icon="i-heroicons-lock-closed"
             required
           />
         </UFormGroup>
 
         <!-- Slider Captcha -->
-        <UFormGroup label="Verification" name="captcha">
+        <UFormGroup :label="$t('auth.verification')" name="captcha">
           <AuthSliderCaptcha
             ref="captchaRef"
             v-model="captchaVerified"
@@ -217,7 +217,7 @@ function loginWithGoogle() {
         </UFormGroup>
 
         <!-- Email Verification Code (Optional) -->
-        <UFormGroup label="Email Verification Code" name="emailCode" hint="Optional">
+        <UFormGroup :label="$t('auth.emailVerificationCode')" name="emailCode" hint="Optional">
           <div class="flex gap-2">
             <UInput
               v-model="form.emailCode"
@@ -232,7 +232,7 @@ function loginWithGoogle() {
               :disabled="!captchaVerified || !form.email || codeCountdown > 0"
               @click="sendCode"
             >
-              {{ codeCountdown > 0 ? `${codeCountdown}s` : 'Send Code' }}
+              {{ codeCountdown > 0 ? `${codeCountdown}s` : $t('auth.sendCode') }}
             </UButton>
           </div>
         </UFormGroup>
@@ -245,22 +245,22 @@ function loginWithGoogle() {
           :loading="loading"
           :disabled="!captchaVerified"
         >
-          Create Account
+          {{ $t('auth.createAccount') }}
         </UButton>
 
         <p class="text-xs text-zinc-500 text-center">
-          By creating an account, you agree to our
-          <NuxtLink to="/terms" class="text-zinc-700 dark:text-zinc-300 hover:underline">Terms of Service</NuxtLink>
+          {{ $t('auth.termsAgreement') }}
+          <NuxtLink to="/terms" class="text-zinc-700 dark:text-zinc-300 hover:underline">{{ $t('auth.terms') }}</NuxtLink>
           and
-          <NuxtLink to="/privacy" class="text-zinc-700 dark:text-zinc-300 hover:underline">Privacy Policy</NuxtLink>
+          <NuxtLink to="/privacy" class="text-zinc-700 dark:text-zinc-300 hover:underline">{{ $t('auth.privacy') }}</NuxtLink>
         </p>
       </form>
 
       <template #footer>
         <p class="text-sm text-center text-zinc-600 dark:text-zinc-400">
-          Already have an account?
+          {{ $t('auth.alreadyHaveAccount') }}
           <NuxtLink to="/auth/login" class="text-zinc-900 dark:text-zinc-100 font-medium hover:underline">
-            Login
+            {{ $t('auth.login') }}
           </NuxtLink>
         </p>
       </template>

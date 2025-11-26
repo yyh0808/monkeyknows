@@ -1,0 +1,35 @@
+{
+    "nav": {
+        "home": "Monkey Knows Wiki",
+        "categories": "Toutes les catégories",
+        "search": "Rechercher...",
+        "login": "Connexion",
+        "register": "S'inscrire",
+        "createEntry": "Créer une entrée",
+        "profile": "Profil",
+        "signOut": "Déconnexion"
+    },
+    "footer": {
+        "tagline": "L'encyclopédie des développeurs que même un singe peut comprendre.",
+        "quickLinks": "Liens rapides",
+        "browseTags": "Parcourir les tags",
+        "searchWiki": "Rechercher dans le wiki",
+        "resources": "Ressources",
+        "documentation": "Documentation",
+        "apiReference": "Référence API",
+        "community": "Communauté",
+        "legal": "Légal",
+        "terms": "Conditions d'utilisation",
+        "privacy": "Politique de confidentialité",
+        "cookie": "Politique de cookies",
+        "rights": "Tous droits réservés."
+    },
+    "home": {
+        "heroTitle": "Base de connaissances pour développeurs",
+        "heroSubtitle": "Un wiki communautaire pour les développeurs, par les développeurs.",
+        "searchPlaceholder": "Rechercher des concepts, des outils ou des erreurs...",
+        "popularCategories": "Catégories populaires",
+        "recentEntries": "Entrées récentes",
+        "viewAll": "Voir tout"
+    }
+}

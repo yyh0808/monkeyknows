@@ -5,7 +5,7 @@
  * Supports both local SQLite (dev) and Cloudflare D1 (production)
  */
 import jwt from 'jsonwebtoken'
-import bcrypt from 'bcrypt'
+import bcrypt from 'bcryptjs'
 import { createHash, randomBytes } from 'crypto'
 import { authDb, getD1AuthDb, getSafeAuthDb } from '~/server/utils/dbAdapter'
 

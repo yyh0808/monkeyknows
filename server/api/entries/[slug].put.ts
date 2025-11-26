@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken'
-import { authDb, contentDb, getAuthDbFromEvent } from '~/server/utils/dbAdapter'
+import { authDb, getContentDbFromEvent, getAuthDbFromEvent } from '~/server/utils/dbAdapter'
 import { GitHubService } from '~/server/utils/github'
 import { isAdmin } from '~/server/utils/auth'
 
@@ -28,6 +28,9 @@ export default defineEventHandler(async (event) => {
     if (!user) {
         throw createError({ statusCode: 401, statusMessage: 'User not found' })
     }
+
+    // Get content database with event context for KV access
+    const contentDb = getContentDbFromEvent(event)
 
     const entry = await contentDb.entries.findOne(e => e.slug === slug)
     if (!entry) {

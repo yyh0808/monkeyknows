@@ -1,7 +1,10 @@
-import { authDb, contentDb, getD1AuthDb } from '~/server/utils/dbAdapter'
+import { authDb, getContentDbFromEvent, getD1AuthDb } from '~/server/utils/dbAdapter'
 
 export default defineEventHandler(async (event) => {
     const slug = getRouterParam(event, 'slug')
+
+    // Get content database with event context for KV access
+    const contentDb = getContentDbFromEvent(event)
 
     const entry = await contentDb.entries.findOne(e => e.slug === slug)
     if (!entry) {

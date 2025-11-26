@@ -5,9 +5,10 @@ export default defineEventHandler(async (event) => {
     const q = query.q as string
     const category = query.category as string
     const tag = query.tag as string
+    const locale = query.locale as string || 'en'
 
-    // @ts-ignore
-    const allEntries = await getEntries()
+    // Get all entries with event context for KV access
+    const allEntries = await getEntries(event)
 
     let results = allEntries
 
@@ -31,6 +32,11 @@ export default defineEventHandler(async (event) => {
     if (tag) {
         const normalizedTag = tag.toLowerCase()
         results = results.filter((entry: any) => entry.tags?.some((t: string) => t.toLowerCase() === normalizedTag))
+    }
+
+    // Filter by locale (default to 'en' if not specified or if entry has no locale)
+    if (locale) {
+        results = results.filter((entry: any) => (entry.locale || 'en') === locale)
     }
 
     // Sort by date desc

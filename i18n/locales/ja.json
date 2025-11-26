@@ -1,0 +1,35 @@
+{
+    "nav": {
+        "home": "Monkey Knows Wiki",
+        "categories": "すべてのカテゴリ",
+        "search": "検索...",
+        "login": "ログイン",
+        "register": "登録",
+        "createEntry": "エントリを作成",
+        "profile": "プロフィール",
+        "signOut": "ログアウト"
+    },
+    "footer": {
+        "tagline": "サルでもわかる開発者百科事典。",
+        "quickLinks": "クイックリンク",
+        "browseTags": "タグを閲覧",
+        "searchWiki": "Wikiを検索",
+        "resources": "リソース",
+        "documentation": "ドキュメント",
+        "apiReference": "API リファレンス",
+        "community": "コミュニティ",
+        "legal": "法務",
+        "terms": "利用規約",
+        "privacy": "プライバシーポリシー",
+        "cookie": "Cookie ポリシー",
+        "rights": "全著作権所有。"
+    },
+    "home": {
+        "heroTitle": "開発者ナレッジベース",
+        "heroSubtitle": "開発者による開発者のためのコミュニティWiki。",
+        "searchPlaceholder": "概念、ツール、エラーを検索...",
+        "popularCategories": "人気のカテゴリ",
+        "recentEntries": "最近のエントリ",
+        "viewAll": "すべて表示"
+    }
+}

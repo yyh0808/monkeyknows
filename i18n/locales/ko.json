@@ -1,0 +1,35 @@
+{
+    "nav": {
+        "home": "Monkey Knows Wiki",
+        "categories": "모든 카테고리",
+        "search": "검색...",
+        "login": "로그인",
+        "register": "등록",
+        "createEntry": "항목 만들기",
+        "profile": "프로필",
+        "signOut": "로그아웃"
+    },
+    "footer": {
+        "tagline": "원숭이도 이해할 수 있는 개발자 백과사전.",
+        "quickLinks": "빠른 링크",
+        "browseTags": "태그 찾아보기",
+        "searchWiki": "위키 검색",
+        "resources": "리소스",
+        "documentation": "문서",
+        "apiReference": "API 참조",
+        "community": "커뮤니티",
+        "legal": "법률",
+        "terms": "서비스 약관",
+        "privacy": "개인정보 처리방침",
+        "cookie": "쿠키 정책",
+        "rights": "All rights reserved."
+    },
+    "home": {
+        "heroTitle": "개발자 지식 베이스",
+        "heroSubtitle": "개발자를 위한, 개발자에 의한 커뮤니티 위키.",
+        "searchPlaceholder": "개념, 도구 또는 오류 검색...",
+        "popularCategories": "인기 카테고리",
+        "recentEntries": "최근 항목",
+        "viewAll": "모두 보기"
+    }
+}

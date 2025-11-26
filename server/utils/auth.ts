@@ -2,7 +2,7 @@
  * Authentication utilities for Cloudflare D1 + KV
  */
 import jwt from 'jsonwebtoken'
-import bcrypt from 'bcrypt'
+import bcrypt from 'bcryptjs'
 import { createHash, randomBytes } from 'crypto'
 import type { H3Event } from 'h3'
 
