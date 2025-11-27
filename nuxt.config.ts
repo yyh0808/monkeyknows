@@ -141,10 +141,16 @@ export default defineNuxtConfig({
     googleClientSecret: process.env.GOOGLE_CLIENT_SECRET,
     // Email service
     resendApiKey: process.env.RESEND_API_KEY,
+    // Turnstile secret key (server-side only)
+    turnstileSecretKey: process.env.TURNSTILE_SECRET_KEY,
     // Public config (exposed to client)
     public: {
       accessTokenExpires: process.env.ACCESS_TOKEN_EXPIRES || '900',
       refreshTokenExpires: process.env.REFRESH_TOKEN_EXPIRES || '604800',
+      googleAnalyticsId: process.env.GOOGLE_ANALYTICS_ID || '',
+      googleAdsenseId: process.env.GOOGLE_ADSENSE_ID || '',
+      // Turnstile site key (public, can be exposed)
+      turnstileSiteKey: process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY,
     }
   },
   fonts: {

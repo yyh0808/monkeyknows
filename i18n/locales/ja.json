@@ -5,7 +5,7 @@
         "search": "検索...",
         "login": "ログイン",
         "register": "登録",
-        "createEntry": "エントリを作成",
+        "createEntry": "エントリーを作成",
         "profile": "プロフィール",
         "signOut": "ログアウト"
     },
@@ -16,20 +16,89 @@
         "searchWiki": "Wikiを検索",
         "resources": "リソース",
         "documentation": "ドキュメント",
-        "apiReference": "API リファレンス",
+        "apiReference": "APIリファレンス",
         "community": "コミュニティ",
-        "legal": "法務",
+        "legal": "法的事項",
         "terms": "利用規約",
         "privacy": "プライバシーポリシー",
-        "cookie": "Cookie ポリシー",
+        "cookie": "Cookieポリシー",
         "rights": "全著作権所有。"
     },
     "home": {
         "heroTitle": "開発者ナレッジベース",
-        "heroSubtitle": "開発者による開発者のためのコミュニティWiki。",
+        "heroSubtitle": "開発者による、開発者のためのコミュニティ駆動型Wiki。",
         "searchPlaceholder": "概念、ツール、エラーを検索...",
         "popularCategories": "人気のカテゴリ",
-        "recentEntries": "最近のエントリ",
+        "recentEntries": "最近のエントリー",
         "viewAll": "すべて表示"
+    },
+    "search": {
+        "title": "Wikiを検索",
+        "placeholder": "何でも検索...",
+        "button": "検索",
+        "foundResults": "\"{query}\"の検索結果{count}件",
+        "noResults": "結果が見つかりません",
+        "tryAdjusting": "検索語を調整するか、カテゴリで閲覧してください。",
+        "browseCategories": "カテゴリを閲覧",
+        "browseTags": "タグを閲覧"
+    },
+    "about": {
+        "title": "Monkey Knows Wikiについて",
+        "intro": "Monkey Knows Wikiへようこそ。サルでも理解できるほどシンプルな開発者百科事典です。私たちは、複雑な技術概念を解明し、あらゆるレベルの開発者に明確で簡潔なコード中心のドキュメントを提供することに専念するコミュニティ駆動型プラットフォームです。",
+        "missionTitle": "私たちの使命",
+        "missionText": "ペースの速いソフトウェア開発の世界では、ドキュメントは密度が高く、古くなっているか、散在していることがよくあります。私たちの使命は、開発者の知識を信頼できる単一の情報源に集約することです。技術文書はアクセスしやすく、実用的で、最新であるべきだと信じています。ベテランのシニアエンジニアであろうと、コーディングの旅を始めたばかりであろうと、Monkey Knows Wikiは迅速な回答と詳細な分析の両方のための頼りになるリファレンスを目指しています。",
+        "featuresTitle": "主な機能",
+        "featuresList": [
+            "**コミュニティ駆動:** コンテンツはあなたのような開発者によって作成およびキュレーションされています。誰でも記事に貢献、編集、改善できます。",
+            "**コードファースト:** 理論的な専門用語よりも実用的な例とコードスニペットを優先します。ただ言うだけでなく、見せます。",
+            "**バージョン管理:** すべての編集が追跡され、透明性と必要に応じて変更を元に戻す機能が提供されます。",
+            "**構造化された知識:** 記事はカテゴリ、タグ、難易度レベルで整理されており、必要なものを簡単に見つけることができます。",
+            "**モダンな技術スタック:** 速度、アクセシビリティ、シームレスなユーザーエクスペリエンスのために最新のWeb技術で構築されています。"
+        ],
+        "techStackTitle": "モダンな技術で構築",
+        "techStackText": "Monkey Knows Wikiは、パフォーマンスとスケーラビリティを確保するために、堅牢でモダンな技術スタック上に構築されています:",
+        "techStackList": [
+            "**Nuxt 3:** サーバーサイドレンダリングおよび静的Webサイトを構築するための強力なVue.jsフレームワーク。",
+            "**Vue 3:** ユーザーインターフェイスを構築するためのプログレッシブJavaScriptフレームワーク。",
+            "**Tailwind CSS:** 迅速なUI開発のためのユーティリティファーストCSSフレームワーク。",
+            "**Cloudflare Pages:** 静的サイトとサーバーレス関数をデプロイするための高速で安全なプラットフォーム。",
+            "**D1データベース:** エッジコンピューティング用のCloudflareのネイティブサーバーレスSQLデータベース。"
+        ],
+        "joinUsTitle": "コミュニティに参加",
+        "joinUsText": "私たちは常に貢献者を探しています!新しい記事を書きたい、タイプミスを修正したい、コードベースを改善したいなど、あなたの助けを歓迎します。Web上で最高の開発者百科事典を構築するために私たちに参加してください。",
+        "contactTitle": "お問い合わせ",
+        "contactText": "質問、提案、フィードバックがありますか?GitHubリポジトリまたはコミュニティチャネルを通じてお気軽にお問い合わせください。"
+    },
+    "friends": {
+        "title": "友達リンク",
+        "desc": "友人やパートナーからのこれらの素晴らしいウェブサイトをチェックしてください。",
+        "apply": "リンク申請",
+        "applyDesc": "ここにあなたのウェブサイトを掲載したいですか?お問い合わせください!"
+    },
+    "wiki": {
+        "edit": "編集",
+        "authorId": "著者ID",
+        "views": "回閲覧",
+        "projectInfo": "プロジェクト情報",
+        "language": "言語",
+        "type": "タイプ",
+        "license": "ライセンス",
+        "stars": "スター",
+        "version": "バージョン",
+        "reliability": "信頼性",
+        "securityRisk": "セキュリティリスク",
+        "resources": "リソース",
+        "documentation": "ドキュメント",
+        "officialWebsite": "公式サイト",
+        "communityForum": "コミュニティフォーラム",
+        "videoTutorial": "動画チュートリアル",
+        "userReviews": "ユーザーレビュー",
+        "entryNotFound": "エントリーが見つかりません",
+        "entryNotFoundDesc": "お探しのWikiエントリーは存在しません。",
+        "backToHome": "ホームに戻る",
+        "noContent": "コンテンツがありません。",
+        "share": "共有",
+        "copyLink": "リンクをコピー",
+        "linkCopied": "リンクをコピーしました！"
     }
 }

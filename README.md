@@ -66,6 +66,10 @@ User: <user@example.com> / password
 
 ## 🚀 快速开始
 
+部署命令：npm run deploy
+编译命令：npm run build
+开发命令：npm run dev
+
 ### 1. 克隆并安装依赖
 
 ```bash

@@ -5,24 +5,26 @@ const form = reactive({
   password: ''
 })
 const loading = ref(false)
-const captchaVerified = ref(false)
-const captchaToken = ref('')
-const captchaRef = ref<{ reset: () => void } | null>(null)
+const turnstileVerified = ref(false)
+const turnstileToken = ref('')
+const turnstileRef = ref<{ reset: () => void } | null>(null)
 const error = ref('')
 
-function onCaptchaSuccess(token: string) {
-  captchaVerified.value = true
-  captchaToken.value = token
+function onTurnstileSuccess(token: string) {
+  turnstileVerified.value = true
+  turnstileToken.value = token
 }
 
-function onCaptchaFail() {
-  captchaVerified.value = false
-  captchaToken.value = ''
+function onTurnstileFail() {
+  turnstileVerified.value = false
+  turnstileToken.value = ''
 }
 
 async function onSubmit() {
-  if (!captchaVerified.value) {
-    error.value = 'Please complete the slider verification'
+  // In development mode, allow submission without turnstile if not configured
+  const isDev = process.env.NODE_ENV !== 'production'
+  if (!isDev && !turnstileVerified.value) {
+    error.value = 'Please complete the verification'
     return
   }
 
@@ -32,15 +34,15 @@ async function onSubmit() {
   try {
     await auth.login({
       ...form,
-      captchaToken: captchaToken.value
+      turnstileToken: turnstileToken.value
     })
     navigateTo('/')
   } catch (e: any) {
     error.value = e.statusMessage || e.message || 'Login failed'
-    // Reset captcha on error
-    captchaRef.value?.reset()
-    captchaVerified.value = false
-    captchaToken.value = ''
+    // Reset turnstile on error
+    turnstileRef.value?.reset()
+    turnstileVerified.value = false
+    turnstileToken.value = ''
   } finally {
     loading.value = false
   }
@@ -62,7 +64,8 @@ function loginWithGoogle() {
         <h1 class="text-xl font-bold text-center text-zinc-900 dark:text-zinc-100 font-title">{{ $t('auth.login') }}</h1>
       </template>
 
-      <!-- OAuth Buttons -->
+      <!-- OAuth Buttons (Disabled) -->
+      <!--
       <div class="space-y-3 mb-6">
         <UButton
           block
@@ -90,8 +93,10 @@ function loginWithGoogle() {
           {{ $t('auth.continueWithGoogle') }}
         </UButton>
       </div>
+      -->
 
-      <!-- Divider -->
+      <!-- Divider (Disabled) -->
+      <!--
       <div class="relative my-6">
         <div class="absolute inset-0 flex items-center">
           <div class="w-full border-t border-zinc-200 dark:border-zinc-700"></div>
@@ -100,6 +105,7 @@ function loginWithGoogle() {
           <span class="px-2 bg-white dark:bg-zinc-900 text-zinc-500">{{ $t('auth.orContinueWithEmail') }}</span>
         </div>
       </div>
+      -->
 
       <!-- Error Alert -->
       <UAlert
@@ -131,13 +137,13 @@ function loginWithGoogle() {
           />
         </UFormGroup>
 
-        <!-- Slider Captcha -->
-        <UFormGroup :label="$t('auth.verification')" name="captcha">
-          <AuthSliderCaptcha
-            ref="captchaRef"
-            v-model="captchaVerified"
-            @success="onCaptchaSuccess"
-            @fail="onCaptchaFail"
+        <!-- Turnstile Verification -->
+        <UFormGroup :label="$t('auth.verification')" name="turnstile">
+          <AuthTurnstileCaptcha
+            ref="turnstileRef"
+            v-model="turnstileVerified"
+            @success="onTurnstileSuccess"
+            @fail="onTurnstileFail"
           />
         </UFormGroup>
 
@@ -147,7 +153,6 @@ function loginWithGoogle() {
           size="lg"
           color="black"
           :loading="loading"
-          :disabled="!captchaVerified"
         >
           {{ $t('auth.login') }}
         </UButton>

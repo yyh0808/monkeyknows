@@ -206,7 +206,7 @@ const statusColor = computed(() => {
       <div
         class="absolute inset-y-0 left-0 transition-colors rounded-full"
         :class="[status === 'success' ? 'bg-green-500/30' : status === 'fail' ? 'bg-red-500/30' : 'bg-primary-500/30']"
-        :style="{ width: `${sliderX + 44}px` }"
+        :style="{ width: `${sliderX + 42}px` }"
       ></div>
 
       <!-- Status text -->
@@ -217,7 +217,7 @@ const statusColor = computed(() => {
       <!-- Slider handle -->
       <div
         ref="sliderRef"
-        class="slider-handle absolute top-0.5 left-0 w-10 h-10 rounded-full shadow-md cursor-grab active:cursor-grabbing flex items-center justify-center transition-colors"
+        class="slider-handle absolute top-0.5 left-0.5 w-10 h-10 rounded-full shadow-md cursor-grab active:cursor-grabbing flex items-center justify-center transition-colors"
         :class="[
           status === 'success' ? 'bg-green-500' : status === 'fail' ? 'bg-red-500' : 'bg-white dark:bg-gray-600',
           isDragging ? 'scale-105' : ''

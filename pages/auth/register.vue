@@ -8,27 +8,28 @@ const form = reactive({
   emailCode: ''
 })
 const loading = ref(false)
-const captchaVerified = ref(false)
-const captchaToken = ref('')
-const captchaRef = ref<{ reset: () => void } | null>(null)
+const turnstileVerified = ref(false)
+const turnstileToken = ref('')
+const turnstileRef = ref<{ reset: () => void } | null>(null)
 const error = ref('')
 const codeSent = ref(false)
 const codeSending = ref(false)
 const codeCountdown = ref(0)
 
-function onCaptchaSuccess(token: string) {
-  captchaVerified.value = true
-  captchaToken.value = token
+function onTurnstileSuccess(token: string) {
+  turnstileVerified.value = true
+  turnstileToken.value = token
 }
 
-function onCaptchaFail() {
-  captchaVerified.value = false
-  captchaToken.value = ''
+function onTurnstileFail() {
+  turnstileVerified.value = false
+  turnstileToken.value = ''
 }
 
 // Send email verification code
 async function sendCode() {
-  if (!form.email || !captchaVerified.value) {
+  const isDev = process.env.NODE_ENV !== 'production'
+  if (!form.email || (!isDev && !turnstileVerified.value)) {
     error.value = 'Please enter email and complete verification first'
     return
   }
@@ -41,7 +42,7 @@ async function sendCode() {
       method: 'POST',
       body: {
         email: form.email,
-        captchaToken: captchaToken.value
+        turnstileToken: turnstileToken.value
       }
     })
     codeSent.value = true
@@ -72,8 +73,10 @@ async function onSubmit() {
     return
   }
 
-  if (!captchaVerified.value) {
-    error.value = 'Please complete the slider verification'
+  // In development mode, allow submission without turnstile if not configured
+  const isDev = process.env.NODE_ENV !== 'production'
+  if (!isDev && !turnstileVerified.value) {
+    error.value = 'Please complete the verification'
     return
   }
 
@@ -85,15 +88,15 @@ async function onSubmit() {
       username: form.username,
       email: form.email,
       password: form.password,
-      captchaToken: captchaToken.value,
+      turnstileToken: turnstileToken.value,
       emailCode: form.emailCode || undefined
     })
     navigateTo('/')
   } catch (e: any) {
     error.value = e.statusMessage || e.message || 'Registration failed'
-    captchaRef.value?.reset()
-    captchaVerified.value = false
-    captchaToken.value = ''
+    turnstileRef.value?.reset()
+    turnstileVerified.value = false
+    turnstileToken.value = ''
   } finally {
     loading.value = false
   }
@@ -115,7 +118,8 @@ function loginWithGoogle() {
         <h1 class="text-xl font-bold text-center text-zinc-900 dark:text-zinc-100 font-title">{{ $t('auth.register') }}</h1>
       </template>
 
-      <!-- OAuth Buttons -->
+      <!-- OAuth Buttons (Disabled) -->
+      <!--
       <div class="space-y-3 mb-6">
         <UButton
           block
@@ -143,8 +147,10 @@ function loginWithGoogle() {
           {{ $t('auth.continueWithGoogle') }}
         </UButton>
       </div>
+      -->
 
-      <!-- Divider -->
+      <!-- Divider (Disabled) -->
+      <!--
       <div class="relative my-6">
         <div class="absolute inset-0 flex items-center">
           <div class="w-full border-t border-zinc-200 dark:border-zinc-700"></div>
@@ -153,6 +159,7 @@ function loginWithGoogle() {
           <span class="px-2 bg-white dark:bg-zinc-900 text-zinc-500">{{ $t('auth.orCreateWithEmail') }}</span>
         </div>
       </div>
+      -->
 
       <!-- Error Alert -->
       <UAlert
@@ -206,13 +213,13 @@ function loginWithGoogle() {
           />
         </UFormGroup>
 
-        <!-- Slider Captcha -->
-        <UFormGroup :label="$t('auth.verification')" name="captcha">
-          <AuthSliderCaptcha
-            ref="captchaRef"
-            v-model="captchaVerified"
-            @success="onCaptchaSuccess"
-            @fail="onCaptchaFail"
+        <!-- Turnstile Verification -->
+        <UFormGroup :label="$t('auth.verification')" name="turnstile">
+          <AuthTurnstileCaptcha
+            ref="turnstileRef"
+            v-model="turnstileVerified"
+            @success="onTurnstileSuccess"
+            @fail="onTurnstileFail"
           />
         </UFormGroup>
 
@@ -229,7 +236,7 @@ function loginWithGoogle() {
               type="button"
               color="gray"
               :loading="codeSending"
-              :disabled="!captchaVerified || !form.email || codeCountdown > 0"
+              :disabled="!form.email || codeCountdown > 0"
               @click="sendCode"
             >
               {{ codeCountdown > 0 ? `${codeCountdown}s` : $t('auth.sendCode') }}
@@ -243,7 +250,7 @@ function loginWithGoogle() {
           size="lg"
           color="black"
           :loading="loading"
-          :disabled="!captchaVerified"
+          :disabled="false"
         >
           {{ $t('auth.createAccount') }}
         </UButton>

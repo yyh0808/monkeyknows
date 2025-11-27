@@ -4,7 +4,7 @@
         "categories": "모든 카테고리",
         "search": "검색...",
         "login": "로그인",
-        "register": "등록",
+        "register": "가입",
         "createEntry": "항목 만들기",
         "profile": "프로필",
         "signOut": "로그아웃"
@@ -12,24 +12,93 @@
     "footer": {
         "tagline": "원숭이도 이해할 수 있는 개발자 백과사전.",
         "quickLinks": "빠른 링크",
-        "browseTags": "태그 찾아보기",
+        "browseTags": "태그 탐색",
         "searchWiki": "위키 검색",
         "resources": "리소스",
         "documentation": "문서",
         "apiReference": "API 참조",
         "community": "커뮤니티",
-        "legal": "법률",
+        "legal": "법적 고지",
         "terms": "서비스 약관",
         "privacy": "개인정보 처리방침",
         "cookie": "쿠키 정책",
-        "rights": "All rights reserved."
+        "rights": "모든 권리 보유."
     },
     "home": {
         "heroTitle": "개발자 지식 베이스",
-        "heroSubtitle": "개발자를 위한, 개발자에 의한 커뮤니티 위키.",
+        "heroSubtitle": "개발자에 의한, 개발자를 위한 커뮤니티 기반 위키.",
         "searchPlaceholder": "개념, 도구 또는 오류 검색...",
         "popularCategories": "인기 카테고리",
         "recentEntries": "최근 항목",
         "viewAll": "모두 보기"
+    },
+    "search": {
+        "title": "위키 검색",
+        "placeholder": "무엇이든 검색...",
+        "button": "검색",
+        "foundResults": "\"{query}\"에 대한 {count}개의 결과를 찾았습니다",
+        "noResults": "결과를 찾을 수 없습니다",
+        "tryAdjusting": "검색어를 조정하거나 카테고리별로 탐색해 보세요.",
+        "browseCategories": "카테고리 탐색",
+        "browseTags": "태그 탐색"
+    },
+    "about": {
+        "title": "Monkey Knows Wiki 소개",
+        "intro": "Monkey Knows Wiki에 오신 것을 환영합니다. 원숭이도 이해할 수 있을 만큼 간단한 개발자 백과사전입니다. 우리는 복잡한 기술 개념을 명확하게 하고 모든 수준의 개발자에게 명확하고 간결하며 코드 중심의 문서를 제공하는 데 전념하는 커뮤니티 기반 플랫폼입니다.",
+        "missionTitle": "우리의 사명",
+        "missionText": "빠르게 변화하는 소프트웨어 개발 세계에서 문서는 종종 밀도가 높고 오래되었거나 흩어져 있을 수 있습니다. 우리의 사명은 개발자 지식을 신뢰할 수 있는 단일 정보원으로 중앙 집중화하는 것입니다. 우리는 기술 문서가 접근 가능하고 실용적이며 최신 상태여야 한다고 믿습니다. 노련한 시니어 엔지니어이든 코딩 여정을 막 시작했든, Monkey Knows Wiki는 빠른 답변과 심층 분석 모두를 위한 참조가 되는 것을 목표로 합니다.",
+        "featuresTitle": "주요 기능",
+        "featuresList": [
+            "**커뮤니티 주도:** 콘텐츠는 여러분과 같은 개발자가 만들고 큐레이션합니다. 누구나 기사에 기여하고 편집하며 개선할 수 있습니다.",
+            "**코드 우선 접근:** 이론적인 전문 용어보다 실용적인 예제와 코드 스니펫을 우선시합니다. 말만 하지 말고 보여주세요.",
+            "**버전 관리:** 모든 편집이 추적되어 투명성과 필요시 변경 사항을 되돌릴 수 있는 기능을 제공합니다.",
+            "**구조화된 지식:** 기사는 카테고리, 태그 및 난이도 수준별로 구성되어 필요한 것을 쉽게 찾을 수 있습니다.",
+            "**현대적인 기술 스택:** 속도, 접근성 및 원활한 사용자 경험을 위해 최신 웹 기술로 구축되었습니다."
+        ],
+        "techStackTitle": "현대 기술로 구축",
+        "techStackText": "Monkey Knows Wiki는 성능과 확장성을 보장하기 위해 강력하고 현대적인 기술 스택 위에 구축되었습니다:",
+        "techStackList": [
+            "**Nuxt 3:** 서버 측 렌더링 및 정적 웹사이트를 구축하기 위한 강력한 Vue.js 프레임워크.",
+            "**Vue 3:** 사용자 인터페이스를 구축하기 위한 프로그레시브 JavaScript 프레임워크.",
+            "**Tailwind CSS:** 빠른 UI 개발을 위한 유틸리티 우선 CSS 프레임워크.",
+            "**Cloudflare Pages:** 정적 사이트 및 서버리스 함수를 배포하기 위한 빠르고 안전한 플랫폼.",
+            "**D1 데이터베이스:** 엣지 컴퓨팅을 위한 Cloudflare의 네이티브 서버리스 SQL 데이터베이스."
+        ],
+        "joinUsTitle": "커뮤니티에 참여하세요",
+        "joinUsText": "우리는 항상 기여자를 찾고 있습니다! 새 기사를 작성하거나, 오타를 수정하거나, 코드베이스를 개선하고 싶으시다면 여러분의 도움을 환영합니다. 웹에서 최고의 개발자 백과사전을 구축하는 데 함께하세요.",
+        "contactTitle": "문의하기",
+        "contactText": "질문, 제안 또는 피드백이 있으신가요? GitHub 저장소 또는 커뮤니티 채널을 통해 언제든지 문의해 주세요."
+    },
+    "friends": {
+        "title": "친구 링크",
+        "desc": "친구 및 파트너의 멋진 웹사이트를 확인하세요.",
+        "apply": "링크 신청",
+        "applyDesc": "여기에 귀하의 웹사이트를 보고 싶으신가요? 문의하세요!"
+    },
+    "wiki": {
+        "edit": "편집",
+        "authorId": "작성자 ID",
+        "views": "조회",
+        "projectInfo": "프로젝트 정보",
+        "language": "언어",
+        "type": "유형",
+        "license": "라이선스",
+        "stars": "스타",
+        "version": "버전",
+        "reliability": "신뢰성",
+        "securityRisk": "보안 위험",
+        "resources": "리소스",
+        "documentation": "문서",
+        "officialWebsite": "공식 웹사이트",
+        "communityForum": "커뮤니티 포럼",
+        "videoTutorial": "동영상 튜토리얼",
+        "userReviews": "사용자 리뷰",
+        "entryNotFound": "항목을 찾을 수 없음",
+        "entryNotFoundDesc": "찾으시는 위키 항목이 존재하지 않습니다.",
+        "backToHome": "홈으로 돌아가기",
+        "noContent": "콘텐츠가 없습니다.",
+        "share": "공유",
+        "copyLink": "링크 복사",
+        "linkCopied": "링크가 복사되었습니다!"
     }
 }

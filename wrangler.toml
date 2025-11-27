@@ -18,6 +18,11 @@ binding = "CONTENT_KV"
 id = "f1c09b9231d24700ae0b511883833e34"
 preview_id = ""
 
+# R2 Bucket for image storage
+[[r2_buckets]]
+binding = "IMAGES_BUCKET"
+bucket_name = "dev-wiki-file"
+
 # Environment variables for runtime configuration
 [vars]
 AUTH_DB_TYPE = "d1"

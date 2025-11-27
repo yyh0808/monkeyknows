@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const search = ref('')
 const router = useRouter()
+const route = useRoute()
+const auth = useAuthStore()
 
 function handleSearch() {
   console.log('[HomeHero] handleSearch called, search value:', search.value)
@@ -9,6 +11,18 @@ function handleSearch() {
     router.push({ path: '/search', query: { q: search.value } })
   } else {
     console.log('[HomeHero] Search value is empty, not navigating')
+  }
+}
+
+function handleCreateEntry() {
+  if (!auth.isAuthenticated) {
+    // Redirect to login with return URL
+    router.push({
+      path: '/auth/login',
+      query: { redirect: '/editor' }
+    })
+  } else {
+    router.push('/editor')
   }
 }
 
@@ -57,7 +71,7 @@ onMounted(() => {
       </form>
 
       <div class="mt-6 flex justify-center gap-4">
-         <UButton to="/editor" variant="soft" size="sm" icon="i-heroicons-plus">{{ $t('nav.createEntry') }}</UButton>
+         <UButton @click="handleCreateEntry" variant="soft" size="sm" icon="i-heroicons-plus">{{ $t('nav.createEntry') }}</UButton>
          <UButton to="/wiki/random" variant="ghost" size="sm" icon="i-heroicons-arrow-path">Random Page</UButton>
       </div>
     </UContainer>

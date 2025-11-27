@@ -8,6 +8,7 @@ import jwt from 'jsonwebtoken'
 import bcrypt from 'bcryptjs'
 import { createHash, randomBytes } from 'crypto'
 import { getD1AuthDb, getSafeAuthDb } from '~/server/utils/dbAdapter'
+import { verifyTurnstileToken, getClientIP } from '~/server/utils/turnstile'
 
 // Helper functions
 function sha256(str: string): string {
@@ -18,34 +19,13 @@ function generateRandomToken(length = 64): string {
     return randomBytes(length).toString('hex')
 }
 
-function getClientIP(event: any): string {
-    const headers = getHeaders(event)
-    return headers['cf-connecting-ip'] ||
-        headers['x-forwarded-for']?.split(',')[0]?.trim() ||
-        headers['x-real-ip'] ||
-        '127.0.0.1'
-}
-
 function getUserAgent(event: any): string {
     return getHeader(event, 'user-agent') || 'unknown'
 }
 
-function verifyCaptchaToken(token: string): boolean {
-    if (!token) return false
-    try {
-        const decoded = atob(token)
-        const [timestamp] = decoded.split(':')
-        const tokenTime = parseInt(timestamp)
-        const now = Date.now()
-        return now - tokenTime < 5 * 60 * 1000
-    } catch {
-        return false
-    }
-}
-
 export default defineEventHandler(async (event) => {
     const body = await readBody(event)
-    const { username, email, password, captchaToken } = body
+    const { username, email, password, turnstileToken } = body
 
     // Validate required fields
     if (!username || !email || !password) {
@@ -79,13 +59,20 @@ export default defineEventHandler(async (event) => {
         })
     }
 
-    // Verify captcha token (skip in dev if not provided)
+    // Verify Turnstile token
     const isDev = process.env.NODE_ENV !== 'production'
-    if (!isDev && (!captchaToken || !verifyCaptchaToken(captchaToken))) {
-        throw createError({
-            statusCode: 400,
-            statusMessage: 'Please complete the slider verification'
-        })
+    const clientIP = getClientIP(event)
+
+    // In production, Turnstile verification is mandatory
+    // In development, it's optional (bypassed if no token or test token)
+    if (!isDev || turnstileToken) {
+        const isValid = await verifyTurnstileToken(turnstileToken, clientIP)
+        if (!isValid) {
+            throw createError({
+                statusCode: 400,
+                statusMessage: 'Please complete the verification challenge'
+            })
+        }
     }
 
     const config = useRuntimeConfig()

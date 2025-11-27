@@ -139,6 +139,72 @@ function moveSectionDown(index: number) {
   })
 }
 
+// Image upload state
+const uploadingImage = ref<Record<string, boolean>>({})
+
+async function uploadImage(sectionId: string, textareaRef: HTMLTextAreaElement | null) {
+  // Create file input
+  const input = document.createElement('input')
+  input.type = 'file'
+  input.accept = 'image/*'
+  
+  input.onchange = async (e: Event) => {
+    const file = (e.target as HTMLInputElement).files?.[0]
+    if (!file) return
+    
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Image size must be less than 5MB')
+      return
+    }
+    
+    uploadingImage.value[sectionId] = true
+    
+    try {
+      // Create FormData
+      const formData = new FormData()
+      formData.append('image', file)
+      formData.append('entry_slug', slug || 'new-entry')
+      
+      // Upload to API
+      const response = await $fetch('/api/entries/upload-image', {
+        method: 'POST',
+        body: formData
+      })
+      
+      // Insert markdown image syntax
+      const imageMarkdown = `![${file.name}](${response.imageUrl})`
+      
+      // Find the section and insert at cursor or end
+      const section = state.sections.find(s => s.id === sectionId)
+      if (section && textareaRef) {
+        const start = textareaRef.selectionStart
+        const end = textareaRef.selectionEnd
+        const content = section.content
+        
+        // Insert at cursor position
+        section.content = content.substring(0, start) + imageMarkdown + content.substring(end)
+        
+        // Set cursor after inserted text
+        await nextTick()
+        textareaRef.focus()
+        const newPos = start + imageMarkdown.length
+        textareaRef.setSelectionRange(newPos, newPos)
+      } else if (section) {
+        // No textarea ref, append to end
+        section.content += (section.content ? '\n\n' : '') + imageMarkdown
+      }
+    } catch (error: any) {
+      console.error('Image upload error:', error)
+      alert(error.data?.statusMessage || 'Failed to upload image')
+    } finally {
+      uploadingImage.value[sectionId] = false
+    }
+  }
+  
+  input.click()
+}
+
 async function save() {
   if (!auth.user) {
     alert('Please login to save')
@@ -347,7 +413,20 @@ async function save() {
             </div>
             
             <UFormGroup :label="$t('editor.contentMarkdown')" required>
+              <template #hint>
+                <UButton
+                  @click="(e) => uploadImage(section.id, e.target.closest('.space-y-3')?.querySelector('textarea'))"
+                  :loading="uploadingImage[section.id]"
+                  size="xs"
+                  color="gray"
+                  variant="soft"
+                  icon="i-heroicons-photo"
+                >
+                  Upload Image
+                </UButton>
+              </template>
               <UTextarea
+                :ref="el => { if (el) section._textareaRef = el.$el }"
                 v-model="section.content"
                 :rows="8"
                 placeholder="# Heading&#10;&#10;Your content here..."

@@ -181,7 +181,7 @@ watch(isHomePage, () => {
   <header class="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
     <div ref="navbarContainerRef" class="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
       <NuxtLink to="/" class="text-xl font-bold flex items-center gap-2 flex-shrink-0 font-title">
-        <UIcon name="i-heroicons-book-open" class="w-8 h-8 text-primary" />
+        <img :src="isDark ? '/monkey-knows-nav-dark.png' : '/monkey-knows-nav.png'" alt="Monkey Knows" class="h-8 w-auto" />
         {{ $t('nav.home') }}
       </NuxtLink>
 
@@ -215,7 +215,7 @@ watch(isHomePage, () => {
       </div>
 
       <!-- Only show search on non-homepage routes -->
-      <div ref="searchContainerRef" v-if="!isHomePage" class="flex-1 max-w-xl mx-4">
+      <div ref="searchContainerRef" v-if="!isHomePage" class="flex-1 max-w-xl mx-4 min-w-[200px]">
         <UInput
           v-model="searchQuery"
           icon="i-heroicons-magnifying-glass-20-solid"

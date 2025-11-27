@@ -1,20 +1,28 @@
 import jwt from 'jsonwebtoken'
-import { authDb, contentDb, getD1AuthDb, getAuthDbFromEvent } from '~/server/utils/dbAdapter'
+import { authDb, getD1AuthDb, getAuthDbFromEvent, getContentDbFromEvent } from '~/server/utils/dbAdapter'
 
 export default defineEventHandler(async (event) => {
     try {
-        const token = getCookie(event, 'auth_token')
+        const config = useRuntimeConfig()
+
+        // Try to get token from header first (Bearer token), then cookies
+        // Prioritize access_token, then fall back to legacy auth_token
+        let token = getHeader(event, 'Authorization')?.split(' ')[1]
+
         if (!token) {
-            throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
+            token = getCookie(event, 'access_token') || getCookie(event, 'auth_token')
         }
 
-        const config = useRuntimeConfig()
+        if (!token) {
+            throw createError({ statusCode: 401, statusMessage: 'Unauthorized: No token provided' })
+        }
+
         let userId
         try {
             const decoded = jwt.verify(token, config.jwtSecret) as any
             userId = decoded.id
         } catch (e) {
-            throw createError({ statusCode: 401, statusMessage: 'Invalid token' })
+            throw createError({ statusCode: 401, statusMessage: 'Unauthorized: Invalid token' })
         }
 
         // Get Auth DB (D1 or SQLite)
@@ -29,6 +37,7 @@ export default defineEventHandler(async (event) => {
         // 2. Get User Entries (from MongoDB/ContentDB)
         let entries: any[] = []
         try {
+            const contentDb = getContentDbFromEvent(event)
             entries = await contentDb.entries.find(e => e.authorId === userId)
         } catch (error: any) {
             console.error('[Profile API] Error fetching entries:', error.message)

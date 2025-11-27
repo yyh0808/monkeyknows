@@ -295,6 +295,9 @@ const reliabilityScore = computed(() => {
               </div>
             </div>
           </UCard>
+
+          <!-- Social Share -->
+          <WikiShareCard :title="(entry as any).title" />
         </aside>
       </div>
 

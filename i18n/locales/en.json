@@ -140,7 +140,10 @@
         "entryNotFound": "Entry not found",
         "entryNotFoundDesc": "The wiki entry you're looking for doesn't exist.",
         "backToHome": "Back to Home",
-        "noContent": "No content available."
+        "noContent": "No content available.",
+        "share": "Share",
+        "copyLink": "Copy Link",
+        "linkCopied": "Link Copied!"
     },
     "privacy": {
         "title": "Privacy Policy",
@@ -185,5 +188,38 @@
         "tryAdjusting": "Try adjusting your search terms or browse by category.",
         "browseCategories": "Browse Categories",
         "browseTags": "Browse Tags"
+    },
+    "about": {
+        "title": "About Monkey Knows Wiki",
+        "intro": "Welcome to Monkey Knows Wiki, the developer encyclopedia that's so simple, even a monkey could understand it. We are a community-driven platform dedicated to demystifying complex technical concepts and providing clear, concise, and code-focused documentation for developers of all levels.",
+        "missionTitle": "Our Mission",
+        "missionText": "In the fast-paced world of software development, documentation can often be dense, outdated, or scattered. Our mission is to centralize developer knowledge into a single, reliable source of truth. We believe that technical documentation should be accessible, practical, and up-to-date. Whether you're a seasoned senior engineer or just starting your coding journey, Monkey Knows Wiki aims to be your go-to reference for quick answers and deep dives alike.",
+        "featuresTitle": "Key Features",
+        "featuresList": [
+            "**Community-Driven:** Content is created and curated by developers like you. Everyone can contribute, edit, and improve articles.",
+            "**Code-First Approach:** We prioritize practical examples and code snippets over theoretical jargon. Show, don't just tell.",
+            "**Version Control:** Every edit is tracked, allowing for transparency and the ability to revert changes if necessary.",
+            "**Structured Knowledge:** Articles are organized by categories, tags, and difficulty levels, making it easy to find exactly what you need.",
+            "**Modern Tech Stack:** Built with the latest web technologies for speed, accessibility, and a seamless user experience."
+        ],
+        "techStackTitle": "Built With Modern Tech",
+        "techStackText": "Monkey Knows Wiki is built on a robust and modern technology stack to ensure performance and scalability:",
+        "techStackList": [
+            "**Nuxt 3:** A powerful Vue.js framework for building server-side rendered and static websites.",
+            "**Vue 3:** The progressive JavaScript framework for building user interfaces.",
+            "**Tailwind CSS:** A utility-first CSS framework for rapid UI development.",
+            "**Cloudflare Pages:** A fast and secure platform for deploying static sites and serverless functions.",
+            "**D1 Database:** Cloudflare's native serverless SQL database for edge computing."
+        ],
+        "joinUsTitle": "Join the Community",
+        "joinUsText": "We are always looking for contributors! Whether you want to write a new article, fix a typo, or improve the codebase, your help is welcome. Join us in building the best developer encyclopedia on the web.",
+        "contactTitle": "Contact Us",
+        "contactText": "Have questions, suggestions, or feedback? Feel free to reach out to us via our GitHub repository or community channels."
+    },
+    "friends": {
+        "title": "Friend Links",
+        "desc": "Check out these awesome websites from our friends and partners.",
+        "apply": "Apply for Link",
+        "applyDesc": "Want to see your website here? Contact us!"
     }
 }

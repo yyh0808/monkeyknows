@@ -9,6 +9,49 @@
         "profile": "Profil",
         "signOut": "Déconnexion"
     },
+    "search": {
+        "title": "Rechercher dans le Wiki",
+        "placeholder": "Rechercher n'importe quoi...",
+        "button": "Rechercher",
+        "foundResults": "{count} résultats trouvés pour \"{query}\"",
+        "noResults": "Aucun résultat trouvé",
+        "tryAdjusting": "Essayez d'ajuster vos termes de recherche ou parcourez par catégorie.",
+        "browseCategories": "Parcourir les catégories",
+        "browseTags": "Parcourir les tags"
+    },
+    "about": {
+        "title": "À propos de Monkey Knows Wiki",
+        "intro": "Bienvenue sur Monkey Knows Wiki, l'encyclopédie pour développeurs si simple qu'même un singe pourrait la comprendre. Nous sommes une plateforme communautaire dédiée à démystifier les concepts techniques complexes et à fournir une documentation claire, concise et axée sur le code pour les développeurs de tous niveaux.",
+        "missionTitle": "Notre Mission",
+        "missionText": "Dans le monde rapide du développement logiciel, la documentation peut souvent être dense, obsolète ou dispersée. Notre mission est de centraliser les connaissances des développeurs en une seule source fiable. Nous croyons que la documentation technique doit être accessible, pratique et à jour. Que vous soyez un ingénieur senior expérimenté ou que vous commenciez tout juste votre parcours de codage, Monkey Knows Wiki vise à être votre référence pour des réponses rapides et des analyses approfondies.",
+        "featuresTitle": "Caractéristiques Clés",
+        "featuresList": [
+            "**Piloté par la Communauté:** Le contenu est créé et organisé par des développeurs comme vous. Tout le monde peut contribuer, éditer et améliorer les articles.",
+            "**Approche Code d'Abord:** Nous privilégions les exemples pratiques et les extraits de code plutôt que le jargon théorique. Montrer, pas seulement dire.",
+            "**Contrôle de Version:** Chaque modification est suivie, permettant la transparence et la possibilité de revenir aux changements si nécessaire.",
+            "**Connaissances Structurées:** Les articles sont organisés par catégories, tags et niveaux de difficulté, facilitant la recherche de ce dont vous avez besoin.",
+            "**Stack Technologique Moderne:** Construit avec les dernières technologies web pour la vitesse, l'accessibilité et une expérience utilisateur fluide."
+        ],
+        "techStackTitle": "Construit avec des Technologies Modernes",
+        "techStackText": "Monkey Knows Wiki est construit sur une pile technologique robuste et moderne pour garantir performance et évolutivité:",
+        "techStackList": [
+            "**Nuxt 3:** Un framework Vue.js puissant pour créer des sites web rendus côté serveur et statiques.",
+            "**Vue 3:** Le framework JavaScript progressif pour créer des interfaces utilisateur.",
+            "**Tailwind CSS:** Un framework CSS utilitaire pour un développement UI rapide.",
+            "**Cloudflare Pages:** Une plateforme rapide et sécurisée pour déployer des sites statiques et des fonctions serverless.",
+            "**Base de données D1:** La base de données SQL serverless native de Cloudflare pour l'edge computing."
+        ],
+        "joinUsTitle": "Rejoignez la Communauté",
+        "joinUsText": "Nous recherchons toujours des contributeurs! Que vous souhaitiez rédiger un nouvel article, corriger une faute de frappe ou améliorer la base de code, votre aide est la bienvenue. Rejoignez-nous pour construire la meilleure encyclopédie pour développeurs sur le web.",
+        "contactTitle": "Contactez-nous",
+        "contactText": "Vous avez des questions, des suggestions ou des commentaires? N'hésitez pas à nous contacter via notre dépôt GitHub ou nos canaux communautaires."
+    },
+    "friends": {
+        "title": "Liens Amis",
+        "desc": "Découvrez ces sites web géniaux de nos amis et partenaires.",
+        "apply": "Demander un Lien",
+        "applyDesc": "Vous voulez voir votre site web ici? Contactez-nous!"
+    },
     "footer": {
         "tagline": "L'encyclopédie des développeurs que même un singe peut comprendre.",
         "quickLinks": "Liens rapides",
@@ -31,5 +74,31 @@
         "popularCategories": "Catégories populaires",
         "recentEntries": "Entrées récentes",
         "viewAll": "Voir tout"
+    },
+    "wiki": {
+        "edit": "Modifier",
+        "authorId": "ID Auteur",
+        "views": "vues",
+        "projectInfo": "Info Projet",
+        "language": "Langage",
+        "type": "Type",
+        "license": "Licence",
+        "stars": "Étoiles",
+        "version": "Version",
+        "reliability": "Fiabilité",
+        "securityRisk": "Risque de Sécurité",
+        "resources": "Ressources",
+        "documentation": "Documentation",
+        "officialWebsite": "Site Officiel",
+        "communityForum": "Forum Communautaire",
+        "videoTutorial": "Tutoriel Vidéo",
+        "userReviews": "Avis Utilisateurs",
+        "entryNotFound": "Entrée non trouvée",
+        "entryNotFoundDesc": "L'entrée wiki que vous recherchez n'existe pas.",
+        "backToHome": "Retour à l'accueil",
+        "noContent": "Aucun contenu disponible.",
+        "share": "Partager",
+        "copyLink": "Copier le lien",
+        "linkCopied": "Lien copié !"
     }
 }

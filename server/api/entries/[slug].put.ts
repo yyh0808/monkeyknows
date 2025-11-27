@@ -6,7 +6,13 @@ import { isAdmin } from '~/server/utils/auth'
 export default defineEventHandler(async (event) => {
     const slug = getRouterParam(event, 'slug')
 
-    const token = getCookie(event, 'auth_token')
+    // Try to get token from header first (Bearer token), then cookies
+    let token = getHeader(event, 'Authorization')?.split(' ')[1]
+
+    if (!token) {
+        token = getCookie(event, 'access_token') || getCookie(event, 'auth_token')
+    }
+
     if (!token) {
         throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
     }
@@ -15,12 +21,9 @@ export default defineEventHandler(async (event) => {
     let user
     try {
         const decoded = jwt.verify(token, config.jwtSecret) as any
-        // Fetch full user to get latest role
-        if (authDb) {
-            user = await authDb.users.findById(decoded.id)
-        } else {
-            user = decoded
-        }
+        // Fetch full user to get latest role using unified adapter
+        const db = getAuthDbFromEvent(event)
+        user = await db.users.findById(decoded.id)
     } catch (e) {
         throw createError({ statusCode: 401, statusMessage: 'Invalid token' })
     }

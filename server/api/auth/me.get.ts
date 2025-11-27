@@ -1,8 +1,12 @@
 import jwt from 'jsonwebtoken'
-import { authDb, getD1AuthDb } from '~/server/utils/dbAdapter'
+import { authDb, getAuthDbFromEvent } from '~/server/utils/dbAdapter'
 
 export default defineEventHandler(async (event) => {
-    const token = getCookie(event, 'auth_token')
+    let token = getHeader(event, 'Authorization')?.split(' ')[1]
+
+    if (!token) {
+        token = getCookie(event, 'access_token') || getCookie(event, 'auth_token')
+    }
 
     if (!token) {
         return { user: null }
@@ -12,8 +16,8 @@ export default defineEventHandler(async (event) => {
         const config = useRuntimeConfig()
         const decoded = jwt.verify(token, config.jwtSecret) as any
 
-        // Get the appropriate database (D1 for Cloudflare, SQLite for local)
-        const db = getD1AuthDb(event) || authDb
+        // Get the appropriate database (D1 or SQLite) via unified adapter
+        const db = getAuthDbFromEvent(event)
         const user = await db.users.findById(decoded.id)
 
         if (!user) {

@@ -1,0 +1,26 @@
+[
+    {
+        "name": "Graphock",
+        "url": "https://graphock.com",
+        "description": "AI Data Visualization Analysis App, Discovering Data Value and Risks.",
+        "avatar": "https://www.google.com/s2/favicons?domain=graphock.com&sz=128"
+    },
+    {
+        "name": "MoeIcons",
+        "url": "https://moeicons.com",
+        "description": "A lovely SVG icon library with multiple styles, quick deployment for changing UI themes, and support for dynamic SVGs.",
+        "avatar": "https://www.google.com/s2/favicons?domain=moeicons.com&sz=128"
+    },
+    {
+        "name": "MemeJPG",
+        "url": "https://memejpg.com",
+        "description": "An online tool website that gathers various image processing tools, including batch image processing, font compression, and image conversion.",
+        "avatar": "https://www.google.com/s2/favicons?domain=memejpg.com&sz=128"
+    },
+    {
+        "name": "Poy8",
+        "url": "https://poy8.com",
+        "description": "A small gaming website with a wide variety of entertainment games to relieve stress and provide moderate leisure, entirely web-driven.",
+        "avatar": "https://www.google.com/s2/favicons?domain=poy8.com&sz=128"
+    }
+]
