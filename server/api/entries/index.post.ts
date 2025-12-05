@@ -1,6 +1,7 @@
 import { authDb, getContentDbFromEvent, getD1AuthDb, getAuthDbFromEvent } from '~/server/utils/dbAdapter'
 import { GitHubService } from '~/server/utils/github'
 import { isAdmin } from '~/server/utils/auth'
+import { generateSlug } from '~/server/utils/slug'
 
 export default defineEventHandler(async (event) => {
     // Try to get token from header first (Bearer token), then cookies
@@ -81,9 +82,9 @@ export default defineEventHandler(async (event) => {
     } else {
         // User: Create GitHub PR
         const github = new GitHubService({
-            owner: config.githubOwner,
-            repo: config.githubRepo,
-            token: config.githubToken
+            owner: config.githubRepoOwner,
+            repo: config.githubRepoName,
+            token: config.githubPat
         })
 
         try {
@@ -109,7 +110,17 @@ export default defineEventHandler(async (event) => {
 
             return { success: true, prUrl: pr.html_url, message: 'Pull Request created for review' }
         } catch (e: any) {
-            throw createError({ statusCode: 500, statusMessage: `Failed to create PR: ${e.message}` })
+            console.error('Failed to create PR:', e)
+            console.error('GitHub Config Check:', {
+                owner: config.githubRepoOwner,
+                repo: config.githubRepoName,
+                hasToken: !!config.githubPat,
+                tokenLength: config.githubPat?.length
+            })
+            throw createError({
+                statusCode: 500,
+                statusMessage: `Failed to create PR: ${e.message || 'Unknown error'}`
+            })
         }
     }
 })

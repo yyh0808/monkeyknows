@@ -1,96 +1,83 @@
 # Wiki Entry Review Repository
 
-这个仓库用于审核来自 [猴子都能懂的开发者百科](https://monkeyknows.wiki) 的wiki条目提交。
+This repository is used to review wiki entry submissions from [Monkey Knows Wiki](https://monkeyknows.wiki).
 
 ## 🎯 Purpose
 
-本仓库自动接收用户提交的wiki条目创建和编辑请求。所有非管理员用户的编辑都会通过Pull Request的形式提交到这里进行审核。
+This repository automatically receives wiki entry creation requests from users. All edits from non-admin users are submitted here as Pull Requests for review.
 
-## 📋 工作流程
+## 📋 Workflow
 
-### 对于普通用户
+### For Regular Users
 
-1. 在网站上创建或编辑wiki条目
-2. 系统自动创建Pull Request到本仓库
-3. 等待管理员审核
-4. PR合并后，GitHub Action自动将数据插入数据库
+1. Create a new wiki entry on the website
+2. System automatically creates a Pull Request to this repository
+3. Wait for administrator review
+4. After PR is merged, GitHub Action automatically updates the data store
 
-### 对于管理员
+### For Administrators
 
-1. 审查PR中的内容变更
-2. 检查数据格式和内容质量
-3. 合并通过的PR
-4. 系统自动处理后续数据库更新
+1. Review content changes in the PR
+2. Check data format and content quality
+3. Merge approved PRs
+4. System automatically handles subsequent data updates
 
-## 🏷️ PR标签说明
+## 🏷️ PR Labels
 
-本仓库使用以下标签系统来标识PR类型：
+This repository uses the following label system to identify PR types:
 
-- `type:new-entry` - 新建wiki条目
-- `type:update-entry` - 更新现有条目
-- `status:baseline` - 基线PR（用于对比，自动合并）
-- `status:pending` - 等待审核
-- `status:approved` - 已批准
-- `status:rejected` - 已拒绝
+- `type:new-entry` - New wiki entry creation
+- `status:pending` - Awaiting review
+- `status:approved` - Approved
+- `status:rejected` - Rejected
 
-## 📁 目录结构
+## 📁 Directory Structure
 
 ```
 entries/
-├── [slug].json          # Wiki条目JSON数据文件
-└── [slug]_baseline.json # 基线文件（编辑时使用）
+└── [slug].json          # Wiki entry JSON data file
 ```
 
-## 🤖 自动化流程
+## 🤖 Automation Workflow
 
-### 创建新条目
+### Creating New Entry
 
-1. 用户提交 → 创建PR（标签：`type:new-entry`）
-2. 管理员审核并合并
-3. GitHub Action触发
-4. 自动POST数据到后端API
-5. 数据插入MongoDB
+1. User submits → Creates PR (label: `type:new-entry`)
+2. Administrator reviews and merges
+3. GitHub Action triggers
+4. Automatically updates Cloudflare KV data store
+5. Entry becomes available on the website
 
-### 编辑现有条目
+## 🔒 Security
 
-1. 系统创建两个PR：
-   - PR1: Baseline（原始数据，标签：`status:baseline`）
-   - PR2: Changes（修改内容，标签：`type:update-entry`）
-2. PR1自动合并（建立对比基准）
-3. 管理员审核PR2中的diff
-4. PR2合并后触发GitHub Action
-5. 更新数据到MongoDB
+- All sensitive information (API keys, credentials) stored in GitHub Secrets
+- PR data is strictly validated
+- Only authorized administrators can merge PRs
 
-## 🔒 安全性
+## 📖 Data Format
 
-- 所有敏感信息（API密钥、数据库凭证）存储在GitHub Secrets中
-- PR数据经过严格验证
-- 只有授权管理员可以合并PR
-
-## 📖 数据格式
-
-请参考 [CONTRIBUTING.md](./CONTRIBUTING.md) 了解wiki条目的完整数据结构。
+Please refer to [CONTRIBUTING.md](./CONTRIBUTING.md) for the complete wiki entry data structure.
 
 ## ⚙️ GitHub Actions
 
-本仓库配置了以下workflow：
+This repository is configured with the following workflow:
 
-- `.github/workflows/merge-entry.yml` - PR合并后自动提交数据到后端
+- `.github/workflows/merge-entry.yml` - Automatically updates data store after PR merge
 
-## 🔗 相关链接
+## 🔗 Related Links
 
-- [主网站](https://monkeyknows.wiki)
-- [API文档](https://github.com/your-org/dev-wiki-website/blob/main/api.md)
-- [贡献指南](./CONTRIBUTING.md)
+- [Main Website](https://monkeyknows.wiki)
+- [API Documentation](https://github.com/your-org/dev-wiki-website/blob/main/api.md)
+- [Contributing Guide](./CONTRIBUTING.md)
 
-## 📝 注意事项
+## 📝 Important Notes
 
-- **不要**手动编辑本仓库中的文件
-- **不要**直接提交到main分支
-- 所有更改必须通过网站界面提交
-- PR由系统自动创建，人工审核
+- **Do NOT** manually edit files in this repository
+- **Do NOT** commit directly to the main branch
+- All changes must be submitted through the website interface
+- PRs are automatically created by the system and reviewed by humans
 
 ---
 
-**维护者**: 猴子都能懂的开发者百科团队
-**Last Updated**: 2025-11-25
+**Maintainers**: Monkey Knows Wiki Team  
+**Last Updated**: 2025-11-28

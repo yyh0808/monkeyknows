@@ -41,6 +41,28 @@ const state = reactive({
   loading: false
 })
 
+// Feedback Modal State
+const showFeedbackModal = ref(false)
+const feedbackTitle = ref('')
+const feedbackMessage = ref('')
+const feedbackPrUrl = ref('')
+const feedbackIsSuccess = ref(false)
+
+function closeFeedbackModal() {
+  showFeedbackModal.value = false
+  if (feedbackIsSuccess.value && !feedbackPrUrl.value) {
+    // If success and no PR (admin direct save), redirect
+    const targetSlug = slug || state.title.toLowerCase().replace(/ /g, '-')
+    navigateTo(`/wiki/${targetSlug}`)
+  }
+}
+
+function openPr() {
+  if (feedbackPrUrl.value) {
+    window.open(feedbackPrUrl.value, '_blank')
+  }
+}
+
 onMounted(async () => {
   if (slug) {
     state.loading = true
@@ -239,7 +261,15 @@ async function save() {
       body: {
         title: state.title,
         tags: state.tags,
-        sections: state.sections,
+        // Sanitize sections to remove DOM refs (HTMLDivElement)
+        sections: state.sections.map(s => ({
+          id: s.id,
+          type: s.type,
+          title: s.title,
+          content: s.content,
+          order: s.order,
+          required: s.required
+        })),
         // Expanded fields
         language: state.language,
         type: state.type,
@@ -260,14 +290,29 @@ async function save() {
     if (error.value) throw error.value
     
     const response = data.value as any
+    
+    feedbackIsSuccess.value = true
+    feedbackTitle.value = 'Success'
+    
     if (response.prUrl || response.pr1Url) {
-        alert(`Request submitted! PR created: ${response.prUrl || response.pr1Url}`)
-        navigateTo('/user/profile')
+        feedbackPrUrl.value = response.prUrl || response.pr1Url
+        feedbackMessage.value = 'Request submitted successfully! A Pull Request has been created for review.'
+        showFeedbackModal.value = true
     } else {
-        navigateTo(`/wiki/${response.slug || response.entry?.slug || slug}`)
+        feedbackPrUrl.value = ''
+        feedbackMessage.value = 'Entry saved successfully!'
+        showFeedbackModal.value = true
+        // Will redirect on close
     }
   } catch (e: any) {
-    alert(e.statusMessage || 'Error saving entry')
+    console.error('Save error:', e)
+    const statusMessage = e.data?.statusMessage || e.message || 'Error saving entry'
+    
+    feedbackIsSuccess.value = false
+    feedbackTitle.value = 'Error'
+    feedbackMessage.value = `Failed to save: ${statusMessage}`
+    feedbackPrUrl.value = ''
+    showFeedbackModal.value = true
   } finally {
     state.loading = false
   }
@@ -449,5 +494,47 @@ async function save() {
         </UButton>
       </div>
     </div>
+
+    <!-- Feedback Modal -->
+    <UModal v-model="showFeedbackModal">
+      <UCard :ui="{ ring: '', divide: 'divide-y divide-gray-100 dark:divide-gray-800' }">
+        <template #header>
+          <div class="flex items-center gap-2">
+            <UIcon 
+              :name="feedbackIsSuccess ? 'i-heroicons-check-circle' : 'i-heroicons-exclamation-circle'" 
+              :class="feedbackIsSuccess ? 'text-green-500' : 'text-red-500'"
+              class="w-6 h-6"
+            />
+            <h3 class="text-base font-semibold leading-6 text-gray-900 dark:text-white">
+              {{ feedbackTitle }}
+            </h3>
+          </div>
+        </template>
+
+        <div class="py-2 space-y-4">
+          <p class="text-sm text-gray-500 dark:text-gray-400">
+            {{ feedbackMessage }}
+          </p>
+
+          <div v-if="feedbackIsSuccess && feedbackPrUrl" class="space-y-2">
+            <label class="text-xs font-medium text-gray-700 dark:text-gray-200">Pull Request URL</label>
+            <div class="flex gap-2">
+              <UInput :model-value="feedbackPrUrl" readonly class="flex-1" icon="i-heroicons-link" />
+              <UButton @click="openPr" color="primary" variant="solid" icon="i-heroicons-arrow-top-right-on-square">
+                Open
+              </UButton>
+            </div>
+          </div>
+        </div>
+
+        <template #footer>
+          <div class="flex justify-end">
+            <UButton @click="closeFeedbackModal" color="gray" variant="ghost">
+              Close
+            </UButton>
+          </div>
+        </template>
+      </UCard>
+    </UModal>
   </div>
 </template>

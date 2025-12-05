@@ -15,7 +15,7 @@ function handleSearch() {
 }
 
 function handleCreateEntry() {
-  if (!auth.isAuthenticated) {
+  if (!auth.isLoggedIn) {
     // Redirect to login with return URL
     router.push({
       path: '/auth/login',

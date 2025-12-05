@@ -34,6 +34,9 @@ export class GitHubService {
         const content = JSON.stringify(entryData, null, 2)
         const message = `feat: Create new entry "${entryData.title}" by ${user.username}`
 
+        console.log(`[GitHub] Starting PR creation for ${entryData.slug}`)
+        console.log(`[GitHub] Repo: ${this.owner}/${this.repo}`)
+
         // 1. Get default branch
         const { data: repoData } = await this.octokit.repos.get({
             owner: this.owner,
@@ -102,13 +105,38 @@ export class GitHubService {
     }
 
     /**
-     * Create a PR for updating an entry (Two-step PR logic)
-     * Step 1: Ensure original content exists (or create base PR/commit) - simplified here to assuming base exists or creating single PR with diff.
-     * Requirement says: "Create 2 PRs... first is original complete info... second is changed data info"
-     * This is unusual. A better approach for "diff" is to ensure the file exists in the base branch with the "original" content.
-     * If the file doesn't exist in the repo yet (e.g. only in DB), we might need to create it first.
+     * Trigger GitHub Actions workflow dispatch
+     * Used to create PR via GitHub Actions for user entries
      */
-    async updateEntryPR(user: { username: string; email: string }, originalData: PREntryData, newData: PREntryData) {
+    async triggerWorkflowDispatch(workflowId: string, ref: string, inputs: Record<string, any>) {
+        try {
+            const { data } = await this.octokit.actions.createWorkflowDispatch({
+                owner: this.owner,
+                repo: this.repo,
+                workflow_id: workflowId,
+                ref: ref,
+                inputs: inputs
+            })
+
+            return {
+                status: 204,
+                data: data,
+                message: 'Workflow dispatch triggered successfully'
+            }
+        } catch (error: any) {
+            console.error('Failed to trigger workflow dispatch:', error)
+            throw new Error(`GitHub API error: ${error.message}`)
+        }
+    }
+
+    /**
+     * Create a PR for updating an entry (Two-step PR logic)
+     * 
+     * NOTE: This method is currently NOT IN SCOPE for the simplified workflow.
+     * Only entry creation is supported in the current implementation.
+     * This code is kept for future reference but should not be used.
+     */
+    /* async updateEntryPR(user: { username: string; email: string }, originalData: PREntryData, newData: PREntryData) {
         const slug = originalData.slug
         const filePath = `entries/${slug}.json`
         const branchName = `entry/update/${slug}-${Date.now()}`
@@ -287,5 +315,5 @@ export class GitHubService {
         }
 
         return { pr1, pr2 }
-    }
+    } */
 }

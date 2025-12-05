@@ -356,3 +356,11 @@ MIT License
 ---
 
 **猴子都能懂的开发者百科** © 2024 - 简单、直接、专注代码
+
+# 更新/repo目录的GitHub远程repo
+
+git add .
+git commit -m "Initial setup: Wiki PR workflow"
+git branch -M main
+git remote add origin git@github-yyh0808:yyh0808/monkeyknows.git
+git push -u origin main

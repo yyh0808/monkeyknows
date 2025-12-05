@@ -1,4 +1,4 @@
-name: Submit Wiki Entry to Backend
+name: Submit Wiki Entry to Data Store
 
 on:
   pull_request:
@@ -7,9 +7,12 @@ on:
       - 'entries/**/*.json'
 
 jobs:
-  submit-to-backend:
+  submit-to-datastore:
     # Only run if PR was merged (not just closed)
     if: github.event.pull_request.merged == true
+    permissions:
+      contents: read
+      pull-requests: write
     runs-on: ubuntu-latest
     
     steps:
@@ -25,19 +28,25 @@ jobs:
           files: |
             entries/**/*.json
       
-      - name: Process merged PR
+      - name: Check if baseline PR
+        id: check-baseline
+        run: |
+          if echo "${{ join(github.event.pull_request.labels.*.name, ' ') }}" | grep -q "status:baseline"; then
+            echo "is_baseline=true" >> $GITHUB_OUTPUT
+            echo "Baseline PR detected - skipping data store update"
+          else
+            echo "is_baseline=false" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Process merged PR and update Cloudflare KV
+        if: steps.check-baseline.outputs.is_baseline == 'false'
         env:
-          BACKEND_API_URL: ${{ secrets.BACKEND_API_URL }}
-          GITHUB_WEBHOOK_SECRET: ${{ secrets.GITHUB_WEBHOOK_SECRET }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_KV_NAMESPACE_ID: ${{ secrets.CF_KV_NAMESPACE_ID }}
         run: |
           echo "Processing PR #${{ github.event.pull_request.number }}"
           echo "PR Labels: ${{ join(github.event.pull_request.labels.*.name, ', ') }}"
-          
-          # Check if this is a baseline PR (should skip backend submission)
-          if echo "${{ join(github.event.pull_request.labels.*.name, ' ') }}" | grep -q "status:baseline"; then
-            echo "Baseline PR detected - skipping backend submission"
-            exit 0
-          fi
           
           # Process each changed JSON file
           for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
@@ -48,61 +57,61 @@ jobs:
               continue
             fi
             
-            # Read JSON content
-            JSON_CONTENT=$(cat "$file")
+            # Read the new entry JSON content
+            NEW_ENTRY=$(cat "$file")
+            echo "New entry data loaded"
             
-            # Determine action type from labels
-            ACTION_TYPE="unknown"
-            if echo "${{ join(github.event.pull_request.labels.*.name, ' ') }}" | grep -q "type:new-entry"; then
-              ACTION_TYPE="create"
-            elif echo "${{ join(github.event.pull_request.labels.*.name, ' ') }}" | grep -q "type:update-entry"; then
-              ACTION_TYPE="update"
-            fi
+            # Fetch current KV data
+            echo "Fetching current KV data..."
+            CURRENT_DATA=$(curl -s -X GET \
+              "https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/storage/kv/namespaces/${CF_KV_NAMESPACE_ID}/values/db" \
+              -H "Authorization: Bearer ${CF_API_TOKEN}")
             
-            echo "Action type: $ACTION_TYPE"
-            
-            # Prepare payload
-            PAYLOAD=$(jq -n \
-              --arg pr_number "${{ github.event.pull_request.number }}" \
-              --arg pr_url "${{ github.event.pull_request.html_url }}" \
-              --arg action "$ACTION_TYPE" \
-              --arg merged_by "${{ github.event.pull_request.merged_by.login }}" \
-              --argjson entry_data "$JSON_CONTENT" \
-              '{
-                pr_number: ($pr_number | tonumber),
-                pr_url: $pr_url,
-                action: $action,
-                merged_by: $merged_by,
-                entry_data: $entry_data,
-                merged_at: now | todate
-              }')
-            
-            echo "Payload prepared"
-            
-            # Submit to backend API
-            RESPONSE=$(curl -X POST \
-              -H "Content-Type: application/json" \
-              -H "X-GitHub-Webhook-Secret: $GITHUB_WEBHOOK_SECRET" \
-              -d "$PAYLOAD" \
-              -w "\n%{http_code}" \
-              "$BACKEND_API_URL/api/github/webhook")
-            
-            HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
-            BODY=$(echo "$RESPONSE" | head -n-1)
-            
-            echo "Backend response code: $HTTP_CODE"
-            echo "Response body: $BODY"
-            
-            if [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 300 ]; then
-              echo "✅ Successfully submitted to backend"
-            else
-              echo "❌ Failed to submit to backend"
+            if [ $? -ne 0 ]; then
+              echo "❌ Failed to fetch KV data"
               exit 1
             fi
+            
+            echo "Current KV data fetched successfully"
+            
+            # Use jq to append new entry to entries array
+            UPDATED_DATA=$(echo "$CURRENT_DATA" | jq --argjson newEntry "$NEW_ENTRY" '
+              .entries += [$newEntry] |
+              .entries |= unique_by(.slug)
+            ')
+            
+            if [ $? -ne 0 ]; then
+              echo "❌ Failed to process JSON data"
+              exit 1
+            fi
+            
+            echo "Entry added to data structure"
+            
+            # Update KV with new data
+            echo "Updating Cloudflare KV..."
+            KV_RESPONSE=$(curl -s -X PUT \
+              "https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/storage/kv/namespaces/${CF_KV_NAMESPACE_ID}/values/db" \
+              -H "Authorization: Bearer ${CF_API_TOKEN}" \
+              -H "Content-Type: application/json" \
+              --data "$UPDATED_DATA")
+            
+            if echo "$KV_RESPONSE" | jq -e '.success == true' > /dev/null; then
+              echo "✅ Successfully updated Cloudflare KV"
+            else
+              echo "❌ Failed to update KV"
+              echo "Response: $KV_RESPONSE"
+              exit 1
+            fi
+            
+            # Extract entry info for comment
+            ENTRY_SLUG=$(echo "$NEW_ENTRY" | jq -r '.slug')
+            ENTRY_TITLE=$(echo "$NEW_ENTRY" | jq -r '.title')
+            
+            echo "Entry processed: $ENTRY_TITLE ($ENTRY_SLUG)"
           done
       
       - name: Add success comment
-        if: success()
+        if: success() && steps.check-baseline.outputs.is_baseline == 'false'
         uses: actions/github-script@v7
         with:
           script: |
@@ -110,11 +119,11 @@ jobs:
               issue_number: context.issue.number,
               owner: context.repo.owner,
               repo: context.repo.repo,
-              body: '✅ **Wiki entry successfully submitted to database!**\n\nThe entry has been processed and is now live on the website.'
+              body: '✅ **Wiki entry successfully added to data store!**\n\nThe entry has been processed and is now live on the website.'
             })
       
       - name: Add failure comment  
-        if: failure()
+        if: failure() && steps.check-baseline.outputs.is_baseline == 'false'
         uses: actions/github-script@v7
         with:
           script: |
@@ -122,5 +131,17 @@ jobs:
               issue_number: context.issue.number,
               owner: context.repo.owner,
               repo: context.repo.repo,
-              body: '❌ **Failed to submit wiki entry to database.**\n\nPlease contact the administrators for assistance.'
+              body: '❌ **Failed to add wiki entry to data store.**\n\nPlease contact the administrators for assistance.'
+            })
+      
+      - name: Skip baseline comment
+        if: steps.check-baseline.outputs.is_baseline == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: '⏭️ **Baseline PR - No action taken**\n\nThis is a baseline PR used for diff visualization. No data updates were performed.'
             })

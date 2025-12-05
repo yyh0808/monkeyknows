@@ -131,9 +131,10 @@ export default defineNuxtConfig({
     authDbPath: process.env.AUTH_DB_PATH, // Removed default './auth.db'
     contentDbType: process.env.CONTENT_DB_TYPE || 'json',
     mongodbUri: process.env.MONGODB_URI,
-    githubOwner: process.env.GITHUB_OWNER || 'owner', // Added
-    githubRepo: process.env.GITHUB_REPO || 'repo', // Added
-    githubToken: process.env.GITHUB_TOKEN || '', // Added
+    githubRepoOwner: process.env.GITHUB_REPO_OWNER || 'owner',
+    githubRepoName: process.env.GITHUB_REPO_NAME || 'repo',
+    githubPat: process.env.GITHUB_PAT || '',
+    githubWebhookSecret: process.env.GITHUB_WEBHOOK_SECRET || '',
     // OAuth credentials
     githubClientId: process.env.GITHUB_CLIENT_ID,
     githubClientSecret: process.env.GITHUB_CLIENT_SECRET,

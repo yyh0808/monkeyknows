@@ -34,6 +34,10 @@ OAUTH_STATE_EXPIRES = "600"
 
 # Secrets (add via Cloudflare Pages Dashboard or wrangler pages secret put):
 # - JWT_SECRET
-# - GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET
-# - GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
-# - RESEND_API_KEY
+# - GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET (OAuth)
+# - GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET (OAuth)
+# - RESEND_API_KEY (Email service)
+# - GITHUB_PAT (GitHub Personal Access Token for PR integration, needs repo + workflow scopes)
+# - GITHUB_REPO_OWNER (GitHub username/org)
+# - GITHUB_REPO_NAME (Repository name, e.g., "monkeyknows")
+# - GITHUB_WEBHOOK_SECRET (Secret for webhook authentication)
