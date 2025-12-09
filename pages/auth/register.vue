@@ -1,5 +1,9 @@
 <script setup lang="ts">
+const { t } = useI18n()
+const toast = useToast()
 const auth = useAuthStore()
+const config = useRuntimeConfig()
+
 const form = reactive({
   username: '',
   email: '',
@@ -16,6 +20,9 @@ const codeSent = ref(false)
 const codeSending = ref(false)
 const codeCountdown = ref(0)
 
+// Worker API base URL
+const workerApiUrl = config.public.workerApiUrl || ''
+
 function onTurnstileSuccess(token: string) {
   turnstileVerified.value = true
   turnstileToken.value = token
@@ -26,11 +33,26 @@ function onTurnstileFail() {
   turnstileToken.value = ''
 }
 
-// Send email verification code
+// Send email verification code via Worker API
 async function sendCode() {
-  const isDev = process.env.NODE_ENV !== 'production'
-  if (!form.email || (!isDev && !turnstileVerified.value)) {
-    error.value = 'Please enter email and complete verification first'
+  // Validate email
+  if (!form.email) {
+    toast.add({
+      title: t('auth.emailRequired'),
+      icon: 'i-heroicons-exclamation-circle',
+      color: 'red'
+    })
+    return
+  }
+
+  // Check Turnstile verification first
+  if (!turnstileVerified.value) {
+    toast.add({
+      title: t('auth.turnstileRequired'),
+      description: t('auth.turnstileRequiredDesc'),
+      icon: 'i-heroicons-shield-exclamation',
+      color: 'amber'
+    })
     return
   }
 
@@ -38,14 +60,28 @@ async function sendCode() {
   error.value = ''
 
   try {
-    await $fetch('/api/auth/send-code', {
+    // Call Worker API for sending verification code
+    const apiUrl = workerApiUrl
+      ? `${workerApiUrl}/api/email/send-code`
+      : '/api/email/send-code'
+
+    await $fetch(apiUrl, {
       method: 'POST',
       body: {
         email: form.email,
-        turnstileToken: turnstileToken.value
+        turnstileToken: turnstileToken.value,
+        purpose: 'register'
       }
     })
+
     codeSent.value = true
+    toast.add({
+      title: t('auth.codeSent'),
+      description: t('auth.codeSentDesc'),
+      icon: 'i-heroicons-check-circle',
+      color: 'green'
+    })
+
     // Start countdown
     codeCountdown.value = 60
     const timer = setInterval(() => {
@@ -55,7 +91,14 @@ async function sendCode() {
       }
     }, 1000)
   } catch (e: any) {
-    error.value = e.statusMessage || 'Failed to send verification code'
+    const errorMessage = e.data?.error || e.statusMessage || t('auth.sendCodeFailed')
+    error.value = errorMessage
+    toast.add({
+      title: t('auth.sendCodeFailed'),
+      description: errorMessage,
+      icon: 'i-heroicons-exclamation-circle',
+      color: 'red'
+    })
   } finally {
     codeSending.value = false
   }
@@ -64,19 +107,30 @@ async function sendCode() {
 async function onSubmit() {
   // Validate form
   if (form.password !== form.confirmPassword) {
-    error.value = 'Passwords do not match'
+    error.value = t('auth.passwordsDoNotMatch')
     return
   }
 
   if (form.password.length < 8) {
-    error.value = 'Password must be at least 8 characters'
+    error.value = t('auth.passwordLength')
     return
   }
 
-  // In development mode, allow submission without turnstile if not configured
-  const isDev = process.env.NODE_ENV !== 'production'
-  if (!isDev && !turnstileVerified.value) {
-    error.value = 'Please complete the verification'
+  // Turnstile verification is required
+  if (!turnstileVerified.value) {
+    error.value = t('auth.turnstileRequired')
+    return
+  }
+
+  // Email verification code is now required
+  if (!form.emailCode || form.emailCode.length !== 6) {
+    error.value = t('auth.emailCodeRequired')
+    toast.add({
+      title: t('auth.emailCodeRequired'),
+      description: t('auth.emailCodeRequiredDesc'),
+      icon: 'i-heroicons-envelope',
+      color: 'amber'
+    })
     return
   }
 
@@ -84,16 +138,39 @@ async function onSubmit() {
   loading.value = true
 
   try {
+    // First verify the email code via Worker API
+    const verifyUrl = workerApiUrl
+      ? `${workerApiUrl}/api/email/verify-code`
+      : '/api/email/verify-code'
+
+    await $fetch(verifyUrl, {
+      method: 'POST',
+      body: {
+        email: form.email,
+        code: form.emailCode,
+        purpose: 'register'
+      }
+    })
+
+    // Then proceed with registration
     await auth.register({
       username: form.username,
       email: form.email,
       password: form.password,
       turnstileToken: turnstileToken.value,
-      emailCode: form.emailCode || undefined
+      emailCode: form.emailCode
     })
+
+    toast.add({
+      title: t('auth.registerSuccess'),
+      icon: 'i-heroicons-check-circle',
+      color: 'green'
+    })
+
     navigateTo('/')
   } catch (e: any) {
-    error.value = e.statusMessage || e.message || 'Registration failed'
+    const errorMessage = e.data?.error || e.statusMessage || e.message || t('auth.registrationFailed')
+    error.value = errorMessage
     turnstileRef.value?.reset()
     turnstileVerified.value = false
     turnstileToken.value = ''
@@ -172,7 +249,7 @@ function loginWithGoogle() {
       />
 
       <form @submit.prevent="onSubmit" class="space-y-4">
-        <UFormGroup :label="$t('auth.username')" name="username" hint="3-20 characters, alphanumeric only">
+        <UFormGroup :label="$t('auth.username')" name="username" :hint="$t('auth.usernameHint')">
           <UInput
             v-model="form.username"
             placeholder="your_username"
@@ -192,7 +269,7 @@ function loginWithGoogle() {
           />
         </UFormGroup>
 
-        <UFormGroup :label="$t('auth.password')" name="password" hint="At least 8 characters">
+        <UFormGroup :label="$t('auth.password')" name="password" :hint="$t('auth.passwordHint')">
           <UInput
             v-model="form.password"
             type="password"
@@ -214,7 +291,7 @@ function loginWithGoogle() {
         </UFormGroup>
 
         <!-- Turnstile Verification -->
-        <UFormGroup :label="$t('auth.verification')" name="turnstile">
+        <UFormGroup :label="$t('auth.verification')" name="turnstile" required>
           <AuthTurnstileCaptcha
             ref="turnstileRef"
             v-model="turnstileVerified"
@@ -223,14 +300,16 @@ function loginWithGoogle() {
           />
         </UFormGroup>
 
-        <!-- Email Verification Code (Optional) -->
-        <UFormGroup :label="$t('auth.emailVerificationCode')" name="emailCode" hint="Optional">
+        <!-- Email Verification Code (Required) -->
+        <UFormGroup :label="$t('auth.emailVerificationCode')" name="emailCode" required :hint="$t('auth.emailCodeHint')">
           <div class="flex gap-2">
             <UInput
               v-model="form.emailCode"
-              placeholder="6-digit code"
+              :placeholder="$t('auth.emailCodePlaceholder')"
               class="flex-1"
               maxlength="6"
+              pattern="[0-9]{6}"
+              required
             />
             <UButton
               type="button"
@@ -242,6 +321,9 @@ function loginWithGoogle() {
               {{ codeCountdown > 0 ? `${codeCountdown}s` : $t('auth.sendCode') }}
             </UButton>
           </div>
+          <p v-if="codeSent" class="text-xs text-green-600 dark:text-green-400 mt-1">
+            {{ $t('auth.codeHasBeenSent') }}
+          </p>
         </UFormGroup>
 
         <UButton
@@ -250,7 +332,7 @@ function loginWithGoogle() {
           size="lg"
           color="black"
           :loading="loading"
-          :disabled="false"
+          :disabled="!form.emailCode || form.emailCode.length !== 6"
         >
           {{ $t('auth.createAccount') }}
         </UButton>
@@ -258,7 +340,7 @@ function loginWithGoogle() {
         <p class="text-xs text-zinc-500 text-center">
           {{ $t('auth.termsAgreement') }}
           <NuxtLink to="/terms" class="text-zinc-700 dark:text-zinc-300 hover:underline">{{ $t('auth.terms') }}</NuxtLink>
-          and
+          {{ $t('common.and') }}
           <NuxtLink to="/privacy" class="text-zinc-700 dark:text-zinc-300 hover:underline">{{ $t('auth.privacy') }}</NuxtLink>
         </p>
       </form>

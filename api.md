@@ -2,9 +2,131 @@
 
 This document describes all API endpoints for the Dev Wiki website.
 
+## Architecture
+
+The API is split into two deployments:
+
+- **Page Functions** (Nuxt server routes): Authentication and GitHub integration
+- **Worker** (`dev-wiki-worker`): Database queries and content operations
+
+**Worker Base URL**: Configure via `NUXT_PUBLIC_WORKER_API_URL` environment variable.
+
 ---
 
-## Authentication
+## Worker API (Database Operations)
+
+### List Entries
+
+- **URL**: `{WORKER_URL}/api/entries`
+- **Method**: `GET`
+- **Query Parameters**:
+  - `locale`: Filter by language (default: `en`)
+  - `category`: Filter by category
+  - `tag`: Filter by tag
+- **Response**: Array of entry objects
+
+### Get Entry
+
+- **URL**: `{WORKER_URL}/api/entries/:slug`
+- **Method**: `GET`
+- **Response**: Single entry object
+
+### Search Entries
+
+- **URL**: `{WORKER_URL}/api/entries/search`
+- **Method**: `GET`
+- **Query Parameters**:
+  - `q`: Search query
+  - `locale`: Filter by language
+  - `category`: Filter by category
+  - `tag`: Filter by tag
+- **Response**: Array of search result objects with excerpts
+
+### Create Entry
+
+- **URL**: `{WORKER_URL}/api/entries`
+- **Method**: `POST`
+- **Headers**: `Authorization: Bearer <token>`
+- **Body**:
+
+  ```json
+  {
+    "title": "Entry Title",
+    "slug": "entry-slug",
+    "language": "en",
+    "category": "Library",
+    "tags": ["tag1", "tag2"],
+    "sections": [
+      {
+        "id": "intro",
+        "type": "introduction",
+        "title": "Introduction",
+        "content": "Markdown content...",
+        "order": 1
+      }
+    ],
+    "type": "Library",
+    "license": "MIT",
+    "version": "1.0.0",
+    "documentationUrl": "https://...",
+    "officialWebsiteUrl": "https://...",
+    "authorId": "user-id"
+  }
+  ```
+
+- **Response**:
+
+  ```json
+  {
+    "success": true,
+    "entry": { "_id": "...", "slug": "...", ... },
+    "message": "Entry created successfully"
+  }
+  ```
+
+### Edit Entry
+
+- **URL**: `{WORKER_URL}/api/entries/:slug`
+- **Method**: `PUT`
+- **Headers**: `Authorization: Bearer <token>`
+- **Body**:
+
+  ```json
+  {
+    "title": "Updated Title",
+    "sections": [...],
+    "tags": ["updated-tag"],
+    "changeLog": "Description of changes",
+    "editorId": "user-id"
+  }
+  ```
+
+- **Response**:
+
+  ```json
+  {
+    "success": true,
+    "entry": { "_id": "...", "slug": "...", ... },
+    "message": "Entry updated successfully"
+  }
+  ```
+
+### Get Categories
+
+- **URL**: `{WORKER_URL}/api/categories`
+- **Method**: `GET`
+- **Response**:
+
+  ```json
+  [
+    { "slug": "library", "name": "Library", "count": 42 },
+    { "slug": "framework", "name": "Framework", "count": 28 }
+  ]
+  ```
+
+---
+
+## Page Functions API (Authentication)
 
 ### Login
 

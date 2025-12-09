@@ -130,13 +130,13 @@
           <a href="/rss.xml" target="_blank" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400" title="RSS Feed">
             <UIcon name="i-heroicons-rss" class="w-5 h-5" />
           </a>
-          <a href="#" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
+          <NuxtLink to="/contact" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400" :title="$t('contact.title')">
             <UIcon name="i-heroicons-envelope" class="w-5 h-5" />
-          </a>
-          <a href="#" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
+          </NuxtLink>
+          <a href="https://github.com/monkeyknows" target="_blank" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400" title="GitHub">
             <UIcon name="i-lucide-github" class="w-5 h-5" />
           </a>
-          <a href="#" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
+          <a href="https://twitter.com/monkeyknows" target="_blank" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400" title="Twitter">
             <UIcon name="i-lucide-twitter" class="w-5 h-5" />
           </a>
         </div>

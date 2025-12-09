@@ -455,4 +455,76 @@ GitHub repo和提pr，现在流程有一些变更。
 git branch -M main
 git push -u origin main
 6.我当前关于GitHub的功能开发到repo目录下了，初始化repo，并上传代码到repo的时候，一定一定注意安全，不要把项目repo目录外的内容上传上去，因为我创建的是公开repo，需要注意安全。
-7.repo/README.md这个文件，我需要你改为全英文，而不是现在的中文，如果开发action功能需要更新上传的时候，这个文件应该就是repo内的文件。
+7.repo/README.md这个文件，我需要你改为全英文，而不是现在的中文，如果开发action功能需要更新上传的时候，这个文件应该就是repo内的文件
+------------------
+
+更新需求12-5：
+Worker架构重构
+
+1. 创建新的/worker目录，用于独立的Cloudflare Worker部署（dev-wiki-worker）
+   - worker/wrangler.toml: Worker配置文件，包含KV绑定
+   - worker/src/index.ts: Worker入口文件，包含路由和CORS处理
+   - worker/src/handlers/entries.ts: 条目API处理器
+   - worker/src/handlers/categories.ts: 分类API处理器
+   - worker/src/middleware/cors.ts: CORS中间件
+   - worker/src/utils/kv.ts: KV数据库适配器
+   - worker/README.md: Cloudflare Tunnel配置文档
+
+2. Worker API端点设计：
+   - GET /api/entries - 获取条目列表
+   - GET /api/entries/:slug - 获取单个条目
+   - GET /api/entries/search - 搜索条目
+   - POST /api/entries - 创建新条目（明确的创建API）
+   - PUT /api/entries/:slug - 编辑条目（明确的编辑API）
+   - GET /api/categories - 获取分类列表
+
+3. 前端集成：
+   - composables/useWorkerApi.ts: Worker API调用composable
+   - nuxt.config.ts: 添加workerApiUrl配置
+   - NUXT_PUBLIC_WORKER_API_URL: 环境变量配置Worker地址
+
+4. 登录注册功能保留在Page Functions中
+5. CORS跨域处理已在Worker中实现
+
+------------------
+
+更新需求12-5：
+1.当前项目使用page function，我需要一定改造，首先创建一个新的目录/worker，在worker目录下需要重新创建一个wrangler.toml，我希望这个子目录专门给worker部署使用，我已经在CF后台手动创建了这个worker（dev-wiki-worker），因为需要这个worker处理当前项目的一些API服务和Cloudflare Tunnel的建立来连接数据库。我需要你把当前关于请求数据库查询数据的API请求或者KV的请求都放进去用worker来处理API，并且关联好前端nuxt项目对API请求的组件，注意这不是page function，而是worker，登录注册的function功能需要保留，只是数据库关联API移动到worker管理，并且前端需要添加worker的通用地址，让我进行配置我可能会给worker添加二级域名，需要注意增加跨域问题处理，需要增加这个worker地址。
+2.worker中创建Cloudflare Tunnel的通信，并在目录中写一个README.md文件，注明如何添加Cloudflare Tunnel的配置。
+3.后端Worker API，需要明确的区分创建新wiki条目API和编辑修改wiki条目API，提供前端进行请求，携带明确的参数信息，方便后续功能开发
+------------------
+未完成撰写计划目标
+在/repo目录下，是GitHub PR审核项目，我希望实现编辑文章的PR，后端生成“人工 Markdown diff”，PR 内容中以代码块+标记形式呈现。
+GitHub 对 `diff` 代码块有内建支持，你的审阅者会看到非常清晰的红/绿差异。
+
+### 优点
+
+- **无需把数据库内容同步进入 Git 仓库**
+- **完全控制 diff 的格式**
+- **非常容易生成，语言无关**
+- **不破坏你的 PR 文件内容**
+
+### 缺点
+
+- 不是 GitHub 原生文件；无法点击 inline comment（但 review 已够用）
+------------------
+
+更新需求12-9：
+1.我希望给当前项目增加邮件发送和接收功能,需要使用 CF 最新的Email Routing 和 Email Sending功能,我的后端服务在/worker 目录下,和主目录的静态 nuxt 项目是隔离的,需要你了解/worker 目录下我的 CF 后端 worker 怎么运行的,来在这个目录创建对应发送邮件的 API 接口,并关联到前端 nuxt 项目中调用这个接口,实现发送邮件的功能.
+2.CF 官方给出的发送邮件的方法例子,可以参考.是:export default {
+  async fetch(request, env, ctx) {
+
+    await env.SEND_EMAIL.send({
+      to: [{ email: "hello@example.com" }],
+      from: { email: "api-sender@your-domain.com", name: "Your App" },
+      subject: "Hello World",
+      text: "Hello World!"
+    });
+
+    return new Response(`Successfully sent email!`);
+  },
+};
+3.发送邮件功能使用范围:注册时候使用,同时开发完后需要把邮件验证码改为必填项目,在用户输入邮件验证码后再提交表单进行注册,发送邮件前需要先进过 CF 的人机验证打勾,这点需要在用户注册时如果没有打勾就点击发送邮件,需要 toast提醒用户,打勾后才能点击发送邮件按钮;登录时候需要增加忘记密码的按钮,在前端增加忘记密码的验证页面,在忘记密码的验证页面中,用户输入邮箱后,需要先进行 CF 人机验证打勾,然后才能点击发送邮件按钮,等待用户输入邮箱验证码后,验证通过即可允许用户提交新密码,需要调用发送邮件的 API 接口,并关联到前端 nuxt 项目中调用这个接口,实现发送邮件的功能;所有功能涉及邮件验证码的,需要KV 存储,方便前端请求后端接口验证验证码的正确性,后端 API 生成并发送邮件验证码前,需要把验证码存储到 KV,这些都需要正确存储 ID 信息,方便后续验证.
+4.接收邮件功能:前端入口 footer 底部有一个邮件图标,点击后进入联系我们页面,目前这个页面没有,需要新增,这个页面设置表单,填写用户希望咨询的信息,有 CF 人机验证,然后用户填写完成信息,前端请求后端接收邮件 API 功能;后端 API 需要在/worker 目录下创建Cloudflare Email Routing 功能,并在 worker 的后台让我手动配置转发邮件到我的其他私人邮箱的地址的环境变量信息.
+5.发送邮箱我希望使用 monkeyknows@monkeyknows.wiki ;接收邮件我希望使用 contact@monkeyknows.wiki ; 转发的私人邮箱让我自己配置就好了.
+6.注意默认项目是 nuxt 前端项目,并且使用 CFpage functions做简单 API 调用,而后端 worker 在/worker 目录下,负责复杂接口,目前是这样混合类型的方式.需要注意前端的 pinia 状态管理.注意新页面 UI 风格保持一致.

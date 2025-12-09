@@ -1,0 +1,46 @@
+name = "dev-wiki-worker"
+main = "src/index.ts"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+
+# KV Namespace for storing db.json content (same as Pages)
+[[kv_namespaces]]
+binding = "CONTENT_KV"
+id = "f1c09b9231d24700ae0b511883833e34"
+preview_id = ""
+
+# KV Namespace for authentication data (verification codes, rate limiting)
+[[kv_namespaces]]
+binding = "AUTH_KV"
+id = ""  # TODO: Create KV namespace and add ID here
+preview_id = ""
+
+# Email Sending binding for sending verification codes
+# Requires Email Routing to be enabled on the domain
+[[send_email]]
+name = "SEND_EMAIL"
+
+# D1 Database binding for user data and password reset
+[[d1_databases]]
+binding = "DB"
+database_name = "dev-wiki-auth"
+database_id = ""  # TODO: Add your D1 database ID here
+
+# Environment variables
+[vars]
+# Allowed origins for CORS (comma-separated)
+ALLOWED_ORIGINS = "http://localhost:3000,https://monkeyknows.wiki"
+# Sender email address for verification codes
+SENDER_EMAIL = "monkeyknows@monkeyknows.wiki"
+# Sender name displayed in emails
+SENDER_NAME = "Monkey Knows Wiki"
+# Contact form recipient email (will be forwarded via Email Routing)
+CONTACT_EMAIL = "contact@monkeyknows.wiki"
+# Cloudflare Tunnel URL for database connection (if using MongoDB via Tunnel)
+# TUNNEL_DB_URL = ""
+
+# Secrets (add via wrangler secret put):
+# - JWT_SECRET (same as Pages, for token verification)
+# - TUNNEL_API_KEY (optional, for Tunnel authentication)
+# - EMAIL_FORWARD (private email address to forward contact form submissions)
+# - TURNSTILE_SECRET_KEY (for verifying Turnstile tokens)

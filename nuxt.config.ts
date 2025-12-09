@@ -58,9 +58,8 @@ export default defineNuxtConfig({
   ssr: true,
   nitro: {
     preset: 'cloudflare-pages',
-    // Enable Node.js compatibility for Cloudflare Workers
+    // Enable Node.js compatibility for Cloudflare Workers (set in wrangler.toml)
     compatibilityDate: '2024-09-23',
-    compatibilityFlags: ['nodejs_compat'],
     // Output directory for Cloudflare Pages
     output: {
       dir: 'dist',
@@ -80,13 +79,9 @@ export default defineNuxtConfig({
     '/search': { prerender: true },
     '/categories': { prerender: true },
     '/tags': { prerender: true },
-    // Auth pages - SSR (need fresh state)
-    '/auth/**': { ssr: true },
-    '/user/**': { ssr: true },
-    '/editor/**': { ssr: true },
+    '/contact': { prerender: true },
+    // Auth pages - SSR is default, no rule needed
     // Wiki pages - SSR with ISR-like caching (optional: can add swr for caching)
-    '/wiki/**': { ssr: true },
-    '/categories/**': { ssr: true },
     // API routes - server-side only
     '/api/**': { cors: true }
   },
@@ -152,6 +147,8 @@ export default defineNuxtConfig({
       googleAdsenseId: process.env.GOOGLE_ADSENSE_ID || '',
       // Turnstile site key (public, can be exposed)
       turnstileSiteKey: process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY,
+      // Worker API URL (for data fetching from separate worker)
+      workerApiUrl: process.env.NUXT_PUBLIC_WORKER_API_URL || '',
     }
   },
   fonts: {
