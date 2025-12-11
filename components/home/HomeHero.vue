@@ -3,6 +3,7 @@ const search = ref('')
 const router = useRouter()
 const route = useRoute()
 const auth = useAuthStore()
+const { locale } = useI18n()
 
 function handleSearch() {
   console.log('[HomeHero] handleSearch called, search value:', search.value)
@@ -23,6 +24,26 @@ function handleCreateEntry() {
     })
   } else {
     router.push('/editor')
+  }
+}
+
+const isLoadingRandom = ref(false)
+
+async function handleRandomPage() {
+  if (isLoadingRandom.value) return
+  
+  isLoadingRandom.value = true
+  try {
+    const data = await $fetch<{ slug: string; url: string }>('/api/entries/random', {
+      query: { locale: locale.value }
+    })
+    if (data?.url) {
+      router.push(data.url)
+    }
+  } catch (error) {
+    console.error('Failed to get random page:', error)
+  } finally {
+    isLoadingRandom.value = false
   }
 }
 
@@ -72,7 +93,15 @@ onMounted(() => {
 
       <div class="mt-6 flex justify-center gap-4">
          <UButton @click="handleCreateEntry" variant="soft" size="sm" icon="i-heroicons-plus">{{ $t('nav.createEntry') }}</UButton>
-         <UButton to="/wiki/random" variant="ghost" size="sm" icon="i-heroicons-arrow-path">Random Page</UButton>
+         <UButton 
+           @click="handleRandomPage" 
+           variant="ghost" 
+           size="sm" 
+           :icon="isLoadingRandom ? 'i-heroicons-arrow-path' : 'i-heroicons-arrow-path'"
+           :loading="isLoadingRandom"
+         >
+           {{ $t('home.randomPage') }}
+         </UButton>
       </div>
     </UContainer>
   </div>

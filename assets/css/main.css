@@ -243,3 +243,29 @@
         @apply dark:shadow-[0_0_15px_rgba(161, 161, 170, 0.15)];
     }
 }
+
+/* ============================================
+ * Code Block Global Styles
+ * ============================================ */
+
+/* Inline code styling (not in code blocks) */
+.prose :not(pre) > code {
+    @apply px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 rounded text-xs font-mono;
+}
+
+.prose :not(pre) > code::before,
+.prose :not(pre) > code::after {
+    content: none !important;
+}
+
+/* Remove default prose pre styling to let CodeBlock component handle it */
+.prose pre {
+    @apply !bg-transparent !p-0 !m-0 !border-0;
+}
+
+/* Ensure code blocks don't have unwanted selection styling */
+.prose .code-block-container pre,
+.prose .code-block-container pre * {
+    user-select: text !important;
+    -webkit-user-select: text !important;
+}

@@ -1,6 +1,7 @@
 {
     "nav": {
         "home": "Monkey Knows Wiki",
+        "tutorials": "Учебники",
         "categories": "Все категории",
         "search": "Поиск...",
         "login": "Войти",
@@ -30,7 +31,11 @@
         "searchPlaceholder": "Поиск концепций, инструментов или ошибок...",
         "popularCategories": "Популярные категории",
         "recentEntries": "Последние записи",
-        "viewAll": "Посмотреть все"
+        "viewAll": "Посмотреть все",
+        "popularTutorials": "Популярные учебники",
+        "popularTutorialsDesc": "Пошаговые руководства по освоению новых технологий",
+        "moreTutorials": "Больше учебников",
+        "randomPage": "Случайная страница"
     },
     "common": {
         "and": "и"
@@ -196,7 +201,25 @@
         "noResults": "Результаты не найдены",
         "tryAdjusting": "Попробуйте изменить поисковые запросы или просмотрите по категориям.",
         "browseCategories": "Обзор категорий",
-        "browseTags": "Обзор тегов"
+        "browseTags": "Обзор тегов",
+        "browseTutorials": "Обзор учебников",
+        "filterAll": "Все",
+        "filterTutorials": "Учебники"
+    },
+    "tutorials": {
+        "title": "Учебники",
+        "heroTitle": "Учись на практике",
+        "heroSubtitle": "Пошаговые учебники, которые даже обезьяна может понять. Освойте новые технологии с практическими руководствами.",
+        "allTopics": "Все темы",
+        "articles": "статей",
+        "previous": "Назад",
+        "next": "Далее",
+        "tableOfContents": "На этой странице",
+        "backToTopics": "Вернуться к темам",
+        "noTopics": "Учебники недоступны",
+        "noTopicsDesc": "Зайдите позже за новыми учебниками.",
+        "articleNotFound": "Статья не найдена",
+        "articleNotFoundDesc": "Статья учебника, которую вы ищете, не существует."
     },
     "about": {
         "title": "О Monkey Knows Wiki",

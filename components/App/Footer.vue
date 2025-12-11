@@ -18,7 +18,12 @@
           <h3 class="font-bold text-gray-900 dark:text-white mb-4 font-title">{{ $t('footer.quickLinks') }}</h3>
           <ul class="space-y-2">
             <li>
-              <NuxtLink to="/categories" class="text-sm text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
+              <NuxtLink to="/tutorials" class="text-xs text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
+                {{ $t('nav.tutorials') }}
+              </NuxtLink>
+            </li>
+            <li>
+              <NuxtLink to="/categories" class="text-xs text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
                 {{ $t('nav.categories') }}
               </NuxtLink>
             </li>

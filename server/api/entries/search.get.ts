@@ -1,4 +1,5 @@
 import { getEntries } from '~/server/utils/dbAdapter'
+import { tutorialsDb } from '~/server/utils/jsonDb'
 
 export default defineEventHandler(async (event) => {
     const query = getQuery(event)
@@ -6,61 +7,109 @@ export default defineEventHandler(async (event) => {
     const category = query.category as string
     const tag = query.tag as string
     const locale = query.locale as string || 'en'
+    // type: 'all' | 'wiki' | 'tutorial'
+    const type = (query.type as string) || 'all'
 
-    // Get all entries with event context for KV access
-    const allEntries = await getEntries(event)
+    const results: any[] = []
 
-    let results = allEntries
+    // Search wiki entries (if type is 'all' or 'wiki')
+    if (type === 'all' || type === 'wiki') {
+        const allEntries = await getEntries(event)
+        let wikiResults = allEntries
 
-    if (q) {
-        const lowerQ = q.toLowerCase()
-        results = results.filter((entry: any) => {
-            const title = entry.title?.toLowerCase() || ''
-            // Extract content from content field or sections
-            const rawContent = entry.content || entry.sections?.map((s: any) => s.content).join(' ') || ''
-            const content = rawContent.toLowerCase()
-            const tags = entry.tags || []
-            return title.includes(lowerQ) || content.includes(lowerQ) || tags.some((t: string) => t.toLowerCase().includes(lowerQ))
+        if (q) {
+            const lowerQ = q.toLowerCase()
+            wikiResults = wikiResults.filter((entry: any) => {
+                const title = entry.title?.toLowerCase() || ''
+                const rawContent = entry.content || entry.sections?.map((s: any) => s.content).join(' ') || ''
+                const content = rawContent.toLowerCase()
+                const tags = entry.tags || []
+                return title.includes(lowerQ) || content.includes(lowerQ) || tags.some((t: string) => t.toLowerCase().includes(lowerQ))
+            })
+        }
+
+        if (category) {
+            const normalizedCategory = category.toLowerCase()
+            wikiResults = wikiResults.filter((entry: any) => entry.category?.toLowerCase() === normalizedCategory)
+        }
+
+        if (tag) {
+            const normalizedTag = tag.toLowerCase()
+            wikiResults = wikiResults.filter((entry: any) => entry.tags?.some((t: string) => t.toLowerCase() === normalizedTag))
+        }
+
+        // Filter by locale
+        wikiResults = wikiResults.filter((entry: any) => (entry.locale || 'en') === locale)
+
+        // Map wiki entries to search results
+        wikiResults.forEach((entry: any) => {
+            let plainText = ''
+            if (entry.excerpt) {
+                plainText = entry.excerpt
+            } else {
+                const content = entry.content || entry.sections?.map((s: any) => s.content).join(' ') || ''
+                plainText = content.replace(/[#*`\n]/g, ' ').replace(/\s+/g, ' ').trim()
+            }
+
+            results.push({
+                slug: entry.slug,
+                title: entry.title,
+                excerpt: plainText.substring(0, 150) + (plainText.length > 150 ? '...' : ''),
+                author: entry.authorId,
+                date: new Date(entry.updatedAt).toLocaleDateString(),
+                updatedAt: entry.updatedAt,
+                tags: entry.tags,
+                category: entry.category,
+                type: 'wiki', // Mark as wiki entry
+                url: `/wiki/${entry.slug}`
+            })
         })
     }
 
-    if (category) {
-        const normalizedCategory = category.toLowerCase()
-        results = results.filter((entry: any) => entry.category?.toLowerCase() === normalizedCategory)
-    }
+    // Search tutorial articles (if type is 'all' or 'tutorial')
+    if (type === 'all' || type === 'tutorial') {
+        let tutorialArticles = await tutorialsDb.articles.findAll(event)
 
-    if (tag) {
-        const normalizedTag = tag.toLowerCase()
-        results = results.filter((entry: any) => entry.tags?.some((t: string) => t.toLowerCase() === normalizedTag))
-    }
+        // Filter by locale
+        tutorialArticles = tutorialArticles.filter(a => a.locale === locale)
 
-    // Filter by locale (default to 'en' if not specified or if entry has no locale)
-    if (locale) {
-        results = results.filter((entry: any) => (entry.locale || 'en') === locale)
-    }
-
-    // Sort by date desc
-    results.sort((a: any, b: any) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
-
-    return results.map((entry: any) => {
-        // Use existing excerpt or extract content from content field or sections for excerpt
-        let plainText = ''
-        if (entry.excerpt) {
-            plainText = entry.excerpt
-        } else {
-            const content = entry.content || entry.sections?.map((s: any) => s.content).join(' ') || ''
-            plainText = content.replace(/[#*`\n]/g, ' ').replace(/\s+/g, ' ').trim()
+        if (q) {
+            const lowerQ = q.toLowerCase()
+            tutorialArticles = tutorialArticles.filter(article => {
+                const title = article.title?.toLowerCase() || ''
+                const content = article.content?.toLowerCase() || ''
+                return title.includes(lowerQ) || content.includes(lowerQ)
+            })
         }
 
-        return {
-            slug: entry.slug,
-            title: entry.title,
-            excerpt: plainText.substring(0, 150) + (plainText.length > 150 ? '...' : ''),
-            author: entry.authorId, // In real app, fetch user name
-            date: new Date(entry.updatedAt).toLocaleDateString(),
-            updatedAt: entry.updatedAt,
-            tags: entry.tags,
-            category: entry.category
-        }
-    })
+        // Get topic info for each article
+        const topics = await tutorialsDb.topics.findAll(event)
+        const topicMap = new Map(topics.map(t => [t.slug, t]))
+
+        // Map tutorial articles to search results
+        tutorialArticles.forEach(article => {
+            const topic = topicMap.get(article.topicSlug)
+            const plainText = article.content.replace(/[#*`\n]/g, ' ').replace(/\s+/g, ' ').trim()
+
+            results.push({
+                slug: article.slug,
+                title: article.title,
+                excerpt: plainText.substring(0, 150) + (plainText.length > 150 ? '...' : ''),
+                author: null,
+                date: new Date(article.updatedAt).toLocaleDateString(),
+                updatedAt: article.updatedAt,
+                tags: topic?.tags || [],
+                category: topic?.title || 'Tutorial',
+                type: 'tutorial', // Mark as tutorial article
+                url: `/tutorials/${article.topicSlug}/${article.order}-${article.slug}`,
+                topicSlug: article.topicSlug,
+                topicTitle: topic?.title
+            })
+        })
+    }
+
+    // Sort all results by date desc
+    results.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
+
+    return results
 })

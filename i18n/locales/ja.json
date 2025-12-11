@@ -1,6 +1,7 @@
 {
     "nav": {
         "home": "Monkey Knows Wiki",
+        "tutorials": "チュートリアル",
         "categories": "すべてのカテゴリ",
         "search": "検索...",
         "login": "ログイン",
@@ -30,7 +31,11 @@
         "searchPlaceholder": "概念、ツール、エラーを検索...",
         "popularCategories": "人気のカテゴリ",
         "recentEntries": "最近のエントリー",
-        "viewAll": "すべて表示"
+        "viewAll": "すべて表示",
+        "popularTutorials": "人気のチュートリアル",
+        "popularTutorialsDesc": "新しい技術を習得するためのステップバイステップガイド",
+        "moreTutorials": "その他のチュートリアル",
+        "randomPage": "ランダムページ"
     },
     "common": {
         "and": "と"
@@ -196,7 +201,25 @@
         "noResults": "結果が見つかりません",
         "tryAdjusting": "検索語を調整するか、カテゴリで閲覧してください。",
         "browseCategories": "カテゴリを閲覧",
-        "browseTags": "タグを閲覧"
+        "browseTags": "タグを閲覧",
+        "browseTutorials": "チュートリアルを閲覧",
+        "filterAll": "すべて",
+        "filterTutorials": "チュートリアル"
+    },
+    "tutorials": {
+        "title": "チュートリアル",
+        "heroTitle": "実践で学ぶ",
+        "heroSubtitle": "サルでもわかるステップバイステップのチュートリアル。実践的なガイドで新しい技術をマスター。",
+        "allTopics": "すべてのトピック",
+        "articles": "記事",
+        "previous": "前へ",
+        "next": "次へ",
+        "tableOfContents": "このページの内容",
+        "backToTopics": "トピック一覧に戻る",
+        "noTopics": "チュートリアルがありません",
+        "noTopicsDesc": "新しいチュートリアルをお待ちください。",
+        "articleNotFound": "記事が見つかりません",
+        "articleNotFoundDesc": "お探しのチュートリアル記事は存在しません。"
     },
     "about": {
         "title": "Monkey Knows Wikiについて",

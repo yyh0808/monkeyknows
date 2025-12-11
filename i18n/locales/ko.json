@@ -1,6 +1,7 @@
 {
     "nav": {
         "home": "Monkey Knows Wiki",
+        "tutorials": "튜토리얼",
         "categories": "모든 카테고리",
         "search": "검색...",
         "login": "로그인",
@@ -30,7 +31,11 @@
         "searchPlaceholder": "개념, 도구 또는 오류 검색...",
         "popularCategories": "인기 카테고리",
         "recentEntries": "최근 항목",
-        "viewAll": "모두 보기"
+        "viewAll": "모두 보기",
+        "popularTutorials": "인기 튜토리얼",
+        "popularTutorialsDesc": "새로운 기술을 마스터하기 위한 단계별 가이드",
+        "moreTutorials": "더 많은 튜토리얼",
+        "randomPage": "무작위 페이지"
     },
     "common": {
         "and": "및"
@@ -196,7 +201,25 @@
         "noResults": "결과를 찾을 수 없습니다",
         "tryAdjusting": "검색어를 조정하거나 카테고리별로 탐색해 보세요.",
         "browseCategories": "카테고리 탐색",
-        "browseTags": "태그 탐색"
+        "browseTags": "태그 탐색",
+        "browseTutorials": "튜토리얼 탐색",
+        "filterAll": "전체",
+        "filterTutorials": "튜토리얼"
+    },
+    "tutorials": {
+        "title": "튜토리얼",
+        "heroTitle": "실습으로 배우기",
+        "heroSubtitle": "원숭이도 이해할 수 있는 단계별 튜토리얼. 실습 가이드를 통해 새로운 기술을 마스터하세요.",
+        "allTopics": "모든 주제",
+        "articles": "글",
+        "previous": "이전",
+        "next": "다음",
+        "tableOfContents": "이 페이지에서",
+        "backToTopics": "주제 목록으로 돌아가기",
+        "noTopics": "튜토리얼 없음",
+        "noTopicsDesc": "새로운 튜토리얼을 확인해 주세요.",
+        "articleNotFound": "글을 찾을 수 없습니다",
+        "articleNotFoundDesc": "찾고 있는 튜토리얼 글이 존재하지 않습니다."
     },
     "about": {
         "title": "Monkey Knows Wiki 소개",

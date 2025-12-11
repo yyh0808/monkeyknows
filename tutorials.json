@@ -1,0 +1,581 @@
+{
+  "topics": [
+    {
+      "slug": "vue-basics",
+      "title": "Vue.js Basics",
+      "description": "Learn Vue.js from scratch - the progressive JavaScript framework for building user interfaces",
+      "icon": "i-logos-vue",
+      "tags": ["Frontend", "Vue", "JavaScript"],
+      "locale": "en",
+      "order": 1,
+      "createdAt": "2025-01-01T00:00:00Z",
+      "updatedAt": "2025-01-01T00:00:00Z"
+    },
+    {
+      "slug": "typescript-fundamentals",
+      "title": "TypeScript Fundamentals",
+      "description": "Master TypeScript - JavaScript with syntax for types",
+      "icon": "i-logos-typescript-icon",
+      "tags": ["Frontend", "TypeScript", "JavaScript"],
+      "locale": "en",
+      "order": 2,
+      "createdAt": "2025-01-02T00:00:00Z",
+      "updatedAt": "2025-01-02T00:00:00Z"
+    },
+    {
+      "slug": "nuxt-essentials",
+      "title": "Nuxt.js Essentials",
+      "description": "Build modern web applications with Nuxt - the intuitive Vue framework",
+      "icon": "i-logos-nuxt-icon",
+      "tags": ["Frontend", "Nuxt", "Vue"],
+      "locale": "en",
+      "order": 3,
+      "createdAt": "2025-01-03T00:00:00Z",
+      "updatedAt": "2025-01-03T00:00:00Z"
+    },
+    {
+      "slug": "tailwind-css",
+      "title": "Tailwind CSS Guide",
+      "description": "Rapidly build modern websites without ever leaving your HTML",
+      "icon": "i-logos-tailwindcss-icon",
+      "tags": ["Frontend", "CSS", "Design"],
+      "locale": "en",
+      "order": 4,
+      "createdAt": "2025-01-04T00:00:00Z",
+      "updatedAt": "2025-01-04T00:00:00Z"
+    },
+    {
+      "slug": "react-hooks",
+      "title": "React Hooks Deep Dive",
+      "description": "Master React Hooks - useState, useEffect, useContext and custom hooks",
+      "icon": "i-logos-react",
+      "tags": ["Frontend", "React", "JavaScript"],
+      "locale": "en",
+      "order": 5,
+      "createdAt": "2025-01-05T00:00:00Z",
+      "updatedAt": "2025-01-05T00:00:00Z"
+    },
+    {
+      "slug": "nodejs-backend",
+      "title": "Node.js Backend Development",
+      "description": "Build scalable server-side applications with Node.js and Express",
+      "icon": "i-logos-nodejs-icon",
+      "tags": ["Backend", "Node.js", "JavaScript"],
+      "locale": "en",
+      "order": 6,
+      "createdAt": "2025-01-06T00:00:00Z",
+      "updatedAt": "2025-01-06T00:00:00Z"
+    },
+    {
+      "slug": "python-basics",
+      "title": "Python Programming",
+      "description": "Learn Python from zero to hero - the most versatile programming language",
+      "icon": "i-logos-python",
+      "tags": ["Backend", "Python", "Programming"],
+      "locale": "en",
+      "order": 7,
+      "createdAt": "2025-01-07T00:00:00Z",
+      "updatedAt": "2025-01-07T00:00:00Z"
+    },
+    {
+      "slug": "docker-containers",
+      "title": "Docker & Containers",
+      "description": "Containerize your applications with Docker for consistent deployments",
+      "icon": "i-logos-docker-icon",
+      "tags": ["DevOps", "Docker", "Containers"],
+      "locale": "en",
+      "order": 8,
+      "createdAt": "2025-01-08T00:00:00Z",
+      "updatedAt": "2025-01-08T00:00:00Z"
+    },
+    {
+      "slug": "git-version-control",
+      "title": "Git Version Control",
+      "description": "Master Git - the essential tool for every developer",
+      "icon": "i-logos-git-icon",
+      "tags": ["DevOps", "Git", "Tools"],
+      "locale": "en",
+      "order": 9,
+      "createdAt": "2025-01-09T00:00:00Z",
+      "updatedAt": "2025-01-09T00:00:00Z"
+    },
+    {
+      "slug": "mongodb-database",
+      "title": "MongoDB Database",
+      "description": "Learn NoSQL database design and operations with MongoDB",
+      "icon": "i-logos-mongodb-icon",
+      "tags": ["Database", "MongoDB", "NoSQL"],
+      "locale": "en",
+      "order": 10,
+      "createdAt": "2025-01-10T00:00:00Z",
+      "updatedAt": "2025-01-10T00:00:00Z"
+    },
+    {
+      "slug": "graphql-api",
+      "title": "GraphQL API Design",
+      "description": "Build flexible APIs with GraphQL - the query language for your API",
+      "icon": "i-logos-graphql",
+      "tags": ["Backend", "GraphQL", "API"],
+      "locale": "en",
+      "order": 11,
+      "createdAt": "2025-01-11T00:00:00Z",
+      "updatedAt": "2025-01-11T00:00:00Z"
+    },
+    {
+      "slug": "kubernetes-orchestration",
+      "title": "Kubernetes Orchestration",
+      "description": "Orchestrate containers at scale with Kubernetes",
+      "icon": "i-logos-kubernetes",
+      "tags": ["DevOps", "Kubernetes", "Cloud"],
+      "locale": "en",
+      "order": 12,
+      "createdAt": "2025-01-12T00:00:00Z",
+      "updatedAt": "2025-01-12T00:00:00Z"
+    },
+    {
+      "slug": "aws-cloud",
+      "title": "AWS Cloud Services",
+      "description": "Deploy and scale applications on Amazon Web Services",
+      "icon": "i-logos-aws",
+      "tags": ["Cloud", "AWS", "Infrastructure"],
+      "locale": "en",
+      "order": 13,
+      "createdAt": "2025-01-13T00:00:00Z",
+      "updatedAt": "2025-01-13T00:00:00Z"
+    },
+    {
+      "slug": "rust-programming",
+      "title": "Rust Programming Language",
+      "description": "Learn Rust - the language for reliable and efficient software",
+      "icon": "i-logos-rust",
+      "tags": ["Programming", "Rust", "Systems"],
+      "locale": "en",
+      "order": 14,
+      "createdAt": "2025-01-14T00:00:00Z",
+      "updatedAt": "2025-01-14T00:00:00Z"
+    }
+  ],
+  "articles": [
+    {
+      "slug": "introduction",
+      "topicSlug": "vue-basics",
+      "title": "Introduction to Vue.js",
+      "content": "# Introduction to Vue.js\n\nVue.js is a progressive JavaScript framework for building user interfaces. Unlike other monolithic frameworks, Vue is designed from the ground up to be incrementally adoptable.\n\n## What is Vue?\n\nVue (pronounced /vjuː/, like view) is a JavaScript framework for building user interfaces. It builds on top of standard HTML, CSS, and JavaScript and provides a declarative, component-based programming model.\n\n## Why Vue?\n\nVue is designed to be approachable, performant, and versatile:\n\n- **Approachable**: Builds on top of standard HTML, CSS and JavaScript with intuitive API and world-class documentation.\n- **Performant**: Truly reactive, compiler-optimized rendering system that rarely requires manual optimization.\n- **Versatile**: A rich, incrementally adoptable ecosystem that scales between a library and a full-featured framework.\n\n## Getting Started\n\nThe easiest way to try out Vue.js is using the online playground. You can also create a new project using the official scaffolding tool:\n\n```bash\nnpm create vue@latest\n```\n\nThis command will install and execute `create-vue`, the official Vue project scaffolding tool.\n\n## Your First Vue App\n\nHere's a simple example:\n\n```vue\n<script setup>\nimport { ref } from 'vue'\nconst message = ref('Hello Vue!')\n</script>\n\n<template>\n  <h1>{{ message }}</h1>\n</template>\n```",
+      "locale": "en",
+      "order": 1,
+      "createdAt": "2025-01-01T00:00:00Z",
+      "updatedAt": "2025-01-01T00:00:00Z"
+    },
+    {
+      "slug": "reactivity",
+      "topicSlug": "vue-basics",
+      "title": "Reactivity Fundamentals",
+      "content": "# Reactivity Fundamentals\n\nOne of Vue's most distinctive features is the unobtrusive reactivity system. Component state consists of reactive JavaScript objects.\n\n## Declaring Reactive State\n\nWith the Composition API, the recommended way to declare reactive state is using the `ref()` function:\n\n```javascript\nimport { ref } from 'vue'\n\nconst count = ref(0)\n```\n\n## Why Refs?\n\nYou might be wondering why we need refs with the `.value` instead of plain variables. To explain that, we need to briefly discuss how Vue's reactivity system works.\n\n## Deep Reactivity\n\nRefs can hold any value type, including deeply nested objects, arrays, or JavaScript built-in data structures like `Map`.\n\n```javascript\nimport { ref } from 'vue'\n\nconst obj = ref({\n  nested: { count: 0 },\n  arr: ['foo', 'bar']\n})\n\nfunction mutateDeeply() {\n  obj.value.nested.count++\n  obj.value.arr.push('baz')\n}\n```\n\n## Using reactive()\n\nThere is another way to declare reactive state, with the `reactive()` API:\n\n```javascript\nimport { reactive } from 'vue'\n\nconst state = reactive({ count: 0 })\n```\n\n## Computed Properties\n\nComputed properties are cached based on their reactive dependencies:\n\n```javascript\nimport { ref, computed } from 'vue'\n\nconst count = ref(0)\nconst doubled = computed(() => count.value * 2)\n```",
+      "locale": "en",
+      "order": 2,
+      "createdAt": "2025-01-01T01:00:00Z",
+      "updatedAt": "2025-01-01T01:00:00Z"
+    },
+    {
+      "slug": "components",
+      "topicSlug": "vue-basics",
+      "title": "Components Basics",
+      "content": "# Components Basics\n\nComponents allow us to split the UI into independent and reusable pieces, and think about each piece in isolation.\n\n## Defining a Component\n\nWhen using a build step, we typically define each Vue component in a dedicated file using the `.vue` extension - known as a Single-File Component (SFC):\n\n```vue\n<script setup>\nimport { ref } from 'vue'\n\nconst count = ref(0)\n</script>\n\n<template>\n  <button @click=\"count++\">You clicked me {{ count }} times.</button>\n</template>\n```\n\n## Using a Component\n\nTo use a child component, we need to import it in the parent component:\n\n```vue\n<script setup>\nimport ButtonCounter from './ButtonCounter.vue'\n</script>\n\n<template>\n  <h1>Here is a child component!</h1>\n  <ButtonCounter />\n</template>\n```\n\n## Passing Props\n\nProps are custom attributes you can register on a component:\n\n```vue\n<script setup>\ndefineProps(['title'])\n</script>\n\n<template>\n  <h4>{{ title }}</h4>\n</template>\n```\n\n## Emitting Events\n\nComponents can emit custom events:\n\n```vue\n<script setup>\nconst emit = defineEmits(['submit'])\n\nfunction handleClick() {\n  emit('submit', { data: 'value' })\n}\n</script>\n```",
+      "locale": "en",
+      "order": 3,
+      "createdAt": "2025-01-01T02:00:00Z",
+      "updatedAt": "2025-01-01T02:00:00Z"
+    },
+    {
+      "slug": "introduction",
+      "topicSlug": "typescript-fundamentals",
+      "title": "Introduction to TypeScript",
+      "content": "# Introduction to TypeScript\n\nTypeScript is a strongly typed programming language that builds on JavaScript, giving you better tooling at any scale.\n\n## What is TypeScript?\n\nTypeScript adds additional syntax to JavaScript to support a tighter integration with your editor. It catches errors early in your editor and provides intelligent code completion.\n\n## Why TypeScript?\n\n- **Type Safety**: Catch errors at compile time rather than runtime\n- **Better IDE Support**: Enhanced autocomplete, navigation, and refactoring\n- **Self-Documenting**: Types serve as documentation for your code\n- **Scalability**: Makes large codebases more maintainable\n\n## Getting Started\n\nInstall TypeScript globally:\n\n```bash\nnpm install -g typescript\n```\n\nCreate your first TypeScript file:\n\n```typescript\nfunction greet(name: string): string {\n  return `Hello, ${name}!`\n}\n\nconsole.log(greet('World'))\n```\n\nCompile and run:\n\n```bash\ntsc hello.ts\nnode hello.js\n```\n\n## TypeScript Configuration\n\nCreate a `tsconfig.json` file:\n\n```json\n{\n  \"compilerOptions\": {\n    \"target\": \"ES2020\",\n    \"module\": \"ESNext\",\n    \"strict\": true\n  }\n}\n```",
+      "locale": "en",
+      "order": 1,
+      "createdAt": "2025-01-02T00:00:00Z",
+      "updatedAt": "2025-01-02T00:00:00Z"
+    },
+    {
+      "slug": "basic-types",
+      "topicSlug": "typescript-fundamentals",
+      "title": "Basic Types",
+      "content": "# Basic Types\n\nTypeScript supports the same basic types as JavaScript, plus some additional types for better type safety.\n\n## Primitive Types\n\n```typescript\n// Boolean\nlet isDone: boolean = false\n\n// Number\nlet decimal: number = 6\nlet hex: number = 0xf00d\nlet binary: number = 0b1010\n\n// String\nlet color: string = 'blue'\nlet fullName: string = `Bob Smith`\n```\n\n## Arrays\n\n```typescript\n// Using type[]\nlet list: number[] = [1, 2, 3]\n\n// Using Array<type>\nlet list2: Array<number> = [1, 2, 3]\n```\n\n## Tuples\n\n```typescript\nlet x: [string, number]\nx = ['hello', 10] // OK\n```\n\n## Enums\n\n```typescript\nenum Color {\n  Red,\n  Green,\n  Blue\n}\nlet c: Color = Color.Green\n```\n\n## Any and Unknown\n\n```typescript\nlet notSure: any = 4\nlet uncertain: unknown = 'maybe'\n\n// Type guards with unknown\nif (typeof uncertain === 'string') {\n  console.log(uncertain.toUpperCase())\n}\n```\n\n## Void and Never\n\n```typescript\nfunction logMessage(message: string): void {\n  console.log(message)\n}\n\nfunction throwError(message: string): never {\n  throw new Error(message)\n}\n```",
+      "locale": "en",
+      "order": 2,
+      "createdAt": "2025-01-02T01:00:00Z",
+      "updatedAt": "2025-01-02T01:00:00Z"
+    },
+    {
+      "slug": "interfaces",
+      "topicSlug": "typescript-fundamentals",
+      "title": "Interfaces and Types",
+      "content": "# Interfaces and Types\n\nTypeScript provides powerful ways to define the shape of objects through interfaces and type aliases.\n\n## Interfaces\n\n```typescript\ninterface User {\n  id: number\n  name: string\n  email: string\n  age?: number // Optional property\n}\n\nconst user: User = {\n  id: 1,\n  name: 'John',\n  email: 'john@example.com'\n}\n```\n\n## Type Aliases\n\n```typescript\ntype Point = {\n  x: number\n  y: number\n}\n\ntype ID = string | number\n```\n\n## Extending Interfaces\n\n```typescript\ninterface Animal {\n  name: string\n}\n\ninterface Dog extends Animal {\n  breed: string\n}\n\nconst myDog: Dog = {\n  name: 'Buddy',\n  breed: 'Golden Retriever'\n}\n```\n\n## Union Types\n\n```typescript\nfunction printId(id: string | number) {\n  if (typeof id === 'string') {\n    console.log(id.toUpperCase())\n  } else {\n    console.log(id)\n  }\n}\n```\n\n## Intersection Types\n\n```typescript\ntype Employee = {\n  employeeId: number\n  department: string\n}\n\ntype Manager = User & Employee\n```",
+      "locale": "en",
+      "order": 3,
+      "createdAt": "2025-01-02T02:00:00Z",
+      "updatedAt": "2025-01-02T02:00:00Z"
+    },
+    {
+      "slug": "introduction",
+      "topicSlug": "nuxt-essentials",
+      "title": "Introduction to Nuxt",
+      "content": "# Introduction to Nuxt\n\nNuxt is a free and open-source framework with an intuitive and extendable way to create type-safe, performant and production-grade full-stack web applications.\n\n## What is Nuxt?\n\nNuxt is a framework that makes web development intuitive and powerful. It provides a modular architecture with features like:\n\n- **File-based Routing**: Automatic routes based on your file structure\n- **Auto-imports**: Use components and composables without imports\n- **Server-Side Rendering**: Built-in SSR support\n- **Data Fetching**: Powerful data fetching composables\n\n## Getting Started\n\nCreate a new Nuxt project:\n\n```bash\nnpx nuxi@latest init my-app\ncd my-app\nnpm install\nnpm run dev\n```\n\n## Project Structure\n\n```\nmy-app/\n├── app.vue\n├── pages/\n├── components/\n├── composables/\n├── layouts/\n├── plugins/\n├── server/\n└── nuxt.config.ts\n```\n\n## Configuration\n\nConfigure Nuxt in `nuxt.config.ts`:\n\n```typescript\nexport default defineNuxtConfig({\n  devtools: { enabled: true },\n  modules: ['@nuxt/ui']\n})\n```",
+      "locale": "en",
+      "order": 1,
+      "createdAt": "2025-01-03T00:00:00Z",
+      "updatedAt": "2025-01-03T00:00:00Z"
+    },
+    {
+      "slug": "routing",
+      "topicSlug": "nuxt-essentials",
+      "title": "Routing in Nuxt",
+      "content": "# Routing in Nuxt\n\nNuxt automatically creates routes based on the file structure inside the `pages/` directory.\n\n## Basic Routes\n\nCreate files in the `pages/` directory:\n\n```\npages/\n├── index.vue      # /\n├── about.vue      # /about\n└── contact.vue    # /contact\n```\n\n## Dynamic Routes\n\nUse square brackets to define dynamic segments:\n\n```\npages/\n├── users/\n│   ├── index.vue        # /users\n│   └── [id].vue         # /users/:id\n└── posts/\n    └── [slug].vue       # /posts/:slug\n```\n\n## Accessing Route Parameters\n\n```vue\n<script setup>\nconst route = useRoute()\nconst id = route.params.id\n</script>\n```\n\n## Navigation\n\nUse `NuxtLink` for navigation:\n\n```vue\n<template>\n  <NuxtLink to=\"/about\">About</NuxtLink>\n  <NuxtLink :to=\"{ name: 'users-id', params: { id: 1 } }\">\n    User 1\n  </NuxtLink>\n</template>\n```\n\n## Programmatic Navigation\n\n```vue\n<script setup>\nconst router = useRouter()\n\nfunction goToUser(id) {\n  router.push(`/users/${id}`)\n}\n</script>\n```",
+      "locale": "en",
+      "order": 2,
+      "createdAt": "2025-01-03T01:00:00Z",
+      "updatedAt": "2025-01-03T01:00:00Z"
+    },
+    {
+      "slug": "data-fetching",
+      "topicSlug": "nuxt-essentials",
+      "title": "Data Fetching",
+      "content": "# Data Fetching in Nuxt\n\nNuxt provides powerful composables for fetching data from APIs.\n\n## useFetch\n\nThe `useFetch` composable is the most straightforward way to fetch data:\n\n```vue\n<script setup>\nconst { data, pending, error } = await useFetch('/api/users')\n</script>\n\n<template>\n  <div v-if=\"pending\">Loading...</div>\n  <div v-else-if=\"error\">Error: {{ error.message }}</div>\n  <ul v-else>\n    <li v-for=\"user in data\" :key=\"user.id\">{{ user.name }}</li>\n  </ul>\n</template>\n```\n\n## useAsyncData\n\nFor more control over data fetching:\n\n```vue\n<script setup>\nconst { data } = await useAsyncData('users', () => {\n  return $fetch('/api/users')\n})\n</script>\n```\n\n## Lazy Loading\n\nUse `useLazyFetch` for non-blocking data fetching:\n\n```vue\n<script setup>\nconst { data, pending } = useLazyFetch('/api/users')\n</script>\n```\n\n## Refresh Data\n\n```vue\n<script setup>\nconst { data, refresh } = await useFetch('/api/users')\n\nasync function updateData() {\n  await refresh()\n}\n</script>\n```",
+      "locale": "en",
+      "order": 3,
+      "createdAt": "2025-01-03T02:00:00Z",
+      "updatedAt": "2025-01-03T02:00:00Z"
+    },
+    {
+      "slug": "introduction",
+      "topicSlug": "tailwind-css",
+      "title": "Introduction to Tailwind CSS",
+      "content": "# Introduction to Tailwind CSS\n\nTailwind CSS is a utility-first CSS framework packed with classes that can be composed to build any design, directly in your markup.\n\n## What is Tailwind?\n\nUnlike traditional CSS frameworks like Bootstrap, Tailwind doesn't provide pre-designed components. Instead, it gives you low-level utility classes that let you build completely custom designs.\n\n## Why Tailwind?\n\n- **No naming conventions**: No more thinking about class names\n- **Rapid prototyping**: Build UIs directly in HTML\n- **Consistent design**: Built-in design system\n- **Small bundle size**: PurgeCSS removes unused styles\n\n## Getting Started\n\nInstall Tailwind CSS:\n\n```bash\nnpm install -D tailwindcss postcss autoprefixer\nnpx tailwindcss init -p\n```\n\nConfigure `tailwind.config.js`:\n\n```javascript\nmodule.exports = {\n  content: ['./src/**/*.{html,js,vue}'],\n  theme: {\n    extend: {},\n  },\n  plugins: [],\n}\n```\n\n## Basic Usage\n\n```html\n<div class=\"p-4 bg-blue-500 text-white rounded-lg shadow-lg\">\n  Hello, Tailwind!\n</div>\n```\n\n## Spacing Utilities\n\n```html\n<div class=\"m-4 p-6 mx-auto mt-8 px-4 py-2\">\n  Spacing example\n</div>\n```",
+      "locale": "en",
+      "order": 1,
+      "createdAt": "2025-01-04T00:00:00Z",
+      "updatedAt": "2025-01-04T00:00:00Z"
+    },
+    {
+      "slug": "responsive-design",
+      "topicSlug": "tailwind-css",
+      "title": "Responsive Design",
+      "content": "# Responsive Design\n\nTailwind uses a mobile-first breakpoint system. Every utility class can be applied conditionally at different breakpoints.\n\n## Breakpoints\n\nTailwind includes five breakpoints by default:\n\n| Prefix | Minimum width | CSS |\n|--------|---------------|-----|\n| `sm` | 640px | `@media (min-width: 640px)` |\n| `md` | 768px | `@media (min-width: 768px)` |\n| `lg` | 1024px | `@media (min-width: 1024px)` |\n| `xl` | 1280px | `@media (min-width: 1280px)` |\n| `2xl` | 1536px | `@media (min-width: 1536px)` |\n\n## Usage\n\n```html\n<div class=\"w-full md:w-1/2 lg:w-1/3\">\n  Responsive width\n</div>\n```\n\n## Mobile First\n\nStart with mobile styles, then add responsive variants:\n\n```html\n<div class=\"text-sm md:text-base lg:text-lg xl:text-xl\">\n  Responsive text size\n</div>\n```\n\n## Hiding Elements\n\n```html\n<div class=\"hidden md:block\">\n  Hidden on mobile, visible on md+\n</div>\n\n<div class=\"block md:hidden\">\n  Visible on mobile only\n</div>\n```\n\n## Grid Responsive\n\n```html\n<div class=\"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4\">\n  <div>Item 1</div>\n  <div>Item 2</div>\n  <div>Item 3</div>\n  <div>Item 4</div>\n</div>\n```",
+      "locale": "en",
+      "order": 2,
+      "createdAt": "2025-01-04T01:00:00Z",
+      "updatedAt": "2025-01-04T01:00:00Z"
+    },
+    {
+      "slug": "dark-mode",
+      "topicSlug": "tailwind-css",
+      "title": "Dark Mode",
+      "content": "# Dark Mode in Tailwind\n\nTailwind includes a `dark` variant that lets you style your site differently when dark mode is enabled.\n\n## Configuration\n\nEnable dark mode in `tailwind.config.js`:\n\n```javascript\nmodule.exports = {\n  darkMode: 'class', // or 'media'\n  // ...\n}\n```\n\n## Using Dark Mode\n\n```html\n<div class=\"bg-white dark:bg-gray-800 text-gray-900 dark:text-white\">\n  This adapts to dark mode!\n</div>\n```\n\n## Toggle Dark Mode\n\n```javascript\n// Add/remove class on html element\ndocument.documentElement.classList.toggle('dark')\n```\n\n## Common Patterns\n\n```html\n<div class=\"\n  bg-white dark:bg-slate-800\n  text-slate-900 dark:text-white\n  border border-slate-200 dark:border-slate-700\n  shadow-lg dark:shadow-slate-900/50\n\">\n  Card with dark mode support\n</div>\n```\n\n## System Preference\n\n```javascript\nif (window.matchMedia('(prefers-color-scheme: dark)').matches) {\n  document.documentElement.classList.add('dark')\n}\n```",
+      "locale": "en",
+      "order": 3,
+      "createdAt": "2025-01-04T02:00:00Z",
+      "updatedAt": "2025-01-04T02:00:00Z"
+    },
+    {
+      "slug": "introduction",
+      "topicSlug": "react-hooks",
+      "title": "Introduction to React Hooks",
+      "content": "# Introduction to React Hooks\n\nHooks are functions that let you \"hook into\" React state and lifecycle features from function components.\n\n## Why Hooks?\n\n- **Reuse stateful logic** between components\n- **Split complex components** into smaller functions\n- **Use React features** without classes\n\n## Rules of Hooks\n\n1. Only call Hooks at the top level\n2. Only call Hooks from React functions\n\n## useState\n\nThe most basic Hook for managing state:\n\n```jsx\nimport { useState } from 'react'\n\nfunction Counter() {\n  const [count, setCount] = useState(0)\n\n  return (\n    <button onClick={() => setCount(count + 1)}>\n      Count: {count}\n    </button>\n  )\n}\n```\n\n## Multiple State Variables\n\n```jsx\nfunction Form() {\n  const [name, setName] = useState('')\n  const [email, setEmail] = useState('')\n  const [age, setAge] = useState(0)\n\n  // ...\n}\n```\n\n## State with Objects\n\n```jsx\nconst [user, setUser] = useState({ name: '', email: '' })\n\n// Update correctly by spreading\nsetUser({ ...user, name: 'John' })\n```",
+      "locale": "en",
+      "order": 1,
+      "createdAt": "2025-01-05T00:00:00Z",
+      "updatedAt": "2025-01-05T00:00:00Z"
+    },
+    {
+      "slug": "useeffect",
+      "topicSlug": "react-hooks",
+      "title": "useEffect Hook",
+      "content": "# useEffect Hook\n\n`useEffect` lets you perform side effects in function components, like data fetching, subscriptions, or DOM manipulation.\n\n## Basic Usage\n\n```jsx\nimport { useEffect, useState } from 'react'\n\nfunction Example() {\n  const [count, setCount] = useState(0)\n\n  useEffect(() => {\n    document.title = `You clicked ${count} times`\n  })\n\n  return (\n    <button onClick={() => setCount(count + 1)}>\n      Click me\n    </button>\n  )\n}\n```\n\n## Dependency Array\n\n```jsx\n// Run on every render\nuseEffect(() => { })\n\n// Run only once (on mount)\nuseEffect(() => { }, [])\n\n// Run when dependencies change\nuseEffect(() => { }, [count, name])\n```\n\n## Cleanup Function\n\n```jsx\nuseEffect(() => {\n  const subscription = subscribeToData()\n\n  return () => {\n    subscription.unsubscribe()\n  }\n}, [])\n```\n\n## Data Fetching\n\n```jsx\nuseEffect(() => {\n  async function fetchData() {\n    const response = await fetch('/api/users')\n    const data = await response.json()\n    setUsers(data)\n  }\n\n  fetchData()\n}, [])\n```",
+      "locale": "en",
+      "order": 2,
+      "createdAt": "2025-01-05T01:00:00Z",
+      "updatedAt": "2025-01-05T01:00:00Z"
+    },
+    {
+      "slug": "custom-hooks",
+      "topicSlug": "react-hooks",
+      "title": "Custom Hooks",
+      "content": "# Custom Hooks\n\nCustom Hooks let you extract component logic into reusable functions.\n\n## Creating a Custom Hook\n\n```jsx\nimport { useState, useEffect } from 'react'\n\nfunction useWindowSize() {\n  const [size, setSize] = useState({\n    width: window.innerWidth,\n    height: window.innerHeight\n  })\n\n  useEffect(() => {\n    function handleResize() {\n      setSize({\n        width: window.innerWidth,\n        height: window.innerHeight\n      })\n    }\n\n    window.addEventListener('resize', handleResize)\n    return () => window.removeEventListener('resize', handleResize)\n  }, [])\n\n  return size\n}\n```\n\n## Using Custom Hook\n\n```jsx\nfunction Component() {\n  const { width, height } = useWindowSize()\n\n  return <p>Window: {width} x {height}</p>\n}\n```\n\n## useFetch Hook\n\n```jsx\nfunction useFetch(url) {\n  const [data, setData] = useState(null)\n  const [loading, setLoading] = useState(true)\n  const [error, setError] = useState(null)\n\n  useEffect(() => {\n    fetch(url)\n      .then(res => res.json())\n      .then(setData)\n      .catch(setError)\n      .finally(() => setLoading(false))\n  }, [url])\n\n  return { data, loading, error }\n}\n```",
+      "locale": "en",
+      "order": 3,
+      "createdAt": "2025-01-05T02:00:00Z",
+      "updatedAt": "2025-01-05T02:00:00Z"
+    },
+    {
+      "slug": "introduction",
+      "topicSlug": "nodejs-backend",
+      "title": "Introduction to Node.js",
+      "content": "# Introduction to Node.js\n\nNode.js is a JavaScript runtime built on Chrome's V8 JavaScript engine. It allows you to run JavaScript on the server side.\n\n## What is Node.js?\n\nNode.js is designed to build scalable network applications. It uses an event-driven, non-blocking I/O model that makes it lightweight and efficient.\n\n## Why Node.js?\n\n- **JavaScript everywhere**: Use the same language for frontend and backend\n- **Non-blocking I/O**: Handle thousands of concurrent connections\n- **Large ecosystem**: npm has millions of packages\n- **Active community**: Regular updates and improvements\n\n## Getting Started\n\nCheck if Node.js is installed:\n\n```bash\nnode --version\nnpm --version\n```\n\n## Your First Server\n\n```javascript\nconst http = require('http')\n\nconst server = http.createServer((req, res) => {\n  res.writeHead(200, { 'Content-Type': 'text/plain' })\n  res.end('Hello, Node.js!')\n})\n\nserver.listen(3000, () => {\n  console.log('Server running at http://localhost:3000/')\n})\n```\n\n## ES Modules\n\n```javascript\n// package.json: \"type\": \"module\"\nimport http from 'http'\n\nconst server = http.createServer((req, res) => {\n  res.end('Hello with ES Modules!')\n})\n```",
+      "locale": "en",
+      "order": 1,
+      "createdAt": "2025-01-06T00:00:00Z",
+      "updatedAt": "2025-01-06T00:00:00Z"
+    },
+    {
+      "slug": "express",
+      "topicSlug": "nodejs-backend",
+      "title": "Express.js Framework",
+      "content": "# Express.js Framework\n\nExpress is a minimal and flexible Node.js web application framework that provides a robust set of features for web and mobile applications.\n\n## Installation\n\n```bash\nnpm init -y\nnpm install express\n```\n\n## Basic Server\n\n```javascript\nconst express = require('express')\nconst app = express()\n\napp.get('/', (req, res) => {\n  res.send('Hello Express!')\n})\n\napp.listen(3000, () => {\n  console.log('Server is running on port 3000')\n})\n```\n\n## Routing\n\n```javascript\napp.get('/users', (req, res) => {\n  res.json([{ id: 1, name: 'John' }])\n})\n\napp.post('/users', (req, res) => {\n  // Create user\n})\n\napp.put('/users/:id', (req, res) => {\n  const { id } = req.params\n  // Update user\n})\n\napp.delete('/users/:id', (req, res) => {\n  // Delete user\n})\n```\n\n## Middleware\n\n```javascript\n// Built-in middleware\napp.use(express.json())\napp.use(express.static('public'))\n\n// Custom middleware\napp.use((req, res, next) => {\n  console.log(`${req.method} ${req.path}`)\n  next()\n})\n```",
+      "locale": "en",
+      "order": 2,
+      "createdAt": "2025-01-06T01:00:00Z",
+      "updatedAt": "2025-01-06T01:00:00Z"
+    },
+    {
+      "slug": "rest-api",
+      "topicSlug": "nodejs-backend",
+      "title": "Building REST APIs",
+      "content": "# Building REST APIs\n\nLearn how to build RESTful APIs with Node.js and Express.\n\n## REST Principles\n\n- **Stateless**: Each request contains all needed information\n- **Uniform Interface**: Consistent API design\n- **Resource-Based**: URLs represent resources\n\n## Complete CRUD Example\n\n```javascript\nconst express = require('express')\nconst app = express()\napp.use(express.json())\n\nlet users = []\n\n// GET all users\napp.get('/api/users', (req, res) => {\n  res.json(users)\n})\n\n// GET single user\napp.get('/api/users/:id', (req, res) => {\n  const user = users.find(u => u.id === req.params.id)\n  if (!user) return res.status(404).json({ error: 'Not found' })\n  res.json(user)\n})\n\n// POST create user\napp.post('/api/users', (req, res) => {\n  const user = { id: Date.now().toString(), ...req.body }\n  users.push(user)\n  res.status(201).json(user)\n})\n\n// PUT update user\napp.put('/api/users/:id', (req, res) => {\n  const index = users.findIndex(u => u.id === req.params.id)\n  if (index === -1) return res.status(404).json({ error: 'Not found' })\n  users[index] = { ...users[index], ...req.body }\n  res.json(users[index])\n})\n\n// DELETE user\napp.delete('/api/users/:id', (req, res) => {\n  users = users.filter(u => u.id !== req.params.id)\n  res.status(204).send()\n})\n```\n\n## Error Handling\n\n```javascript\napp.use((err, req, res, next) => {\n  console.error(err.stack)\n  res.status(500).json({ error: 'Something went wrong!' })\n})\n```",
+      "locale": "en",
+      "order": 3,
+      "createdAt": "2025-01-06T02:00:00Z",
+      "updatedAt": "2025-01-06T02:00:00Z"
+    },
+    {
+      "slug": "introduction",
+      "topicSlug": "python-basics",
+      "title": "Introduction to Python",
+      "content": "# Introduction to Python\n\nPython is a versatile, high-level programming language known for its simplicity and readability.\n\n## Why Python?\n\n- **Easy to learn**: Clean, readable syntax\n- **Versatile**: Web, data science, AI, automation\n- **Large ecosystem**: Thousands of libraries\n- **Active community**: Excellent documentation and support\n\n## Getting Started\n\nCheck your Python version:\n\n```bash\npython --version\n# or\npython3 --version\n```\n\n## Hello World\n\n```python\nprint(\"Hello, World!\")\n```\n\n## Variables and Types\n\n```python\n# Numbers\nage = 25\nprice = 19.99\n\n# Strings\nname = \"Python\"\nmessage = 'Hello'\n\n# Booleans\nis_active = True\n\n# Lists\nfruits = [\"apple\", \"banana\", \"cherry\"]\n\n# Dictionaries\nperson = {\n    \"name\": \"John\",\n    \"age\": 30\n}\n```\n\n## Type Hints (Python 3.5+)\n\n```python\ndef greet(name: str) -> str:\n    return f\"Hello, {name}!\"\n\nage: int = 25\nnames: list[str] = [\"Alice\", \"Bob\"]\n```",
+      "locale": "en",
+      "order": 1,
+      "createdAt": "2025-01-07T00:00:00Z",
+      "updatedAt": "2025-01-07T00:00:00Z"
+    },
+    {
+      "slug": "functions",
+      "topicSlug": "python-basics",
+      "title": "Functions in Python",
+      "content": "# Functions in Python\n\nFunctions are reusable blocks of code that perform specific tasks.\n\n## Defining Functions\n\n```python\ndef greet(name):\n    return f\"Hello, {name}!\"\n\nprint(greet(\"World\"))  # Hello, World!\n```\n\n## Default Parameters\n\n```python\ndef greet(name, greeting=\"Hello\"):\n    return f\"{greeting}, {name}!\"\n\ngreet(\"John\")            # Hello, John!\ngreet(\"John\", \"Hi\")      # Hi, John!\n```\n\n## Keyword Arguments\n\n```python\ndef create_user(name, age, email):\n    return {\"name\": name, \"age\": age, \"email\": email}\n\nuser = create_user(\n    email=\"john@example.com\",\n    name=\"John\",\n    age=30\n)\n```\n\n## *args and **kwargs\n\n```python\ndef sum_all(*args):\n    return sum(args)\n\ndef print_info(**kwargs):\n    for key, value in kwargs.items():\n        print(f\"{key}: {value}\")\n\nsum_all(1, 2, 3, 4)  # 10\nprint_info(name=\"John\", age=30)\n```\n\n## Lambda Functions\n\n```python\nsquare = lambda x: x ** 2\nadd = lambda a, b: a + b\n\nprint(square(5))  # 25\nprint(add(2, 3))  # 5\n```",
+      "locale": "en",
+      "order": 2,
+      "createdAt": "2025-01-07T01:00:00Z",
+      "updatedAt": "2025-01-07T01:00:00Z"
+    },
+    {
+      "slug": "oop",
+      "topicSlug": "python-basics",
+      "title": "Object-Oriented Python",
+      "content": "# Object-Oriented Python\n\nPython supports object-oriented programming with classes and objects.\n\n## Defining Classes\n\n```python\nclass Dog:\n    def __init__(self, name, breed):\n        self.name = name\n        self.breed = breed\n    \n    def bark(self):\n        return f\"{self.name} says Woof!\"\n\nmy_dog = Dog(\"Buddy\", \"Golden Retriever\")\nprint(my_dog.bark())  # Buddy says Woof!\n```\n\n## Inheritance\n\n```python\nclass Animal:\n    def __init__(self, name):\n        self.name = name\n    \n    def speak(self):\n        raise NotImplementedError\n\nclass Cat(Animal):\n    def speak(self):\n        return f\"{self.name} says Meow!\"\n\nclass Dog(Animal):\n    def speak(self):\n        return f\"{self.name} says Woof!\"\n```\n\n## Properties\n\n```python\nclass Circle:\n    def __init__(self, radius):\n        self._radius = radius\n    \n    @property\n    def radius(self):\n        return self._radius\n    \n    @radius.setter\n    def radius(self, value):\n        if value < 0:\n            raise ValueError(\"Radius cannot be negative\")\n        self._radius = value\n    \n    @property\n    def area(self):\n        return 3.14159 * self._radius ** 2\n```",
+      "locale": "en",
+      "order": 3,
+      "createdAt": "2025-01-07T02:00:00Z",
+      "updatedAt": "2025-01-07T02:00:00Z"
+    },
+    {
+      "slug": "introduction",
+      "topicSlug": "docker-containers",
+      "title": "Introduction to Docker",
+      "content": "# Introduction to Docker\n\nDocker is a platform for developing, shipping, and running applications in containers.\n\n## What is Docker?\n\nDocker allows you to package an application with all of its dependencies into a standardized unit called a container.\n\n## Key Concepts\n\n- **Container**: A lightweight, standalone package\n- **Image**: A template for creating containers\n- **Dockerfile**: Instructions to build an image\n- **Registry**: A repository for Docker images\n\n## Installation\n\nInstall Docker Desktop from [docker.com](https://docker.com)\n\nVerify installation:\n\n```bash\ndocker --version\ndocker run hello-world\n```\n\n## Basic Commands\n\n```bash\n# List running containers\ndocker ps\n\n# List all containers\ndocker ps -a\n\n# List images\ndocker images\n\n# Run a container\ndocker run nginx\n\n# Run in detached mode\ndocker run -d nginx\n\n# Stop a container\ndocker stop <container_id>\n```\n\n## Port Mapping\n\n```bash\ndocker run -d -p 8080:80 nginx\n# Access at http://localhost:8080\n```",
+      "locale": "en",
+      "order": 1,
+      "createdAt": "2025-01-08T00:00:00Z",
+      "updatedAt": "2025-01-08T00:00:00Z"
+    },
+    {
+      "slug": "dockerfile",
+      "topicSlug": "docker-containers",
+      "title": "Writing Dockerfiles",
+      "content": "# Writing Dockerfiles\n\nA Dockerfile is a text document that contains all the commands to assemble an image.\n\n## Basic Dockerfile\n\n```dockerfile\nFROM node:18-alpine\n\nWORKDIR /app\n\nCOPY package*.json ./\n\nRUN npm install\n\nCOPY . .\n\nEXPOSE 3000\n\nCMD [\"npm\", \"start\"]\n```\n\n## Common Instructions\n\n```dockerfile\n# Base image\nFROM python:3.11\n\n# Set working directory\nWORKDIR /app\n\n# Copy files\nCOPY requirements.txt .\nCOPY . /app\n\n# Run commands\nRUN pip install -r requirements.txt\n\n# Environment variables\nENV NODE_ENV=production\n\n# Expose ports\nEXPOSE 8000\n\n# Default command\nCMD [\"python\", \"app.py\"]\n```\n\n## Building an Image\n\n```bash\ndocker build -t my-app .\ndocker build -t my-app:v1.0 .\n```\n\n## Multi-stage Builds\n\n```dockerfile\n# Build stage\nFROM node:18 AS builder\nWORKDIR /app\nCOPY . .\nRUN npm ci && npm run build\n\n# Production stage\nFROM nginx:alpine\nCOPY --from=builder /app/dist /usr/share/nginx/html\n```",
+      "locale": "en",
+      "order": 2,
+      "createdAt": "2025-01-08T01:00:00Z",
+      "updatedAt": "2025-01-08T01:00:00Z"
+    },
+    {
+      "slug": "docker-compose",
+      "topicSlug": "docker-containers",
+      "title": "Docker Compose",
+      "content": "# Docker Compose\n\nDocker Compose is a tool for defining and running multi-container Docker applications.\n\n## Basic docker-compose.yml\n\n```yaml\nversion: '3.8'\n\nservices:\n  web:\n    build: .\n    ports:\n      - \"3000:3000\"\n    environment:\n      - NODE_ENV=development\n    volumes:\n      - .:/app\n    depends_on:\n      - db\n\n  db:\n    image: postgres:15\n    environment:\n      - POSTGRES_USER=user\n      - POSTGRES_PASSWORD=password\n      - POSTGRES_DB=myapp\n    volumes:\n      - postgres_data:/var/lib/postgresql/data\n\nvolumes:\n  postgres_data:\n```\n\n## Commands\n\n```bash\n# Start services\ndocker-compose up\n\n# Start in detached mode\ndocker-compose up -d\n\n# Stop services\ndocker-compose down\n\n# View logs\ndocker-compose logs -f\n\n# Rebuild images\ndocker-compose up --build\n```\n\n## Networks\n\n```yaml\nservices:\n  frontend:\n    networks:\n      - frontend\n  backend:\n    networks:\n      - frontend\n      - backend\n\nnetworks:\n  frontend:\n  backend:\n```",
+      "locale": "en",
+      "order": 3,
+      "createdAt": "2025-01-08T02:00:00Z",
+      "updatedAt": "2025-01-08T02:00:00Z"
+    },
+    {
+      "slug": "introduction",
+      "topicSlug": "git-version-control",
+      "title": "Introduction to Git",
+      "content": "# Introduction to Git\n\nGit is a distributed version control system that tracks changes in any set of files.\n\n## Why Git?\n\n- **Track changes**: See what changed and when\n- **Collaboration**: Work with others on the same codebase\n- **Branching**: Work on features independently\n- **Backup**: Never lose your work\n\n## Installation\n\n```bash\n# Check if installed\ngit --version\n\n# Configure user\ngit config --global user.name \"Your Name\"\ngit config --global user.email \"your@email.com\"\n```\n\n## Basic Commands\n\n```bash\n# Initialize a repository\ngit init\n\n# Clone a repository\ngit clone https://github.com/user/repo.git\n\n# Check status\ngit status\n\n# Add files to staging\ngit add filename.txt\ngit add .\n\n# Commit changes\ngit commit -m \"Your commit message\"\n\n# View history\ngit log\ngit log --oneline\n```\n\n## The Three States\n\n1. **Working Directory**: Your local files\n2. **Staging Area**: Files ready to commit\n3. **Repository**: Committed snapshots",
+      "locale": "en",
+      "order": 1,
+      "createdAt": "2025-01-09T00:00:00Z",
+      "updatedAt": "2025-01-09T00:00:00Z"
+    },
+    {
+      "slug": "branching",
+      "topicSlug": "git-version-control",
+      "title": "Git Branching",
+      "content": "# Git Branching\n\nBranches allow you to develop features independently from the main codebase.\n\n## Branch Commands\n\n```bash\n# List branches\ngit branch\n\n# Create a branch\ngit branch feature-login\n\n# Switch to branch\ngit checkout feature-login\n# or (Git 2.23+)\ngit switch feature-login\n\n# Create and switch\ngit checkout -b feature-login\n# or\ngit switch -c feature-login\n\n# Delete branch\ngit branch -d feature-login\n```\n\n## Merging\n\n```bash\n# Switch to main branch\ngit checkout main\n\n# Merge feature branch\ngit merge feature-login\n```\n\n## Merge Conflicts\n\n```bash\n# When conflicts occur\ngit merge feature-branch\n# CONFLICT in file.txt\n\n# Edit file to resolve\n# Look for:\n<<<<<<< HEAD\nYour changes\n=======\nTheir changes\n>>>>>>> feature-branch\n\n# After resolving\ngit add file.txt\ngit commit -m \"Resolve merge conflict\"\n```\n\n## Rebasing\n\n```bash\n# Rebase current branch onto main\ngit rebase main\n\n# Interactive rebase\ngit rebase -i HEAD~3\n```",
+      "locale": "en",
+      "order": 2,
+      "createdAt": "2025-01-09T01:00:00Z",
+      "updatedAt": "2025-01-09T01:00:00Z"
+    },
+    {
+      "slug": "remote",
+      "topicSlug": "git-version-control",
+      "title": "Working with Remotes",
+      "content": "# Working with Remotes\n\nRemote repositories are versions of your project hosted on the Internet or network.\n\n## Remote Commands\n\n```bash\n# List remotes\ngit remote -v\n\n# Add remote\ngit remote add origin https://github.com/user/repo.git\n\n# Remove remote\ngit remote remove origin\n\n# Rename remote\ngit remote rename origin upstream\n```\n\n## Push and Pull\n\n```bash\n# Push to remote\ngit push origin main\n\n# Push and set upstream\ngit push -u origin main\n\n# Pull from remote\ngit pull origin main\n\n# Fetch without merging\ngit fetch origin\n```\n\n## Working with Forks\n\n```bash\n# Add upstream remote\ngit remote add upstream https://github.com/original/repo.git\n\n# Sync fork with upstream\ngit fetch upstream\ngit checkout main\ngit merge upstream/main\n```\n\n## Pull Requests Workflow\n\n```bash\n# Create feature branch\ngit checkout -b feature/new-feature\n\n# Make changes and commit\ngit add .\ngit commit -m \"Add new feature\"\n\n# Push branch\ngit push origin feature/new-feature\n\n# Create PR on GitHub\n# After merge, clean up\ngit checkout main\ngit pull\ngit branch -d feature/new-feature\n```",
+      "locale": "en",
+      "order": 3,
+      "createdAt": "2025-01-09T02:00:00Z",
+      "updatedAt": "2025-01-09T02:00:00Z"
+    },
+    {
+      "slug": "introduction",
+      "topicSlug": "mongodb-database",
+      "title": "Introduction to MongoDB",
+      "content": "# Introduction to MongoDB\n\nMongoDB is a document-oriented NoSQL database used for high volume data storage.\n\n## What is MongoDB?\n\nMongoDB stores data in flexible, JSON-like documents, meaning fields can vary from document to document.\n\n## Key Concepts\n\n- **Database**: Container for collections\n- **Collection**: Similar to a table (group of documents)\n- **Document**: A record (JSON-like object)\n- **Field**: A key-value pair in a document\n\n## Installation\n\n```bash\n# Using Docker\ndocker run -d -p 27017:27017 --name mongodb mongo\n\n# Connect with mongosh\nmongosh \"mongodb://localhost:27017\"\n```\n\n## Basic Commands\n\n```javascript\n// Show databases\nshow dbs\n\n// Use/create database\nuse myapp\n\n// Show collections\nshow collections\n\n// Create collection\ndb.createCollection('users')\n\n// Insert document\ndb.users.insertOne({\n  name: 'John',\n  email: 'john@example.com',\n  age: 30\n})\n\n// Find documents\ndb.users.find()\ndb.users.find({ name: 'John' })\n```",
+      "locale": "en",
+      "order": 1,
+      "createdAt": "2025-01-10T00:00:00Z",
+      "updatedAt": "2025-01-10T00:00:00Z"
+    },
+    {
+      "slug": "crud",
+      "topicSlug": "mongodb-database",
+      "title": "CRUD Operations",
+      "content": "# CRUD Operations in MongoDB\n\nLearn how to Create, Read, Update, and Delete documents in MongoDB.\n\n## Create (Insert)\n\n```javascript\n// Insert one document\ndb.users.insertOne({\n  name: 'Alice',\n  email: 'alice@example.com'\n})\n\n// Insert multiple documents\ndb.users.insertMany([\n  { name: 'Bob', age: 25 },\n  { name: 'Charlie', age: 35 }\n])\n```\n\n## Read (Find)\n\n```javascript\n// Find all\ndb.users.find()\n\n// Find with filter\ndb.users.find({ age: { $gte: 30 } })\n\n// Find one\ndb.users.findOne({ name: 'Alice' })\n\n// Projection (select fields)\ndb.users.find({}, { name: 1, email: 1 })\n\n// Sort and limit\ndb.users.find().sort({ age: -1 }).limit(5)\n```\n\n## Update\n\n```javascript\n// Update one\ndb.users.updateOne(\n  { name: 'Alice' },\n  { $set: { age: 28 } }\n)\n\n// Update many\ndb.users.updateMany(\n  { age: { $lt: 30 } },\n  { $set: { status: 'young' } }\n)\n\n// Replace document\ndb.users.replaceOne(\n  { name: 'Bob' },\n  { name: 'Bob', age: 26, email: 'bob@example.com' }\n)\n```\n\n## Delete\n\n```javascript\n// Delete one\ndb.users.deleteOne({ name: 'Charlie' })\n\n// Delete many\ndb.users.deleteMany({ status: 'inactive' })\n```",
+      "locale": "en",
+      "order": 2,
+      "createdAt": "2025-01-10T01:00:00Z",
+      "updatedAt": "2025-01-10T01:00:00Z"
+    },
+    {
+      "slug": "aggregation",
+      "topicSlug": "mongodb-database",
+      "title": "Aggregation Pipeline",
+      "content": "# Aggregation Pipeline\n\nThe aggregation pipeline is a framework for data processing and transformation.\n\n## Basic Pipeline\n\n```javascript\ndb.orders.aggregate([\n  { $match: { status: 'completed' } },\n  { $group: {\n    _id: '$customerId',\n    total: { $sum: '$amount' }\n  }},\n  { $sort: { total: -1 } }\n])\n```\n\n## Common Stages\n\n```javascript\n// $match - Filter documents\n{ $match: { age: { $gte: 21 } } }\n\n// $group - Group by field\n{ $group: {\n  _id: '$category',\n  count: { $sum: 1 },\n  avgPrice: { $avg: '$price' }\n}}\n\n// $project - Shape output\n{ $project: {\n  name: 1,\n  total: { $multiply: ['$price', '$quantity'] }\n}}\n\n// $sort - Order results\n{ $sort: { createdAt: -1 } }\n\n// $limit and $skip\n{ $limit: 10 }\n{ $skip: 20 }\n```\n\n## Lookup (Join)\n\n```javascript\ndb.orders.aggregate([\n  {\n    $lookup: {\n      from: 'users',\n      localField: 'userId',\n      foreignField: '_id',\n      as: 'user'\n    }\n  },\n  { $unwind: '$user' }\n])\n```",
+      "locale": "en",
+      "order": 3,
+      "createdAt": "2025-01-10T02:00:00Z",
+      "updatedAt": "2025-01-10T02:00:00Z"
+    },
+    {
+      "slug": "introduction",
+      "topicSlug": "graphql-api",
+      "title": "Introduction to GraphQL",
+      "content": "# Introduction to GraphQL\n\nGraphQL is a query language for APIs and a runtime for executing those queries.\n\n## What is GraphQL?\n\nGraphQL provides a complete description of the data in your API, giving clients the power to ask for exactly what they need.\n\n## Why GraphQL?\n\n- **Ask for what you need**: Get exactly the data you request\n- **Single request**: Get many resources in one query\n- **Type system**: Strong typing with schema\n- **Introspection**: Query the schema itself\n\n## GraphQL vs REST\n\n| GraphQL | REST |\n|---------|------|\n| Single endpoint | Multiple endpoints |\n| Client specifies data | Server determines response |\n| No over/under-fetching | Often over/under-fetches |\n\n## Basic Query\n\n```graphql\nquery {\n  user(id: \"1\") {\n    name\n    email\n    posts {\n      title\n    }\n  }\n}\n```\n\n## Schema Definition\n\n```graphql\ntype User {\n  id: ID!\n  name: String!\n  email: String!\n  posts: [Post!]!\n}\n\ntype Post {\n  id: ID!\n  title: String!\n  content: String\n  author: User!\n}\n\ntype Query {\n  user(id: ID!): User\n  users: [User!]!\n}\n```",
+      "locale": "en",
+      "order": 1,
+      "createdAt": "2025-01-11T00:00:00Z",
+      "updatedAt": "2025-01-11T00:00:00Z"
+    },
+    {
+      "slug": "queries-mutations",
+      "topicSlug": "graphql-api",
+      "title": "Queries and Mutations",
+      "content": "# Queries and Mutations\n\nGraphQL operations are either queries (read) or mutations (write).\n\n## Queries\n\n```graphql\n# Basic query\nquery {\n  users {\n    name\n  }\n}\n\n# Query with arguments\nquery {\n  user(id: \"1\") {\n    name\n    email\n  }\n}\n\n# Named query with variables\nquery GetUser($id: ID!) {\n  user(id: $id) {\n    name\n    email\n    posts {\n      title\n    }\n  }\n}\n```\n\n## Mutations\n\n```graphql\nmutation CreateUser($input: CreateUserInput!) {\n  createUser(input: $input) {\n    id\n    name\n    email\n  }\n}\n\nmutation UpdateUser($id: ID!, $name: String!) {\n  updateUser(id: $id, name: $name) {\n    id\n    name\n  }\n}\n\nmutation DeleteUser($id: ID!) {\n  deleteUser(id: $id)\n}\n```\n\n## Fragments\n\n```graphql\nfragment UserFields on User {\n  id\n  name\n  email\n}\n\nquery {\n  user(id: \"1\") {\n    ...UserFields\n  }\n  users {\n    ...UserFields\n  }\n}\n```",
+      "locale": "en",
+      "order": 2,
+      "createdAt": "2025-01-11T01:00:00Z",
+      "updatedAt": "2025-01-11T01:00:00Z"
+    },
+    {
+      "slug": "resolvers",
+      "topicSlug": "graphql-api",
+      "title": "Resolvers",
+      "content": "# GraphQL Resolvers\n\nResolvers are functions that return data for fields in your schema.\n\n## Basic Resolvers\n\n```javascript\nconst resolvers = {\n  Query: {\n    user: (parent, args, context) => {\n      return users.find(u => u.id === args.id)\n    },\n    users: () => users\n  },\n  User: {\n    posts: (parent) => {\n      return posts.filter(p => p.authorId === parent.id)\n    }\n  }\n}\n```\n\n## Resolver Arguments\n\n```javascript\nconst resolvers = {\n  Query: {\n    user: (parent, args, context, info) => {\n      // parent: Result from parent resolver\n      // args: Arguments passed to field\n      // context: Shared data (auth, db, etc)\n      // info: Field-specific info\n      return context.db.users.findById(args.id)\n    }\n  }\n}\n```\n\n## Mutation Resolvers\n\n```javascript\nconst resolvers = {\n  Mutation: {\n    createUser: async (_, { input }, { db }) => {\n      const user = await db.users.create(input)\n      return user\n    },\n    updateUser: async (_, { id, ...input }, { db }) => {\n      return db.users.update(id, input)\n    },\n    deleteUser: async (_, { id }, { db }) => {\n      await db.users.delete(id)\n      return true\n    }\n  }\n}\n```",
+      "locale": "en",
+      "order": 3,
+      "createdAt": "2025-01-11T02:00:00Z",
+      "updatedAt": "2025-01-11T02:00:00Z"
+    },
+    {
+      "slug": "introduction",
+      "topicSlug": "kubernetes-orchestration",
+      "title": "Introduction to Kubernetes",
+      "content": "# Introduction to Kubernetes\n\nKubernetes (K8s) is an open-source container orchestration platform for automating deployment, scaling, and management.\n\n## What is Kubernetes?\n\nKubernetes automates the deployment, scaling, and operations of application containers across clusters of hosts.\n\n## Key Concepts\n\n- **Pod**: Smallest deployable unit (one or more containers)\n- **Node**: A worker machine in the cluster\n- **Cluster**: A set of nodes managed by Kubernetes\n- **Service**: An abstraction to expose pods\n- **Deployment**: Manages pods and replicas\n\n## Installation\n\n```bash\n# Install kubectl\ncurl -LO \"https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl\"\n\n# For local development, use minikube\nminikube start\n```\n\n## Basic Commands\n\n```bash\n# Get cluster info\nkubectl cluster-info\n\n# List nodes\nkubectl get nodes\n\n# List pods\nkubectl get pods\n\n# List services\nkubectl get services\n\n# List all resources\nkubectl get all\n```",
+      "locale": "en",
+      "order": 1,
+      "createdAt": "2025-01-12T00:00:00Z",
+      "updatedAt": "2025-01-12T00:00:00Z"
+    },
+    {
+      "slug": "deployments",
+      "topicSlug": "kubernetes-orchestration",
+      "title": "Deployments",
+      "content": "# Kubernetes Deployments\n\nDeployments provide declarative updates for Pods and ReplicaSets.\n\n## Deployment YAML\n\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: nginx-deployment\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: nginx\n  template:\n    metadata:\n      labels:\n        app: nginx\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.21\n        ports:\n        - containerPort: 80\n        resources:\n          limits:\n            memory: \"128Mi\"\n            cpu: \"500m\"\n```\n\n## Commands\n\n```bash\n# Apply deployment\nkubectl apply -f deployment.yaml\n\n# Get deployments\nkubectl get deployments\n\n# Scale deployment\nkubectl scale deployment nginx-deployment --replicas=5\n\n# Update image\nkubectl set image deployment/nginx-deployment nginx=nginx:1.22\n\n# Rollback\nkubectl rollout undo deployment/nginx-deployment\n\n# Check rollout status\nkubectl rollout status deployment/nginx-deployment\n```",
+      "locale": "en",
+      "order": 2,
+      "createdAt": "2025-01-12T01:00:00Z",
+      "updatedAt": "2025-01-12T01:00:00Z"
+    },
+    {
+      "slug": "services",
+      "topicSlug": "kubernetes-orchestration",
+      "title": "Services",
+      "content": "# Kubernetes Services\n\nA Service is an abstraction that defines a logical set of Pods and a policy to access them.\n\n## Service Types\n\n- **ClusterIP**: Internal access only (default)\n- **NodePort**: Exposes on each node's IP\n- **LoadBalancer**: Cloud provider load balancer\n- **ExternalName**: Maps to DNS name\n\n## ClusterIP Service\n\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: my-service\nspec:\n  selector:\n    app: my-app\n  ports:\n  - port: 80\n    targetPort: 8080\n```\n\n## NodePort Service\n\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: my-nodeport\nspec:\n  type: NodePort\n  selector:\n    app: my-app\n  ports:\n  - port: 80\n    targetPort: 8080\n    nodePort: 30080\n```\n\n## LoadBalancer Service\n\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: my-loadbalancer\nspec:\n  type: LoadBalancer\n  selector:\n    app: my-app\n  ports:\n  - port: 80\n    targetPort: 8080\n```",
+      "locale": "en",
+      "order": 3,
+      "createdAt": "2025-01-12T02:00:00Z",
+      "updatedAt": "2025-01-12T02:00:00Z"
+    },
+    {
+      "slug": "introduction",
+      "topicSlug": "aws-cloud",
+      "title": "Introduction to AWS",
+      "content": "# Introduction to AWS\n\nAmazon Web Services (AWS) is the world's most comprehensive cloud computing platform.\n\n## What is AWS?\n\nAWS provides on-demand cloud computing platforms and APIs on a pay-as-you-go basis.\n\n## Core Services\n\n- **EC2**: Virtual servers in the cloud\n- **S3**: Object storage\n- **RDS**: Managed relational databases\n- **Lambda**: Serverless compute\n- **DynamoDB**: NoSQL database\n- **VPC**: Virtual private cloud\n\n## Getting Started\n\n1. Create an AWS account\n2. Set up IAM user with proper permissions\n3. Install AWS CLI\n\n```bash\n# Install AWS CLI\ncurl \"https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip\" -o \"awscliv2.zip\"\nunzip awscliv2.zip\nsudo ./aws/install\n\n# Configure credentials\naws configure\n```\n\n## Basic Commands\n\n```bash\n# List S3 buckets\naws s3 ls\n\n# List EC2 instances\naws ec2 describe-instances\n\n# Get account ID\naws sts get-caller-identity\n```",
+      "locale": "en",
+      "order": 1,
+      "createdAt": "2025-01-13T00:00:00Z",
+      "updatedAt": "2025-01-13T00:00:00Z"
+    },
+    {
+      "slug": "s3",
+      "topicSlug": "aws-cloud",
+      "title": "Amazon S3",
+      "content": "# Amazon S3\n\nAmazon Simple Storage Service (S3) is an object storage service offering scalability, data availability, and security.\n\n## Key Concepts\n\n- **Bucket**: Container for objects\n- **Object**: Files stored in buckets\n- **Key**: Unique identifier for an object\n\n## Creating a Bucket\n\n```bash\n# Create bucket\naws s3 mb s3://my-bucket-name\n\n# List buckets\naws s3 ls\n```\n\n## Working with Objects\n\n```bash\n# Upload file\naws s3 cp file.txt s3://my-bucket/\n\n# Download file\naws s3 cp s3://my-bucket/file.txt .\n\n# Sync directory\naws s3 sync ./local-dir s3://my-bucket/prefix/\n\n# List objects\naws s3 ls s3://my-bucket/\n\n# Delete object\naws s3 rm s3://my-bucket/file.txt\n```\n\n## Bucket Policy\n\n```json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::my-bucket/*\"\n    }\n  ]\n}\n```",
+      "locale": "en",
+      "order": 2,
+      "createdAt": "2025-01-13T01:00:00Z",
+      "updatedAt": "2025-01-13T01:00:00Z"
+    },
+    {
+      "slug": "lambda",
+      "topicSlug": "aws-cloud",
+      "title": "AWS Lambda",
+      "content": "# AWS Lambda\n\nAWS Lambda lets you run code without provisioning or managing servers.\n\n## What is Lambda?\n\nLambda runs your code in response to events and automatically manages the compute resources.\n\n## Creating a Function\n\n```javascript\n// index.js\nexports.handler = async (event) => {\n  console.log('Event:', JSON.stringify(event))\n  \n  return {\n    statusCode: 200,\n    body: JSON.stringify({\n      message: 'Hello from Lambda!',\n      input: event\n    })\n  }\n}\n```\n\n## Deploy with CLI\n\n```bash\n# Create deployment package\nzip function.zip index.js\n\n# Create function\naws lambda create-function \\\n  --function-name my-function \\\n  --runtime nodejs18.x \\\n  --handler index.handler \\\n  --zip-file fileb://function.zip \\\n  --role arn:aws:iam::123456789:role/lambda-role\n\n# Invoke function\naws lambda invoke \\\n  --function-name my-function \\\n  --payload '{\"key\": \"value\"}' \\\n  response.json\n```\n\n## Event Sources\n\n- **API Gateway**: HTTP requests\n- **S3**: Object events\n- **DynamoDB**: Stream events\n- **SQS**: Queue messages\n- **EventBridge**: Scheduled events",
+      "locale": "en",
+      "order": 3,
+      "createdAt": "2025-01-13T02:00:00Z",
+      "updatedAt": "2025-01-13T02:00:00Z"
+    },
+    {
+      "slug": "introduction",
+      "topicSlug": "rust-programming",
+      "title": "Introduction to Rust",
+      "content": "# Introduction to Rust\n\nRust is a systems programming language focused on safety, speed, and concurrency.\n\n## Why Rust?\n\n- **Memory safety**: No null pointers or data races\n- **Zero-cost abstractions**: High-level features with no runtime overhead\n- **Fearless concurrency**: Safe parallel programming\n- **Great tooling**: Cargo, rustfmt, clippy\n\n## Installation\n\n```bash\n# Install rustup\ncurl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh\n\n# Verify installation\nrustc --version\ncargo --version\n```\n\n## Hello World\n\n```rust\nfn main() {\n    println!(\"Hello, World!\");\n}\n```\n\n## Cargo Basics\n\n```bash\n# Create new project\ncargo new my_project\ncd my_project\n\n# Build project\ncargo build\n\n# Run project\ncargo run\n\n# Run tests\ncargo test\n```\n\n## Variables\n\n```rust\nfn main() {\n    let x = 5;           // Immutable\n    let mut y = 10;      // Mutable\n    y = 15;\n    \n    const MAX: u32 = 100_000;  // Constant\n}\n```",
+      "locale": "en",
+      "order": 1,
+      "createdAt": "2025-01-14T00:00:00Z",
+      "updatedAt": "2025-01-14T00:00:00Z"
+    },
+    {
+      "slug": "ownership",
+      "topicSlug": "rust-programming",
+      "title": "Ownership",
+      "content": "# Ownership in Rust\n\nOwnership is Rust's most unique feature and enables memory safety without garbage collection.\n\n## Ownership Rules\n\n1. Each value has an owner\n2. Only one owner at a time\n3. Value is dropped when owner goes out of scope\n\n## Move Semantics\n\n```rust\nfn main() {\n    let s1 = String::from(\"hello\");\n    let s2 = s1;  // s1 is moved to s2\n    \n    // println!(\"{}\", s1);  // Error! s1 is no longer valid\n    println!(\"{}\", s2);    // OK\n}\n```\n\n## Clone\n\n```rust\nfn main() {\n    let s1 = String::from(\"hello\");\n    let s2 = s1.clone();  // Deep copy\n    \n    println!(\"s1 = {}, s2 = {}\", s1, s2);  // Both valid\n}\n```\n\n## References and Borrowing\n\n```rust\nfn main() {\n    let s = String::from(\"hello\");\n    let len = calculate_length(&s);  // Borrow s\n    println!(\"Length of '{}' is {}\", s, len);  // s still valid\n}\n\nfn calculate_length(s: &String) -> usize {\n    s.len()\n}\n```\n\n## Mutable References\n\n```rust\nfn main() {\n    let mut s = String::from(\"hello\");\n    change(&mut s);\n    println!(\"{}\", s);  // \"hello, world\"\n}\n\nfn change(s: &mut String) {\n    s.push_str(\", world\");\n}\n```",
+      "locale": "en",
+      "order": 2,
+      "createdAt": "2025-01-14T01:00:00Z",
+      "updatedAt": "2025-01-14T01:00:00Z"
+    },
+    {
+      "slug": "structs-enums",
+      "topicSlug": "rust-programming",
+      "title": "Structs and Enums",
+      "content": "# Structs and Enums\n\nRust uses structs and enums to create custom data types.\n\n## Structs\n\n```rust\nstruct User {\n    username: String,\n    email: String,\n    active: bool,\n}\n\nfn main() {\n    let user = User {\n        username: String::from(\"john\"),\n        email: String::from(\"john@example.com\"),\n        active: true,\n    };\n    \n    println!(\"User: {}\", user.username);\n}\n```\n\n## Impl Blocks\n\n```rust\nstruct Rectangle {\n    width: u32,\n    height: u32,\n}\n\nimpl Rectangle {\n    fn area(&self) -> u32 {\n        self.width * self.height\n    }\n    \n    fn new(width: u32, height: u32) -> Rectangle {\n        Rectangle { width, height }\n    }\n}\n```\n\n## Enums\n\n```rust\nenum Message {\n    Quit,\n    Move { x: i32, y: i32 },\n    Write(String),\n    ChangeColor(i32, i32, i32),\n}\n\nfn process(msg: Message) {\n    match msg {\n        Message::Quit => println!(\"Quit\"),\n        Message::Move { x, y } => println!(\"Move to {}, {}\", x, y),\n        Message::Write(text) => println!(\"Text: {}\", text),\n        Message::ChangeColor(r, g, b) => println!(\"RGB: {}, {}, {}\", r, g, b),\n    }\n}\n```\n\n## Option and Result\n\n```rust\nfn divide(a: f64, b: f64) -> Option<f64> {\n    if b == 0.0 {\n        None\n    } else {\n        Some(a / b)\n    }\n}\n```",
+      "locale": "en",
+      "order": 3,
+      "createdAt": "2025-01-14T02:00:00Z",
+      "updatedAt": "2025-01-14T02:00:00Z"
+    }
+  ]
+}
+

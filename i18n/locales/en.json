@@ -1,6 +1,7 @@
 {
     "nav": {
         "home": "Monkey Knows Wiki",
+        "tutorials": "Tutorials",
         "categories": "All Categories",
         "search": "Search...",
         "login": "Login",
@@ -30,7 +31,11 @@
         "searchPlaceholder": "Search for concepts, tools, or errors...",
         "popularCategories": "Popular Categories",
         "recentEntries": "Recent Entries",
-        "viewAll": "View All"
+        "viewAll": "View All",
+        "popularTutorials": "Popular Tutorials",
+        "popularTutorialsDesc": "Step-by-step guides to master new technologies",
+        "moreTutorials": "More Tutorials",
+        "randomPage": "Random Page"
     },
     "common": {
         "and": "and"
@@ -256,7 +261,25 @@
         "noResults": "No results found",
         "tryAdjusting": "Try adjusting your search terms or browse by category.",
         "browseCategories": "Browse Categories",
-        "browseTags": "Browse Tags"
+        "browseTags": "Browse Tags",
+        "browseTutorials": "Browse Tutorials",
+        "filterAll": "All",
+        "filterTutorials": "Tutorials"
+    },
+    "tutorials": {
+        "title": "Tutorials",
+        "heroTitle": "Learn by Doing",
+        "heroSubtitle": "Step-by-step tutorials that even a monkey can understand. Master new technologies through practical, hands-on guides.",
+        "allTopics": "All Topics",
+        "articles": "articles",
+        "previous": "Previous",
+        "next": "Next",
+        "tableOfContents": "On This Page",
+        "backToTopics": "Back to Topics",
+        "noTopics": "No tutorials available",
+        "noTopicsDesc": "Check back later for new tutorials.",
+        "articleNotFound": "Article not found",
+        "articleNotFoundDesc": "The tutorial article you're looking for doesn't exist."
     },
     "about": {
         "title": "About Monkey Knows Wiki",

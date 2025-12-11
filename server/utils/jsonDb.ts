@@ -7,6 +7,35 @@ interface DB {
     versions: any[]
 }
 
+// Tutorial data types
+export interface TutorialTopic {
+    slug: string
+    title: string
+    description: string
+    icon: string
+    tags: string[]
+    locale: string
+    order: number
+    createdAt: string
+    updatedAt: string
+}
+
+export interface TutorialArticle {
+    slug: string
+    topicSlug: string
+    title: string
+    content: string
+    locale: string
+    order: number
+    createdAt: string
+    updatedAt: string
+}
+
+interface TutorialsDB {
+    topics: TutorialTopic[]
+    articles: TutorialArticle[]
+}
+
 // Check if running in Cloudflare Workers environment
 const isCloudflare = typeof process === 'undefined' || !process.versions?.node
 
@@ -14,6 +43,10 @@ const isCloudflare = typeof process === 'undefined' || !process.versions?.node
 let cachedDb: DB | null = null
 let cacheTimestamp = 0
 const CACHE_TTL = 60000 // 1 minute cache
+
+// Cache for tutorials data
+let cachedTutorialsDb: TutorialsDB | null = null
+let tutorialsCacheTimestamp = 0
 
 /**
  * Initialize/Read database from KV (Cloudflare) or file system (local)
@@ -103,6 +136,61 @@ async function writeDb(data: DB): Promise<void> {
 }
 
 /**
+ * Initialize/Read tutorials database from KV (Cloudflare) or file system (local)
+ */
+async function initTutorialsDb(event?: H3Event): Promise<TutorialsDB> {
+    // Cloudflare Workers environment - read from KV
+    if (isCloudflare || event?.context?.cloudflare?.env?.CONTENT_KV) {
+        const kv = event?.context?.cloudflare?.env?.CONTENT_KV
+
+        if (!kv) {
+            console.warn('[jsonDb] Running in Cloudflare but CONTENT_KV binding not found')
+            return { topics: [], articles: [] }
+        }
+
+        // Use cache if available and fresh
+        const now = Date.now()
+        if (cachedTutorialsDb && (now - tutorialsCacheTimestamp) < CACHE_TTL) {
+            return cachedTutorialsDb
+        }
+
+        try {
+            const dbString = await kv.get('tutorials.json', 'text')
+            if (!dbString) {
+                console.warn('[jsonDb] tutorials.json not found in KV, returning empty DB')
+                const emptyDb: TutorialsDB = { topics: [], articles: [] }
+                cachedTutorialsDb = emptyDb
+                tutorialsCacheTimestamp = now
+                return emptyDb
+            }
+
+            const db = JSON.parse(dbString) as TutorialsDB
+            cachedTutorialsDb = db
+            tutorialsCacheTimestamp = now
+            return db
+        } catch (error) {
+            console.error('[jsonDb] Error reading tutorials from KV:', error)
+            return { topics: [], articles: [] }
+        }
+    }
+
+    // Local development - read from file system
+    const { existsSync, readFileSync } = await import('node:fs')
+    const { resolve } = await import('node:path')
+    const { fileURLToPath } = await import('node:url')
+
+    const ROOT_DIR = fileURLToPath(new URL('../..', import.meta.url))
+    const TUTORIALS_PATH = resolve(ROOT_DIR, 'tutorials.json')
+
+    if (!existsSync(TUTORIALS_PATH)) {
+        console.warn('[jsonDb] tutorials.json not found, returning empty DB')
+        return { topics: [], articles: [] }
+    }
+
+    return JSON.parse(readFileSync(TUTORIALS_PATH, 'utf-8'))
+}
+
+/**
  * Database adapter with helper methods
  * Note: All methods now accept an optional H3Event for KV access
  */
@@ -183,6 +271,88 @@ export const db = {
             data.versions.push(version)
             await writeDb(data)
             return version
+        }
+    }
+}
+
+/**
+ * Tutorials database adapter with helper methods
+ * Read-only operations for tutorial topics and articles
+ */
+export const tutorialsDb = {
+    read: (event?: H3Event): Promise<TutorialsDB> => initTutorialsDb(event),
+
+    // Helpers for topics
+    topics: {
+        findAll: async (event?: H3Event): Promise<TutorialTopic[]> => {
+            const data = await initTutorialsDb(event)
+            return data.topics.sort((a, b) => a.order - b.order)
+        },
+        find: async (predicate: (t: TutorialTopic) => boolean, event?: H3Event): Promise<TutorialTopic[]> => {
+            const data = await initTutorialsDb(event)
+            return data.topics.filter(predicate).sort((a, b) => a.order - b.order)
+        },
+        findOne: async (predicate: (t: TutorialTopic) => boolean, event?: H3Event): Promise<TutorialTopic | undefined> => {
+            const data = await initTutorialsDb(event)
+            return data.topics.find(predicate)
+        },
+        findBySlug: async (slug: string, event?: H3Event): Promise<TutorialTopic | undefined> => {
+            const data = await initTutorialsDb(event)
+            return data.topics.find(t => t.slug === slug)
+        },
+        findByTag: async (tag: string, event?: H3Event): Promise<TutorialTopic[]> => {
+            const data = await initTutorialsDb(event)
+            return data.topics
+                .filter(t => t.tags.some(tg => tg.toLowerCase() === tag.toLowerCase()))
+                .sort((a, b) => a.order - b.order)
+        },
+        findByLocale: async (locale: string, event?: H3Event): Promise<TutorialTopic[]> => {
+            const data = await initTutorialsDb(event)
+            return data.topics
+                .filter(t => t.locale === locale)
+                .sort((a, b) => a.order - b.order)
+        },
+        getAllTags: async (event?: H3Event): Promise<string[]> => {
+            const data = await initTutorialsDb(event)
+            const tagsSet = new Set<string>()
+            data.topics.forEach(t => t.tags.forEach(tag => tagsSet.add(tag)))
+            return Array.from(tagsSet).sort()
+        }
+    },
+
+    // Helpers for articles
+    articles: {
+        findAll: async (event?: H3Event): Promise<TutorialArticle[]> => {
+            const data = await initTutorialsDb(event)
+            return data.articles.sort((a, b) => a.order - b.order)
+        },
+        find: async (predicate: (a: TutorialArticle) => boolean, event?: H3Event): Promise<TutorialArticle[]> => {
+            const data = await initTutorialsDb(event)
+            return data.articles.filter(predicate).sort((a, b) => a.order - b.order)
+        },
+        findOne: async (predicate: (a: TutorialArticle) => boolean, event?: H3Event): Promise<TutorialArticle | undefined> => {
+            const data = await initTutorialsDb(event)
+            return data.articles.find(predicate)
+        },
+        findByTopicSlug: async (topicSlug: string, event?: H3Event): Promise<TutorialArticle[]> => {
+            const data = await initTutorialsDb(event)
+            return data.articles
+                .filter(a => a.topicSlug === topicSlug)
+                .sort((a, b) => a.order - b.order)
+        },
+        findByTopicAndSlug: async (topicSlug: string, articleSlug: string, event?: H3Event): Promise<TutorialArticle | undefined> => {
+            const data = await initTutorialsDb(event)
+            return data.articles.find(a => a.topicSlug === topicSlug && a.slug === articleSlug)
+        },
+        findByLocale: async (locale: string, event?: H3Event): Promise<TutorialArticle[]> => {
+            const data = await initTutorialsDb(event)
+            return data.articles
+                .filter(a => a.locale === locale)
+                .sort((a, b) => a.order - b.order)
+        },
+        getArticleCount: async (topicSlug: string, event?: H3Event): Promise<number> => {
+            const data = await initTutorialsDb(event)
+            return data.articles.filter(a => a.topicSlug === topicSlug).length
         }
     }
 }

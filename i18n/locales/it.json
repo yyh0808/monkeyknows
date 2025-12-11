@@ -1,6 +1,7 @@
 {
     "nav": {
         "home": "Monkey Knows Wiki",
+        "tutorials": "Tutorial",
         "categories": "Tutte le Categorie",
         "search": "Cerca...",
         "login": "Accedi",
@@ -30,7 +31,11 @@
         "searchPlaceholder": "Cerca concetti, strumenti o errori...",
         "popularCategories": "Categorie Popolari",
         "recentEntries": "Voci Recenti",
-        "viewAll": "Vedi Tutto"
+        "viewAll": "Vedi Tutto",
+        "popularTutorials": "Tutorial Popolari",
+        "popularTutorialsDesc": "Guide passo-passo per padroneggiare le nuove tecnologie",
+        "moreTutorials": "Altri Tutorial",
+        "randomPage": "Pagina Casuale"
     },
     "common": {
         "and": "e"
@@ -196,7 +201,25 @@
         "noResults": "Nessun risultato trovato",
         "tryAdjusting": "Prova a modificare i termini di ricerca o sfoglia per categoria.",
         "browseCategories": "Sfoglia Categorie",
-        "browseTags": "Sfoglia Tag"
+        "browseTags": "Sfoglia Tag",
+        "browseTutorials": "Sfoglia Tutorial",
+        "filterAll": "Tutto",
+        "filterTutorials": "Tutorial"
+    },
+    "tutorials": {
+        "title": "Tutorial",
+        "heroTitle": "Impara Facendo",
+        "heroSubtitle": "Tutorial passo-passo che anche una scimmia può capire. Padroneggia nuove tecnologie con guide pratiche.",
+        "allTopics": "Tutti gli Argomenti",
+        "articles": "articoli",
+        "previous": "Precedente",
+        "next": "Successivo",
+        "tableOfContents": "In Questa Pagina",
+        "backToTopics": "Torna agli Argomenti",
+        "noTopics": "Nessun tutorial disponibile",
+        "noTopicsDesc": "Torna più tardi per nuovi tutorial.",
+        "articleNotFound": "Articolo non trovato",
+        "articleNotFoundDesc": "L'articolo del tutorial che stai cercando non esiste."
     },
     "about": {
         "title": "Informazioni su Monkey Knows Wiki",

@@ -187,6 +187,17 @@ watch(isHomePage, () => {
 
       <!-- Category Navigation -->
       <div ref="categoryNavRef" class="hidden lg:flex items-center gap-2 flex-shrink-0">
+        <NuxtLink to="/tutorials">
+          <UButton 
+            color="gray" 
+            variant="ghost" 
+            size="xs"
+            icon="i-heroicons-academic-cap"
+          >
+            {{ $t('nav.tutorials') }}
+          </UButton>
+        </NuxtLink>
+
         <NuxtLink to="/categories">
           <UButton 
             color="gray" 
