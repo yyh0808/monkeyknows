@@ -9,6 +9,7 @@ const props = defineProps<{
 const colorMode = useColorMode()
 const highlightedCode = ref('')
 const copied = ref(false)
+const isClient = ref(false)
 let highlighter: Highlighter | null = null
 
 // Language aliases
@@ -70,10 +71,15 @@ function getNormalizedLang(): string {
 
 // Highlight code
 async function highlightCode() {
+  // Only run on client side to avoid SSR issues
+  if (!isClient.value) {
+    return
+  }
+
   const code = props.code
   const lang = getNormalizedLang()
   const theme = colorMode.value === 'dark' ? 'github-dark' : 'github-light'
-  
+
   try {
     if (!highlighter) {
       highlighter = await createHighlighter({
@@ -86,10 +92,10 @@ async function highlightCode() {
         ]
       })
     }
-    
+
     const supportedLangs = highlighter.getLoadedLanguages()
     const finalLang = supportedLangs.includes(lang as any) ? lang : 'plaintext'
-    
+
     highlightedCode.value = highlighter.codeToHtml(code, {
       lang: finalLang,
       theme: theme
@@ -124,17 +130,25 @@ async function copyCode() {
 
 // Initial highlight
 onMounted(() => {
-  highlightCode()
+  isClient.value = true
+  // Use nextTick to ensure DOM is ready
+  nextTick(() => {
+    highlightCode()
+  })
 })
 
 // Re-highlight when theme changes
 watch(() => colorMode.value, () => {
-  highlightCode()
+  if (isClient.value) {
+    highlightCode()
+  }
 })
 
 // Re-highlight when code/lang changes
 watch([() => props.code, () => props.lang], () => {
-  highlightCode()
+  if (isClient.value) {
+    highlightCode()
+  }
 })
 </script>
 
@@ -232,3 +246,4 @@ watch([() => props.code, () => props.lang], () => {
   @apply block whitespace-pre;
 }
 </style>
+

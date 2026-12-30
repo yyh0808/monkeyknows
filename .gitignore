@@ -24,3 +24,8 @@ logs
 !.env.example
 .notuse
 .notuse/*
+__pycache__/
+*.pyc
+.wrangler/
+webserver/venv/
+

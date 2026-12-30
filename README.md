@@ -184,6 +184,48 @@ CONTENT_DB_TYPE=mongodb
 MONGODB_URI=mongodb://your-mongodb-uri
 ```
 
+### 树莓派 MongoDB 集群备注
+
+生产内容数据库使用内网树莓派 MongoDB 副本集，副本集名称固定为 `rs0`。后续开发和排障时，统一使用固定的 `7x` 地址，不要把项目配置改到临时 DHCP 地址。
+
+固定节点：
+
+- `192.168.10.71:27017` - MongoDB 节点 1
+- `192.168.10.72:27017` - MongoDB 节点 2
+- `192.168.10.73:27017` - MongoDB 节点 3
+
+连接串格式：
+
+```env
+MONGODB_URI=mongodb://<user>:<password>@192.168.10.71:27017,192.168.10.72:27017,192.168.10.73:27017/dev_wiki?replicaSet=rs0&authSource=dev_wiki
+```
+
+内网 webserver 部署机：
+
+- 主机：`192.168.10.65`
+- 服务：`dev-wiki-webserver.service`
+- 配置文件：`/var/www/dev-wiki-webserver/.env`
+- 该 `.env` 中的 `MONGODB_URI` 也必须保持指向 `192.168.10.71,192.168.10.72,192.168.10.73`
+
+常用验证命令：
+
+```bash
+for ip in 192.168.10.71 192.168.10.72 192.168.10.73; do
+   printf '%s ssh=' "$ip"
+   nc -z -G 2 "$ip" 22 >/dev/null 2>&1 && printf 'open ' || printf 'closed '
+   printf 'mongo='
+   nc -z -G 2 "$ip" 27017 >/dev/null 2>&1 && echo open || echo closed
+done
+
+mongosh --quiet "mongodb://192.168.10.71:27017,192.168.10.72:27017,192.168.10.73:27017/dev_wiki?replicaSet=rs0&serverSelectionTimeoutMS=15000" \
+   --eval 'printjson({primary: db.hello().primary, members: rs.status().members.map(m => ({name:m.name,stateStr:m.stateStr,health:m.health}))})'
+```
+
+如果路由/DHCP 事故导致节点临时漂移到其他地址，可以临时排障，但修复完成后需要把两处都切回 `7x` 固定地址：
+
+1. MongoDB 副本集配置中的 `members[].host`
+2. `192.168.10.65:/var/www/dev-wiki-webserver/.env` 的 `MONGODB_URI`
+
 ### 生产环境使用 Cloudflare D1
 
 详细说明请参阅 [D1 部署指南](./docs/DATABASE_ARCHITECTURE.md#production-deployment)

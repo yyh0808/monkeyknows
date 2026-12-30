@@ -1,4 +1,5 @@
 import { tutorialsDb } from '~/server/utils/jsonDb'
+import { shouldUseWorkerApi, fetchFromWorker } from '~/server/utils/workerApi'
 
 // Tutorial article detail API
 // GET /api/tutorials/vue-basics/introduction?locale=en
@@ -15,6 +16,31 @@ export default defineEventHandler(async (event) => {
         })
     }
 
+    // 优先使用 Worker API（从 MongoDB 获取数据）
+    if (shouldUseWorkerApi()) {
+        try {
+            const result = await fetchFromWorker<{
+                topic: any
+                article: any
+                navigation: any
+                sidebar: any[]
+            }>(`/api/tutorials/${topicSlug}/${articleSlug}`, {
+                params: { locale }
+            })
+            return result
+        } catch (error: any) {
+            if (error.message?.includes('404') || error.message?.includes('not found')) {
+                throw createError({
+                    statusCode: 404,
+                    statusMessage: 'Article not found'
+                })
+            }
+            console.error('[API tutorials/article] Worker API error:', error)
+            // 回退到 KV
+        }
+    }
+
+    // 回退到 KV 存储
     // Find the topic first
     const topic = await tutorialsDb.topics.findBySlug(topicSlug, event)
 
@@ -71,4 +97,3 @@ export default defineEventHandler(async (event) => {
         }))
     }
 })
-

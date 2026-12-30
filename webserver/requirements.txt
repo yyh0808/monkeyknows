@@ -1,0 +1,12 @@
+# FastAPI 核心
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.3
+pydantic-settings==2.6.1
+
+# MongoDB 异步驱动
+motor>=3.7.0
+pymongo==4.10.1
+
+# 工具库
+python-dotenv==1.0.1

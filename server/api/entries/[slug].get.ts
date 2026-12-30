@@ -1,4 +1,5 @@
 import { getContentDbFromEvent } from '~/server/utils/dbAdapter'
+import { shouldUseWorkerApi, fetchFromWorker } from '~/server/utils/workerApi'
 
 export default defineEventHandler(async (event) => {
     const slug = getRouterParam(event, 'slug')
@@ -7,7 +8,15 @@ export default defineEventHandler(async (event) => {
     const locale = query.locale as string || 'en'
 
     try {
-        // Get content database with event context for KV access
+        // 优先使用 Worker API（从 MongoDB 获取数据）
+        if (shouldUseWorkerApi()) {
+            const entry = await fetchFromWorker<any>(`/api/entries/${slug}`, {
+                params: { locale }
+            })
+            return entry
+        }
+
+        // 回退到 KV 存储
         const contentDb = getContentDbFromEvent(event)
         
         // Find entry by slug (locale matching is optional for now)

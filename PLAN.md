@@ -543,6 +543,10 @@ GitHub 对 `diff` 代码块有内建支持，你的审阅者会看到非常清�
 ------------------
 
 更新需求12-11(plan2)：
-1.我现在希望在当前项目构建 homelab 的 webserver 这个服务器已经通过 CF 打通了 CF worker,并且这个webserver 连接了所有mongodb,我需要帮我用 python 的FASTAPI 构建这个 webserver 项目.
+1.我现在希望在当前项目构建 homelab 的 webserver 这个服务器已经通过 CF 打通了 CF worker,并且这个webserver 连接了所有mongodb,我需要帮我用 python 的FASTAPI 构建这个 webserver 项目.webserver 已经通过Pyenv安装好了最新的python.这个 API 服务,需要运行在本地 8080 端口
 2.创建一个新的目录 webserver,这个项目的所有内容就是我打算部署到生产环境 webserver的内容.这个服务专门用来处理CF worker请求 mongoDB 的API 请求. 使用 restfulAPI 来通信.
-3.这个项目需要添加
+3.这个API项目需要添加 几个 API:一个是数据查询专用 api,仅开放查询权限;一个是数据新建的 api,用来进行插入数据;还有就是数据的编辑,修改数据内容;最后有一个删除数据的API,需要严格的权限控制;
+4.检查项目内关于mongoDB 的初始化的内容或者代码,参考数据结构,在这个新目录中创建一个新的 MD 文件告诉我从创建 DB 到初始化每个 colloction 的字段等等,我还没初始化这个已经搭建好的 mongoDB.目前是空的数据库,1 主 2 从集群.数据库在其他服务器,需要内网通信.数据库需要创建新的用户操作员,我认为至少需要 2 个,一个专门给读取数据用的,一个给所有新建和编辑数据用的,这些都需要备注好信息.
+5.webserver需要所有 API 需要考虑鉴权问题,我建议设置密钥,从 CF worker和这个 API 项目内配置双向密钥,哪边请求发送密钥,另一边验证通过即可正常访问,因为都是后端通信,只需要简单确保安全即可,webserver 的密钥需要在环境变量中配置.
+6.在新的目录 webserver目录下初始化 git,我需要给这个目录单独添加一个内网的远程 git 服务器,并把目录下的内容提交上去,然后更新代码,帮我把基础流程写在新目录下的 README 文件中.
+7.阅读 worker 目录,这是 CF worker 的代码,我需要让 worker 的 API 请求,通过 CF tunnel 地址请求 webserver 的 API,来让前端项目能正常访问数据库的数据内容,需要重点注意数据字段的一致性,请求一致性.

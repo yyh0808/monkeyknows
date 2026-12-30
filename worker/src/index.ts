@@ -12,6 +12,20 @@ import {
     handleCreateEntry,
     handleUpdateEntry
 } from './handlers/entries'
+import {
+    handleListEntriesMongo,
+    handleSearchEntriesMongo,
+    handleGetEntryMongo,
+    handleCreateEntryMongo,
+    handleUpdateEntryMongo,
+    handleGetCategoriesMongo,
+    handleGetRandomEntryMongo
+} from './handlers/entries-mongo'
+import {
+    handleListTopicsMongo,
+    handleGetTopicMongo,
+    handleGetArticleMongo
+} from './handlers/tutorials-mongo'
 import { handleGetCategories } from './handlers/categories'
 import {
     handleSendVerificationCode,
@@ -66,6 +80,10 @@ export default {
 
 /**
  * Route requests to appropriate handlers
+ * 
+ * 数据源选择逻辑：
+ * - 配置了 WEBSERVER_API_URL: 使用 MongoDB (通过 Tunnel 访问 webserver)
+ * - 未配置: 使用 KV 存储
  */
 async function routeRequest(
     request: Request,
@@ -74,37 +92,90 @@ async function routeRequest(
     method: string
 ): Promise<Response> {
 
+    // 判断是否使用 MongoDB (通过 webserver)
+    const useMongoDB = Boolean(env.WEBSERVER_API_URL && env.WEBSERVER_API_READ_KEY)
+
     // API Routes
 
     // GET /api/entries/search - Search entries
     if (pathname === '/api/entries/search' && method === 'GET') {
-        return handleSearchEntries(request, env)
+        return useMongoDB
+            ? handleSearchEntriesMongo(request, env)
+            : handleSearchEntries(request, env)
     }
 
     // GET /api/entries - List entries
     if (pathname === '/api/entries' && method === 'GET') {
-        return handleListEntries(request, env)
+        return useMongoDB
+            ? handleListEntriesMongo(request, env)
+            : handleListEntries(request, env)
     }
 
     // POST /api/entries - Create new entry
     if (pathname === '/api/entries' && method === 'POST') {
-        return handleCreateEntry(request, env)
+        return useMongoDB
+            ? handleCreateEntryMongo(request, env)
+            : handleCreateEntry(request, env)
+    }
+
+    // GET /api/entries/random - Get random entry (must be before :slug route)
+    if (pathname === '/api/entries/random' && method === 'GET') {
+        if (!useMongoDB) {
+            return Response.json({ error: 'Random entry requires MongoDB backend' }, { status: 503 })
+        }
+        return handleGetRandomEntryMongo(request, env)
     }
 
     // GET /api/entries/:slug - Get single entry
     const entryMatch = pathname.match(/^\/api\/entries\/([^\/]+)$/)
     if (entryMatch && method === 'GET') {
-        return handleGetEntry(request, env, entryMatch[1])
+        return useMongoDB
+            ? handleGetEntryMongo(request, env, entryMatch[1])
+            : handleGetEntry(request, env, entryMatch[1])
     }
 
     // PUT /api/entries/:slug - Update entry
     if (entryMatch && method === 'PUT') {
-        return handleUpdateEntry(request, env, entryMatch[1])
+        return useMongoDB
+            ? handleUpdateEntryMongo(request, env, entryMatch[1])
+            : handleUpdateEntry(request, env, entryMatch[1])
     }
 
     // GET /api/categories - Get categories
     if (pathname === '/api/categories' && method === 'GET') {
-        return handleGetCategories(request, env)
+        return useMongoDB
+            ? handleGetCategoriesMongo(request, env)
+            : handleGetCategories(request, env)
+    }
+
+    // =====================================================
+    // Tutorial Routes (MongoDB only)
+    // =====================================================
+
+    // GET /api/tutorials - List tutorial topics
+    if (pathname === '/api/tutorials' && method === 'GET') {
+        if (!useMongoDB) {
+            return Response.json({ error: 'Tutorials require MongoDB backend' }, { status: 503 })
+        }
+        return handleListTopicsMongo(request, env)
+    }
+
+    // GET /api/tutorials/:topic/:slug - Get tutorial article (must be before topic route)
+    const articleMatch = pathname.match(/^\/api\/tutorials\/([^\/]+)\/([^\/]+)$/)
+    if (articleMatch && method === 'GET') {
+        if (!useMongoDB) {
+            return Response.json({ error: 'Tutorials require MongoDB backend' }, { status: 503 })
+        }
+        return handleGetArticleMongo(request, env, articleMatch[1], articleMatch[2])
+    }
+
+    // GET /api/tutorials/:topic - Get tutorial topic detail
+    const topicMatch = pathname.match(/^\/api\/tutorials\/([^\/]+)$/)
+    if (topicMatch && method === 'GET') {
+        if (!useMongoDB) {
+            return Response.json({ error: 'Tutorials require MongoDB backend' }, { status: 503 })
+        }
+        return handleGetTopicMongo(request, env, topicMatch[1])
     }
 
     // =====================================================

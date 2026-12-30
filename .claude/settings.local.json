@@ -10,7 +10,10 @@
       "Bash(cat:*)",
       "Bash(node scripts/seed-data.mjs:*)",
       "Bash(npm run migrate:*)",
-      "Bash(sqlite3:*)"
+      "Bash(sqlite3:*)",
+      "WebSearch",
+      "Bash(npx wrangler:*)",
+      "Bash(find:*)"
     ],
     "deny": [],
     "ask": []
