@@ -1,11 +1,38 @@
 import { defineNuxtConfig } from 'nuxt/config'
-import { writeFileSync } from 'fs'
+import { existsSync, readFileSync, writeFileSync } from 'fs'
 import { resolve } from 'path'
 
+function getPrerenderRoutes(): string[] {
+  const baseRoutes = ['/', '/about', '/methodology', '/privacy', '/terms', '/contact', '/zh', '/zh/about', '/zh/methodology']
+  try {
+    const pairsPath = resolve(process.cwd(), 'shared/data/city-pairs.json')
+    const citiesPath = resolve(process.cwd(), 'shared/data/cities.json')
+    if (existsSync(pairsPath)) {
+      const pairs = JSON.parse(readFileSync(pairsPath, 'utf-8')) as Array<{ from: string; to: string }>
+      for (const p of pairs) {
+        baseRoutes.push(`/compare/${p.from}-vs-${p.to}`)
+        baseRoutes.push(`/zh/compare/${p.from}-vs-${p.to}`)
+      }
+    }
+    if (existsSync(citiesPath)) {
+      const cities = JSON.parse(readFileSync(citiesPath, 'utf-8')) as Array<{ slug: string }>
+      for (const c of cities) {
+        baseRoutes.push(`/city/${c.slug}`)
+        baseRoutes.push(`/zh/city/${c.slug}`)
+      }
+    }
+  } catch (e) {
+    console.warn('[Nuxt Config] Failed to load prerender routes:', e)
+  }
+  return baseRoutes
+}
+
 export default defineNuxtConfig({
+  alias: {
+    '#shared': resolve(process.cwd(), 'shared')
+  },
   hooks: {
     'build:before': () => {
-      // Create tsconfig.app.json for Vite Vue plugin
       const tsconfigAppPath = resolve(process.cwd(), '.nuxt/tsconfig.app.json')
       const tsconfigApp = {
         extends: './tsconfig.json',
@@ -14,10 +41,9 @@ export default defineNuxtConfig({
           types: []
         },
         include: ['../**/*', '../.nuxt/nuxt.d.ts'],
-        exclude: ['../node_modules', '../.nuxt', '../dist']
+        exclude: ['../node_modules', '../.nuxt', '../dist', '../worker']
       }
 
-      // Create tsconfig.node.json for Vite
       const tsconfigNodePath = resolve(process.cwd(), '.nuxt/tsconfig.node.json')
       const tsconfigNode = {
         extends: './tsconfig.server.json',
@@ -26,10 +52,9 @@ export default defineNuxtConfig({
           types: ['node']
         },
         include: ['../**/*.config.*', '../.nuxt/**/*'],
-        exclude: ['../node_modules', '../dist']
+        exclude: ['../node_modules', '../dist', '../worker']
       }
 
-      // Create tsconfig.shared.json
       const tsconfigSharedPath = resolve(process.cwd(), '.nuxt/tsconfig.shared.json')
       const tsconfigShared = {
         compilerOptions: {
@@ -48,57 +73,66 @@ export default defineNuxtConfig({
         writeFileSync(tsconfigAppPath, JSON.stringify(tsconfigApp, null, 2))
         writeFileSync(tsconfigNodePath, JSON.stringify(tsconfigNode, null, 2))
         writeFileSync(tsconfigSharedPath, JSON.stringify(tsconfigShared, null, 2))
-        console.log('[Nuxt Hook] Created all required tsconfig files')
       } catch (e) {
         console.warn('[Nuxt Hook] Failed to create tsconfig files:', e)
       }
     }
   },
-  // SSR enabled for Cloudflare Pages Functions
+  app: {
+    head: {
+      titleTemplate: '%s | CityNetPay',
+      meta: [
+        { charset: 'utf-8' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'theme-color', content: '#09090b' },
+        { property: 'og:site_name', content: 'CityNetPay' },
+        { property: 'og:type', content: 'website' }
+      ],
+      link: [
+        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }
+      ]
+    }
+  },
   ssr: true,
   nitro: {
     preset: 'cloudflare-pages',
-    // Enable Node.js compatibility for Cloudflare Workers (set in wrangler.toml)
     compatibilityDate: '2024-09-23',
-    // Output directory for Cloudflare Pages
     output: {
       dir: 'dist',
       publicDir: 'dist'
     },
-    // Externalize problematic Node.js modules
+    prerender: {
+      crawlLinks: false,
+      routes: getPrerenderRoutes()
+    },
     externals: {
       external: ['better-sqlite3']
     }
   },
-  // Route rules for hybrid rendering
   routeRules: {
-    // Static pages - prerender at build time
     '/': { prerender: true },
+    '/about': { prerender: true },
+    '/methodology': { prerender: true },
     '/privacy': { prerender: true },
     '/terms': { prerender: true },
-    '/search': { prerender: true },
-    '/categories': { prerender: true },
-    '/tags': { prerender: true },
     '/contact': { prerender: true },
-    // Auth pages - SSR is default, no rule needed
-    // Wiki pages - SSR with ISR-like caching (optional: can add swr for caching)
-    // API routes - server-side only
     '/api/**': { cors: true }
   },
   compatibilityDate: '2025-07-15',
-  devtools: { enabled: true },
+  devtools: { enabled: false },
   modules: ['@nuxt/ui', '@pinia/nuxt', '@nuxt/fonts', '@nuxtjs/i18n'],
   i18n: {
     lazy: true,
+    baseUrl: 'https://citynetpay.com',
     locales: [
-      { code: 'en', name: 'English', file: 'en.json' },
-      { code: 'fr', name: 'Français', file: 'fr.json' },
-      { code: 'zh', name: '中文', file: 'zh.json' },
-      { code: 'ja', name: '日本語', file: 'ja.json' },
-      { code: 'ko', name: '한국어', file: 'ko.json' },
-      { code: 'es', name: 'Español', file: 'es.json' },
-      { code: 'it', name: 'Italiano', file: 'it.json' },
-      { code: 'ru', name: 'Русский', file: 'ru.json' }
+      { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
+      { code: 'zh', language: 'zh-CN', name: '中文', file: 'zh.json' },
+      { code: 'ja', language: 'ja-JP', name: '日本語', file: 'ja.json' },
+      { code: 'ko', language: 'ko-KR', name: '한국어', file: 'ko.json' },
+      { code: 'fr', language: 'fr-FR', name: 'Français', file: 'fr.json' },
+      { code: 'es', language: 'es-ES', name: 'Español', file: 'es.json' },
+      { code: 'it', language: 'it-IT', name: 'Italiano', file: 'it.json' },
+      { code: 'ru', language: 'ru-RU', name: 'Русский', file: 'ru.json' }
     ],
     defaultLocale: 'en',
     strategy: 'prefix_except_default',
@@ -108,8 +142,8 @@ export default defineNuxtConfig({
   postcss: {
     plugins: {
       tailwindcss: {},
-      autoprefixer: {},
-    },
+      autoprefixer: {}
+    }
   },
   vite: {
     vue: {
@@ -120,42 +154,35 @@ export default defineNuxtConfig({
     }
   },
   runtimeConfig: {
-    // Server-only secrets
-    jwtSecret: process.env.JWT_SECRET || 'secret', // Added default 'secret'
+    jwtSecret: process.env.JWT_SECRET || 'dev-secret-change-in-production',
     authDbType: process.env.AUTH_DB_TYPE || 'sqlite',
-    authDbPath: process.env.AUTH_DB_PATH, // Removed default './auth.db'
-    contentDbType: process.env.CONTENT_DB_TYPE || 'json',
-    mongodbUri: process.env.MONGODB_URI,
-    githubRepoOwner: process.env.GITHUB_REPO_OWNER || 'owner',
-    githubRepoName: process.env.GITHUB_REPO_NAME || 'repo',
-    githubPat: process.env.GITHUB_PAT || '',
-    githubWebhookSecret: process.env.GITHUB_WEBHOOK_SECRET || '',
-    // OAuth credentials
+    authDbPath: process.env.AUTH_DB_PATH,
     githubClientId: process.env.GITHUB_CLIENT_ID,
     githubClientSecret: process.env.GITHUB_CLIENT_SECRET,
     googleClientId: process.env.GOOGLE_CLIENT_ID,
     googleClientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    // Email service
     resendApiKey: process.env.RESEND_API_KEY,
-    // Turnstile secret key (server-side only)
     turnstileSecretKey: process.env.TURNSTILE_SECRET_KEY,
-    // Public config (exposed to client)
+    stripeSecretKey: process.env.STRIPE_SECRET_KEY,
+    stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
     public: {
+      siteName: 'CityNetPay',
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://citynetpay.com',
+      workerApiUrl: process.env.NUXT_PUBLIC_WORKER_API_URL || 'https://api.citynetpay.com',
       accessTokenExpires: process.env.ACCESS_TOKEN_EXPIRES || '900',
       refreshTokenExpires: process.env.REFRESH_TOKEN_EXPIRES || '604800',
-      googleAnalyticsId: process.env.GOOGLE_ANALYTICS_ID || '',
-      googleAdsenseId: process.env.GOOGLE_ADSENSE_ID || '',
-      // Turnstile site key (public, can be exposed)
-      turnstileSiteKey: process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY,
-      // Worker API URL (for data fetching from separate worker)
-      workerApiUrl: process.env.NUXT_PUBLIC_WORKER_API_URL || '',
+      googleAnalyticsId: process.env.NUXT_PUBLIC_GOOGLE_ANALYTICS_ID || process.env.GOOGLE_ANALYTICS_ID || '',
+      googleAdsenseId: process.env.NUXT_PUBLIC_GOOGLE_ADSENSE_ID || process.env.GOOGLE_ADSENSE_ID || '',
+      turnstileSiteKey: process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY || '',
+      enableAuth: process.env.NUXT_PUBLIC_ENABLE_AUTH === 'true',
+      enableAds: process.env.NUXT_PUBLIC_ENABLE_ADS === 'true'
     }
   },
   fonts: {
     families: [
       {
         name: 'Space Mono',
-        provider: 'none' // Using local files in /public/fonts/
+        provider: 'none'
       }
     ]
   }

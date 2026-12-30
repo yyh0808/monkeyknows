@@ -1,82 +1,46 @@
+<script setup lang="ts">
+useSeoMeta({
+  title: 'Terms of Use & Financial Disclaimer',
+  description: 'Terms of service and tax/financial calculation disclaimer for CityNetPay.'
+})
+</script>
+
 <template>
-  <div class="min-h-screen bg-gray-50 dark:bg-gray-950 py-12">
-    <UContainer>
-      <div class="max-w-4xl mx-auto">
-        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-8">{{ $t('terms.title') }}</h1>
-        
-        <div class="prose prose-gray dark:prose-invert max-w-none">
-          <p class="text-lg text-gray-600 dark:text-gray-400 mb-6">
-            {{ $t('terms.lastUpdated') }}: {{ new Date().toLocaleDateString() }}
-          </p>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+    <header class="space-y-2">
+      <h1 class="text-3xl font-bold text-zinc-900 dark:text-white">Terms of Use &amp; Disclaimer</h1>
+      <p class="text-sm text-zinc-500">Last updated: December 30, 2026</p>
+    </header>
 
-          <section class="mb-8">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">{{ $t('terms.acceptance') }}</h2>
-            <p class="text-gray-600 dark:text-gray-400 mb-4">
-              {{ $t('terms.acceptanceText') }}
-            </p>
-          </section>
+    <div class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 sm:p-8 space-y-6 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+      <section class="space-y-2">
+        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">1. Informational &amp; Estimation Purposes Only</h2>
+        <p>
+          CityNetPay (citynetpay.com) provides deterministic salary, tax, and cost-of-living estimates for general informational and comparison purposes only. Nothing on this website, REST API, or MCP server constitutes certified tax, legal, immigration, or financial advice.
+        </p>
+      </section>
 
-          <section class="mb-8">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">{{ $t('terms.license') }}</h2>
-            <p class="text-gray-600 dark:text-gray-400 mb-4">
-              Permission is granted to temporarily access the materials (information or software) on Monkey Knows Wiki for personal, non-commercial transitory viewing only.
-            </p>
-            <p class="text-gray-600 dark:text-gray-400 mb-4">
-              This is the grant of a license, not a transfer of title, and under this license you may not:
-            </p>
-            <ul class="list-disc list-inside text-gray-600 dark:text-gray-400 mb-4 space-y-2">
-              <li>Modify or copy the materials</li>
-              <li>Use the materials for any commercial purpose or for any public display</li>
-              <li>Attempt to reverse engineer any software contained on the Service</li>
-              <li>Remove any copyright or other proprietary notations from the materials</li>
-            </ul>
-          </section>
+      <section class="space-y-2">
+        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">2. Accuracy &amp; Tax Law Changes</h2>
+        <p>
+          While we update brackets from published official sources and maintain automated unit tests, real-world tax liabilities depend on individual exemptions, equity/RSU taxation, employer benefits, municipal surcharges, and international tax treaties. Always verify final figures with a licensed tax professional.
+        </p>
+      </section>
 
-          <section class="mb-8">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">{{ $t('terms.userContent') }}</h2>
-            <p class="text-gray-600 dark:text-gray-400 mb-4">
-              Users may post, upload, or otherwise contribute content to the Service. You retain all rights to your content, but by posting content you grant us a worldwide, non-exclusive, royalty-free license to use, reproduce, and display such content.
-            </p>
-          </section>
+      <section class="space-y-2">
+        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">3. API &amp; MCP Fair Use</h2>
+        <p>
+          Public REST API and remote MCP endpoints are subject to fair-use rate limiting to ensure service availability for all users and AI agents. Automated abuse or scraping that degrades service stability is prohibited.
+        </p>
+      </section>
 
-          <section class="mb-8">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">{{ $t('terms.disclaimer') }}</h2>
-            <p class="text-gray-600 dark:text-gray-400 mb-4">
-              The materials on Monkey Knows Wiki are provided on an 'as is' basis. Monkey Knows Wiki makes no warranties, expressed or implied, and hereby disclaims and negates all other warranties including, without limitation, implied warranties or conditions of merchantability, fitness for a particular purpose, or non-infringement of intellectual property or other violation of rights.
-            </p>
-          </section>
-
-          <section class="mb-8">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">{{ $t('terms.limitations') }}</h2>
-            <p class="text-gray-600 dark:text-gray-400 mb-4">
-              In no event shall Monkey Knows Wiki or its suppliers be liable for any damages (including, without limitation, damages for loss of data or profit, or due to business interruption) arising out of the use or inability to use the materials on Monkey Knows Wiki.
-            </p>
-          </section>
-
-          <section class="mb-8">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">{{ $t('terms.revisions') }}</h2>
-            <p class="text-gray-600 dark:text-gray-400 mb-4">
-              Monkey Knows Wiki may revise these terms of service at any time without notice. By using this Service you are agreeing to be bound by the then current version of these terms of service.
-            </p>
-          </section>
-
-          <section class="mb-8">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">{{ $t('terms.contact') }}</h2>
-            <p class="text-gray-600 dark:text-gray-400">
-              If you have any questions about these Terms, please contact us at: 
-              <a href="mailto:legal@monkeyknowswiki.com" class="text-primary-600 dark:text-primary-400 hover:underline">
-                legal@monkeyknowswiki.com
-              </a>
-            </p>
-          </section>
-        </div>
-
-        <div class="mt-12 pt-8 border-t border-gray-200 dark:border-gray-800">
-          <NuxtLink to="/" class="text-primary-600 dark:text-primary-400 hover:underline">
-            ← {{ $t('terms.backToHome') }}
-          </NuxtLink>
-        </div>
-      </div>
-    </UContainer>
+      <section class="space-y-2">
+        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">4. Contact</h2>
+        <p>
+          Questions regarding these terms may be directed to
+          <a href="mailto:contact@citynetpay.com" class="text-emerald-600 hover:underline">contact@citynetpay.com</a>.
+        </p>
+      </section>
+    </div>
   </div>
 </template>

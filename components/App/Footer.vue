@@ -1,151 +1,58 @@
+<script setup lang="ts">
+const localePath = useLocalePath()
+</script>
+
 <template>
-  <footer class="border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 mt-auto">
-    <UContainer class="py-12">
-      <div class="grid grid-cols-1 md:grid-cols-5 gap-8 mb-8">
-        <!-- Brand Column -->
-        <div class="md:col-span-1">
-          <div class="flex items-center gap-2 mb-4">
-            <img :src="$colorMode.value === 'dark' ? '/monkey-knows-nav-dark.png' : '/monkey-knows-nav.png'" alt="Monkey Knows" class="h-8 w-auto" />
-            <span class="text-lg font-bold font-title">{{ $t('nav.home') }}</span>
-          </div>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+  <footer class="border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+        <div>
+          <NuxtLink :to="localePath('/')" class="flex items-center gap-2 font-bold text-lg text-zinc-900 dark:text-white mb-3">
+            <span class="inline-flex h-7 w-7 items-center justify-center rounded-md bg-emerald-600 text-white font-mono text-xs font-bold">
+              CN
+            </span>
+            <span class="font-mono">CityNetPay</span>
+          </NuxtLink>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
             {{ $t('footer.tagline') }}
           </p>
         </div>
 
-        <!-- Quick Links -->
         <div>
-          <h3 class="font-bold text-gray-900 dark:text-white mb-4 font-title">{{ $t('footer.quickLinks') }}</h3>
-          <ul class="space-y-2">
-            <li>
-              <NuxtLink to="/tutorials" class="text-xs text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
-                {{ $t('nav.tutorials') }}
-              </NuxtLink>
-            </li>
-            <li>
-              <NuxtLink to="/categories" class="text-xs text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
-                {{ $t('nav.categories') }}
-              </NuxtLink>
-            </li>
-            <li>
-              <NuxtLink to="/tags" class="text-xs text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
-                {{ $t('footer.browseTags') }}
-              </NuxtLink>
-            </li>
-            <li>
-              <NuxtLink to="/search" class="text-xs text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
-                {{ $t('footer.searchWiki') }}
-              </NuxtLink>
-            </li>
-            <li>
-              <NuxtLink to="/editor" class="text-xs text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
-                {{ $t('nav.createEntry') }}
-              </NuxtLink>
-            </li>
+          <h3 class="font-semibold text-sm text-zinc-900 dark:text-white mb-3">{{ $t('footer.corridors') }}</h3>
+          <ul class="space-y-2 text-xs text-zinc-600 dark:text-zinc-400">
+            <li><NuxtLink :to="localePath('/compare/san-francisco-vs-tokyo')" class="hover:text-emerald-600">San Francisco vs Tokyo</NuxtLink></li>
+            <li><NuxtLink :to="localePath('/compare/london-vs-dubai')" class="hover:text-emerald-600">London vs Dubai</NuxtLink></li>
+            <li><NuxtLink :to="localePath('/compare/shanghai-vs-singapore')" class="hover:text-emerald-600">Shanghai vs Singapore</NuxtLink></li>
+            <li><NuxtLink :to="localePath('/compare/new-york-vs-austin')" class="hover:text-emerald-600">New York vs Austin</NuxtLink></li>
+            <li><NuxtLink :to="localePath('/compare/london-vs-zurich')" class="hover:text-emerald-600">London vs Zurich</NuxtLink></li>
           </ul>
         </div>
 
-        <!-- Resources -->
         <div>
-          <h3 class="font-bold text-gray-900 dark:text-white mb-4 font-title">{{ $t('footer.resources') }}</h3>
-          <ul class="space-y-2">
-            <li>
-              <NuxtLink to="/about" class="text-xs text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
-                {{ $t('about.title') }}
-              </NuxtLink>
-            </li>
-            <li>
-              <a href="#" class="text-xs text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
-                {{ $t('footer.documentation') }}
-              </a>
-            </li>
-            <li>
-              <a href="#" class="text-xs text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
-                {{ $t('footer.apiReference') }}
-              </a>
-            </li>
-            <li>
-              <a href="#" class="text-xs text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
-                {{ $t('footer.community') }}
-              </a>
-            </li>
+          <h3 class="font-semibold text-sm text-zinc-900 dark:text-white mb-3">{{ $t('footer.resources') }}</h3>
+          <ul class="space-y-2 text-xs text-zinc-600 dark:text-zinc-400">
+            <li><NuxtLink :to="localePath('/methodology')" class="hover:text-emerald-600">{{ $t('footer.methodology') }}</NuxtLink></li>
+            <li><NuxtLink :to="localePath('/about')" class="hover:text-emerald-600">{{ $t('footer.about') }}</NuxtLink></li>
+            <li><a href="/llms.txt" target="_blank" class="hover:text-emerald-600">{{ $t('footer.llmsTxt') }}</a></li>
+            <li><a href="/sitemap.xml" target="_blank" class="hover:text-emerald-600">Sitemap XML</a></li>
+            <li><NuxtLink :to="localePath('/contact')" class="hover:text-emerald-600">{{ $t('footer.contact') }}</NuxtLink></li>
           </ul>
         </div>
 
-        <!-- Friend Zone -->
         <div>
-          <h3 class="font-bold text-gray-900 dark:text-white mb-4 font-title">{{ $t('friends.title') }}</h3>
-          <ul class="space-y-2 mb-2">
-            <li>
-              <a href="https://graphock.com" target="_blank" class="text-xs text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
-                Graphock
-              </a>
-            </li>
-            <li>
-              <a href="https://moeicons.com" target="_blank" class="text-xs text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
-                MoeIcons
-              </a>
-            </li>
-            <li>
-              <a href="https://memejpg.com" target="_blank" class="text-xs text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
-                MemeJPG
-              </a>
-            </li>
-            <li>
-              <a href="https://poy8.com" target="_blank" class="text-xs text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
-                Poy8
-              </a>
-            </li>
-          </ul>
-          <NuxtLink to="/friends" class="inline-flex items-center gap-1 text-xs text-primary-500 hover:text-primary-600 font-medium">
-            {{ $t('home.viewAll') }}
-            <UIcon name="i-heroicons-arrow-right" class="w-3 h-3" />
-          </NuxtLink>
-        </div>
-
-        <!-- Legal -->
-        <div>
-          <h3 class="font-bold text-gray-900 dark:text-white mb-4 font-title">{{ $t('footer.legal') }}</h3>
-          <ul class="space-y-2">
-            <li>
-              <NuxtLink to="/terms" class="text-xs text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
-                {{ $t('footer.terms') }}
-              </NuxtLink>
-            </li>
-            <li>
-              <NuxtLink to="/privacy" class="text-xs text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
-                {{ $t('footer.privacy') }}
-              </NuxtLink>
-            </li>
-            <li>
-              <a href="#" class="text-xs text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
-                {{ $t('footer.cookie') }}
-              </a>
-            </li>
+          <h3 class="font-semibold text-sm text-zinc-900 dark:text-white mb-3">{{ $t('footer.legal') }}</h3>
+          <ul class="space-y-2 text-xs text-zinc-600 dark:text-zinc-400">
+            <li><NuxtLink :to="localePath('/privacy')" class="hover:text-emerald-600">{{ $t('footer.privacy') }}</NuxtLink></li>
+            <li><NuxtLink :to="localePath('/terms')" class="hover:text-emerald-600">{{ $t('footer.terms') }}</NuxtLink></li>
           </ul>
         </div>
       </div>
 
-      <!-- Bottom Bar -->
-      <div class="pt-8 border-t border-gray-200 dark:border-gray-800 flex flex-col sm:flex-row justify-between items-center gap-4">
-        <p class="text-sm text-gray-600 dark:text-gray-400">
-          © {{ new Date().getFullYear() }} Monkey Knows Wiki. {{ $t('footer.rights') }}
-        </p>
-        <div class="flex gap-4">
-          <a href="/rss.xml" target="_blank" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400" title="RSS Feed">
-            <UIcon name="i-heroicons-rss" class="w-5 h-5" />
-          </a>
-          <NuxtLink to="/contact" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400" :title="$t('contact.title')">
-            <UIcon name="i-heroicons-envelope" class="w-5 h-5" />
-          </NuxtLink>
-          <a href="https://github.com/monkeyknows" target="_blank" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400" title="GitHub">
-            <UIcon name="i-lucide-github" class="w-5 h-5" />
-          </a>
-          <a href="https://twitter.com/monkeyknows" target="_blank" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400" title="Twitter">
-            <UIcon name="i-lucide-twitter" class="w-5 h-5" />
-          </a>
-        </div>
+      <div class="pt-6 border-t border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-zinc-500">
+        <p>© {{ new Date().getFullYear() }} CityNetPay (citynetpay.com). {{ $t('footer.rights') }}</p>
+        <p>Data Sources: IRS, HMRC, IRAS, NTA, CRA, ATO, BMF, World Bank ICP, OECD, US BEA</p>
       </div>
-    </UContainer>
+    </div>
   </footer>
 </template>

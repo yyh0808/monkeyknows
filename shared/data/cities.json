@@ -1,0 +1,842 @@
+[
+  {
+    "slug": "san-francisco",
+    "nameEn": "San Francisco",
+    "nameZh": "旧金山",
+    "countryCode": "US",
+    "countryNameEn": "United States",
+    "countryNameZh": "美国",
+    "jurisdictionId": "us-ca",
+    "currency": "USD",
+    "currencySymbol": "$",
+    "region": "north-america",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 3350,
+      "rent1brSuburb": 2650,
+      "rent3brFamily": 5600,
+      "groceriesSingle": 560,
+      "diningAndLifestyle": 580,
+      "transitPass": 98,
+      "utilitiesAndInternet": 260,
+      "childcareOrSchooling": 2400,
+      "healthInsuranceExtra": 320
+    },
+    "colIndexVsNyc": 96,
+    "defaultReferenceSalaryLocal": 165000,
+    "highlightsEn": [
+      "Top California state tax (up to 13.3%) plus uncapped 1.2% CA SDI payroll tax.",
+      "High Bay Area rents dominate monthly cash flow, making housing choice the #1 savings lever."
+    ],
+    "highlightsZh": [
+      "加州州税高达 13.3%，另加无上限的 1.2% 加州 SDI 工资税。",
+      "湾区高房租占月支出大头，居住地段选择对实际结余影响极大。"
+    ],
+    "dataSourceTag": "US BEA RPP + IRS/FTB 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "new-york",
+    "nameEn": "New York",
+    "nameZh": "纽约",
+    "countryCode": "US",
+    "countryNameEn": "United States",
+    "countryNameZh": "美国",
+    "jurisdictionId": "us-ny-nyc",
+    "currency": "USD",
+    "currencySymbol": "$",
+    "region": "north-america",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 3850,
+      "rent1brSuburb": 2700,
+      "rent3brFamily": 6400,
+      "groceriesSingle": 580,
+      "diningAndLifestyle": 620,
+      "transitPass": 132,
+      "utilitiesAndInternet": 250,
+      "childcareOrSchooling": 2500,
+      "healthInsuranceExtra": 320
+    },
+    "colIndexVsNyc": 100,
+    "defaultReferenceSalaryLocal": 160000,
+    "highlightsEn": [
+      "Triple tax stack: Federal + New York State + NYC 3.08%–3.88% city resident tax.",
+      "No car required in most boroughs, saving $600+/mo compared to car-dependent US metros."
+    ],
+    "highlightsZh": [
+      "联邦税 + 纽约州税 + 纽约市 3.08%~3.88% 居民税三重叠加。",
+      "公共交通完善，多数人无需养车，每月可省约 600+ 美元交通养车费。"
+    ],
+    "dataSourceTag": "US BEA RPP + IRS/NY DTF 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "seattle",
+    "nameEn": "Seattle",
+    "nameZh": "西雅图",
+    "countryCode": "US",
+    "countryNameEn": "United States",
+    "countryNameZh": "美国",
+    "jurisdictionId": "us-wa",
+    "currency": "USD",
+    "currencySymbol": "$",
+    "region": "north-america",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 2450,
+      "rent1brSuburb": 1950,
+      "rent3brFamily": 4100,
+      "groceriesSingle": 510,
+      "diningAndLifestyle": 480,
+      "transitPass": 99,
+      "utilitiesAndInternet": 230,
+      "childcareOrSchooling": 2100,
+      "healthInsuranceExtra": 300
+    },
+    "colIndexVsNyc": 79,
+    "defaultReferenceSalaryLocal": 150000,
+    "highlightsEn": [
+      "0% state wage income tax saves 8%–11% immediately versus San Francisco or NYC.",
+      "Includes minor payroll deductions for WA Cares (0.58%) and Paid Family Leave."
+    ],
+    "highlightsZh": [
+      "华盛顿州免征州工资所得税，相比旧金山或纽约立省约 8%~11% 税负。",
+      "仅含少量 WA Cares (0.58%) 与带薪休假工资扣款。"
+    ],
+    "dataSourceTag": "US BEA RPP + IRS 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "austin",
+    "nameEn": "Austin",
+    "nameZh": "奥斯汀",
+    "countryCode": "US",
+    "countryNameEn": "United States",
+    "countryNameZh": "美国",
+    "jurisdictionId": "us-tx",
+    "currency": "USD",
+    "currencySymbol": "$",
+    "region": "north-america",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 1850,
+      "rent1brSuburb": 1450,
+      "rent3brFamily": 3000,
+      "groceriesSingle": 440,
+      "diningAndLifestyle": 430,
+      "transitPass": 380,
+      "utilitiesAndInternet": 240,
+      "childcareOrSchooling": 1600,
+      "healthInsuranceExtra": 310
+    },
+    "colIndexVsNyc": 67,
+    "defaultReferenceSalaryLocal": 135000,
+    "highlightsEn": [
+      "0% Texas state personal income tax plus markedly lower rents than coastal hubs.",
+      "Car ownership is practical necessity (transit line item reflects fuel + basic auto insurance)."
+    ],
+    "highlightsZh": [
+      "德州免征州个人所得税，且房租显著低于东西海岸科技中心。",
+      "基本需要自驾出行（交通栏已折算日常油费与基础车险）。"
+    ],
+    "dataSourceTag": "US BEA RPP + IRS 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "los-angeles",
+    "nameEn": "Los Angeles",
+    "nameZh": "洛杉矶",
+    "countryCode": "US",
+    "countryNameEn": "United States",
+    "countryNameZh": "美国",
+    "jurisdictionId": "us-ca",
+    "currency": "USD",
+    "currencySymbol": "$",
+    "region": "north-america",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 2700,
+      "rent1brSuburb": 2150,
+      "rent3brFamily": 4500,
+      "groceriesSingle": 510,
+      "diningAndLifestyle": 520,
+      "transitPass": 420,
+      "utilitiesAndInternet": 245,
+      "childcareOrSchooling": 2000,
+      "healthInsuranceExtra": 320
+    },
+    "colIndexVsNyc": 84,
+    "defaultReferenceSalaryLocal": 140000,
+    "highlightsEn": [
+      "Same California state tax and uncapped 1.2% SDI as San Francisco.",
+      "Lower average rents than SF, partially offset by higher driving and auto insurance costs."
+    ],
+    "highlightsZh": [
+      "与旧金山适用相同的加州高州税和无上限 1.2% SDI。",
+      "房租低于旧金山，但通勤油费与加州高车险会抵消部分差价。"
+    ],
+    "dataSourceTag": "US BEA RPP + IRS/FTB 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "toronto",
+    "nameEn": "Toronto",
+    "nameZh": "多伦多",
+    "countryCode": "CA",
+    "countryNameEn": "Canada",
+    "countryNameZh": "加拿大",
+    "jurisdictionId": "ca-on",
+    "currency": "CAD",
+    "currencySymbol": "CA$",
+    "region": "north-america",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 2450,
+      "rent1brSuburb": 2000,
+      "rent3brFamily": 3950,
+      "groceriesSingle": 540,
+      "diningAndLifestyle": 450,
+      "transitPass": 156,
+      "utilitiesAndInternet": 210,
+      "childcareOrSchooling": 1100,
+      "healthInsuranceExtra": 80
+    },
+    "colIndexVsNyc": 64,
+    "defaultReferenceSalaryLocal": 120000,
+    "highlightsEn": [
+      "Ontario applies a provincial surtax up to 56% on higher incomes; public healthcare (OHIP) lowers medical outlay.",
+      "CAD exchange rate significantly affects USD-equivalent savings for US-to-Canada moves."
+    ],
+    "highlightsZh": [
+      "安大略省对高收入征收最高 56% 省税附加；公共医保显著降低医疗支出。",
+      "加元汇率对换算美元净储蓄影响明显。"
+    ],
+    "dataSourceTag": "OECD CPL + CRA 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "vancouver",
+    "nameEn": "Vancouver",
+    "nameZh": "温哥华",
+    "countryCode": "CA",
+    "countryNameEn": "Canada",
+    "countryNameZh": "加拿大",
+    "jurisdictionId": "ca-bc",
+    "currency": "CAD",
+    "currencySymbol": "CA$",
+    "region": "north-america",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 2650,
+      "rent1brSuburb": 2150,
+      "rent3brFamily": 4200,
+      "groceriesSingle": 560,
+      "diningAndLifestyle": 460,
+      "transitPass": 143,
+      "utilitiesAndInternet": 190,
+      "childcareOrSchooling": 1150,
+      "healthInsuranceExtra": 80
+    },
+    "colIndexVsNyc": 67,
+    "defaultReferenceSalaryLocal": 120000,
+    "highlightsEn": [
+      "Slightly lower mid-income tax than Ontario, but Canada's highest rental prices.",
+      "Proximity to Seattle makes Seattle-vs-Vancouver a major cross-border comparison."
+    ],
+    "highlightsZh": [
+      "中等收入税负略低于安省，但房租位居全加拿大之首。",
+      "毗邻西雅图，是北美最经典的跨国薪资对比路线之一。"
+    ],
+    "dataSourceTag": "OECD CPL + CRA 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "london",
+    "nameEn": "London",
+    "nameZh": "伦敦",
+    "countryCode": "GB",
+    "countryNameEn": "United Kingdom",
+    "countryNameZh": "英国",
+    "jurisdictionId": "uk",
+    "currency": "GBP",
+    "currencySymbol": "£",
+    "region": "europe",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 2250,
+      "rent1brSuburb": 1650,
+      "rent3brFamily": 3700,
+      "groceriesSingle": 360,
+      "diningAndLifestyle": 420,
+      "transitPass": 185,
+      "utilitiesAndInternet": 260,
+      "childcareOrSchooling": 1750,
+      "healthInsuranceExtra": 60
+    },
+    "colIndexVsNyc": 81,
+    "defaultReferenceSalaryLocal": 85000,
+    "highlightsEn": [
+      "Watch the £100,000–£125,140 personal allowance taper: effective marginal rate jumps to 62% with NI.",
+      "NHS covers core healthcare; Council Tax and Tube fares are meaningful monthly costs."
+    ],
+    "highlightsZh": [
+      "警惕 £100,000–£125,140 个人免税额递减陷阱：叠加 NI 后边际税率高达 62%。",
+      "NHS 覆盖基础医疗；市政税与地铁通勤是核心固定开支。"
+    ],
+    "dataSourceTag": "ONS UK + HMRC 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "berlin",
+    "nameEn": "Berlin",
+    "nameZh": "柏林",
+    "countryCode": "DE",
+    "countryNameEn": "Germany",
+    "countryNameZh": "德国",
+    "jurisdictionId": "de",
+    "currency": "EUR",
+    "currencySymbol": "€",
+    "region": "europe",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 1450,
+      "rent1brSuburb": 1050,
+      "rent3brFamily": 2450,
+      "groceriesSingle": 330,
+      "diningAndLifestyle": 340,
+      "transitPass": 58,
+      "utilitiesAndInternet": 280,
+      "childcareOrSchooling": 250,
+      "healthInsuranceExtra": 0
+    },
+    "colIndexVsNyc": 60,
+    "defaultReferenceSalaryLocal": 78000,
+    "highlightsEn": [
+      "High payroll deductions (~40% effective tax+social), but statutory health insurance and low-cost childcare are included.",
+      "Deutschlandticket (€58/mo) keeps urban transit extremely affordable."
+    ],
+    "highlightsZh": [
+      "综合税费与社保较高（约 40%），但已包含法定医保且公立托育费用极低。",
+      "全德通票（€58/月）使日常公共交通开支极具优势。"
+    ],
+    "dataSourceTag": "Eurostat HICP + BMF 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "munich",
+    "nameEn": "Munich",
+    "nameZh": "慕尼黑",
+    "countryCode": "DE",
+    "countryNameEn": "Germany",
+    "countryNameZh": "德国",
+    "jurisdictionId": "de",
+    "currency": "EUR",
+    "currencySymbol": "€",
+    "region": "europe",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 1800,
+      "rent1brSuburb": 1350,
+      "rent3brFamily": 3100,
+      "groceriesSingle": 360,
+      "diningAndLifestyle": 380,
+      "transitPass": 58,
+      "utilitiesAndInternet": 290,
+      "childcareOrSchooling": 350,
+      "healthInsuranceExtra": 0
+    },
+    "colIndexVsNyc": 67,
+    "defaultReferenceSalaryLocal": 88000,
+    "highlightsEn": [
+      "Same German federal tax rules as Berlin, paired with Germany's highest rents and higher average tech/engineering pay.",
+      "Statutory health insurance is already deducted via payroll."
+    ],
+    "highlightsZh": [
+      "与柏林适用相同联邦税制，房租为全德最高，但科技与工程平均薪资也更高。",
+      "法定医保已在工资单中扣除，无须额外高额商业险。"
+    ],
+    "dataSourceTag": "Eurostat HICP + BMF 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "amsterdam",
+    "nameEn": "Amsterdam",
+    "nameZh": "阿姆斯特丹",
+    "countryCode": "NL",
+    "countryNameEn": "Netherlands",
+    "countryNameZh": "荷兰",
+    "jurisdictionId": "nl",
+    "currency": "EUR",
+    "currencySymbol": "€",
+    "region": "europe",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 2150,
+      "rent1brSuburb": 1650,
+      "rent3brFamily": 3400,
+      "groceriesSingle": 370,
+      "diningAndLifestyle": 400,
+      "transitPass": 105,
+      "utilitiesAndInternet": 250,
+      "childcareOrSchooling": 1100,
+      "healthInsuranceExtra": 160
+    },
+    "colIndexVsNyc": 74,
+    "defaultReferenceSalaryLocal": 85000,
+    "highlightsEn": [
+      "The 30% Ruling dramatically boosts take-home pay for eligible inbound expats (toggle Expat Regime to compare).",
+      "Mandatory Dutch basic health insurance (~€160/mo) is paid post-tax."
+    ],
+    "highlightsZh": [
+      "符合条件的高技能外籍员工可享 30% 免税政策（可一键切换对比税后差距）。",
+      "荷兰强制基础医保（约 €160/月）需税后自付。"
+    ],
+    "dataSourceTag": "Eurostat HICP + Belastingdienst 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "zurich",
+    "nameEn": "Zurich",
+    "nameZh": "苏黎世",
+    "countryCode": "CH",
+    "countryNameEn": "Switzerland",
+    "countryNameZh": "瑞士",
+    "jurisdictionId": "ch-zh",
+    "currency": "CHF",
+    "currencySymbol": "CHF ",
+    "region": "europe",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 2600,
+      "rent1brSuburb": 1950,
+      "rent3brFamily": 4500,
+      "groceriesSingle": 680,
+      "diningAndLifestyle": 650,
+      "transitPass": 90,
+      "utilitiesAndInternet": 250,
+      "childcareOrSchooling": 2600,
+      "healthInsuranceExtra": 430
+    },
+    "colIndexVsNyc": 108,
+    "defaultReferenceSalaryLocal": 145000,
+    "highlightsEn": [
+      "Europe's highest nominal salaries combined with low ~22%–27% effective tax create massive single-earner savings.",
+      "Childcare (CHF 2,500+/mo) and mandatory private health insurance heavily impact family budgets."
+    ],
+    "highlightsZh": [
+      "全欧最高名义薪资叠加约 22%~27% 低综合税率，单身人士净结余能力极强。",
+      "育儿成本（CHF 2,500+/月）与强制私保对有娃家庭支出影响显著。"
+    ],
+    "dataSourceTag": "OECD CPL + Swiss FTA 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "madrid",
+    "nameEn": "Madrid",
+    "nameZh": "马德里",
+    "countryCode": "ES",
+    "countryNameEn": "Spain",
+    "countryNameZh": "西班牙",
+    "jurisdictionId": "es-md",
+    "currency": "EUR",
+    "currencySymbol": "€",
+    "region": "europe",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 1400,
+      "rent1brSuburb": 1000,
+      "rent3brFamily": 2350,
+      "groceriesSingle": 310,
+      "diningAndLifestyle": 320,
+      "transitPass": 55,
+      "utilitiesAndInternet": 180,
+      "childcareOrSchooling": 650,
+      "healthInsuranceExtra": 70
+    },
+    "colIndexVsNyc": 54,
+    "defaultReferenceSalaryLocal": 62000,
+    "highlightsEn": [
+      "Lower regional IRPF tax than Catalonia, and inbound expats may qualify for the 24% flat Beckham Law.",
+      "Very strong lifestyle-to-cost ratio compared to London or Amsterdam."
+    ],
+    "highlightsZh": [
+      "马德里大区个税低于加泰罗尼亚，新移入外籍员工还可申请 24% 固定税率的贝克汉姆法案。",
+      "相比伦敦和阿姆斯特丹，生活性价比极高。"
+    ],
+    "dataSourceTag": "Eurostat HICP + Agencia Tributaria 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "barcelona",
+    "nameEn": "Barcelona",
+    "nameZh": "巴塞罗那",
+    "countryCode": "ES",
+    "countryNameEn": "Spain",
+    "countryNameZh": "西班牙",
+    "jurisdictionId": "es-ct",
+    "currency": "EUR",
+    "currencySymbol": "€",
+    "region": "europe",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 1500,
+      "rent1brSuburb": 1100,
+      "rent3brFamily": 2500,
+      "groceriesSingle": 320,
+      "diningAndLifestyle": 340,
+      "transitPass": 45,
+      "utilitiesAndInternet": 185,
+      "childcareOrSchooling": 700,
+      "healthInsuranceExtra": 70
+    },
+    "colIndexVsNyc": 56,
+    "defaultReferenceSalaryLocal": 62000,
+    "highlightsEn": [
+      "Catalonia carries higher regional IRPF brackets than Madrid unless using the 24% Beckham Law.",
+      "Popular remote-work hub with affordable public transit and dining."
+    ],
+    "highlightsZh": [
+      "加泰罗尼亚地方个税高于马德里（启用贝克汉姆法案除外）。",
+      "欧洲热门远程办公城市，公共交通与日常餐饮成本友好。"
+    ],
+    "dataSourceTag": "Eurostat HICP + Agencia Tributaria 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "dubai",
+    "nameEn": "Dubai",
+    "nameZh": "迪拜",
+    "countryCode": "AE",
+    "countryNameEn": "United Arab Emirates",
+    "countryNameZh": "阿联酋",
+    "jurisdictionId": "ae",
+    "currency": "AED",
+    "currencySymbol": "AED ",
+    "region": "middle-east",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 7800,
+      "rent1brSuburb": 5200,
+      "rent3brFamily": 14500,
+      "groceriesSingle": 1600,
+      "diningAndLifestyle": 2100,
+      "transitPass": 350,
+      "utilitiesAndInternet": 1050,
+      "childcareOrSchooling": 5500,
+      "healthInsuranceExtra": 500
+    },
+    "colIndexVsNyc": 68,
+    "defaultReferenceSalaryLocal": 360000,
+    "highlightsEn": [
+      "0% personal income tax turns gross salary directly into take-home pay (USD-pegged AED).",
+      "Prime rents and international school tuition for families can rise sharply—adjust sliders carefully."
+    ],
+    "highlightsZh": [
+      "0% 个人所得税，税前年薪即实际到手（迪拉姆与美元挂钩）。",
+      "核心区房租和国际学校学费对有娃家庭压力较大，建议用滑块按实际微调。"
+    ],
+    "dataSourceTag": "World Bank ICP + UAE FTA 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "singapore",
+    "nameEn": "Singapore",
+    "nameZh": "新加坡",
+    "countryCode": "SG",
+    "countryNameEn": "Singapore",
+    "countryNameZh": "新加坡",
+    "jurisdictionId": "sg",
+    "currency": "SGD",
+    "currencySymbol": "S$",
+    "region": "apac",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 3500,
+      "rent1brSuburb": 2600,
+      "rent3brFamily": 6000,
+      "groceriesSingle": 600,
+      "diningAndLifestyle": 650,
+      "transitPass": 128,
+      "utilitiesAndInternet": 240,
+      "childcareOrSchooling": 2500,
+      "healthInsuranceExtra": 180
+    },
+    "colIndexVsNyc": 79,
+    "defaultReferenceSalaryLocal": 130000,
+    "highlightsEn": [
+      "Ultra-low progressive income tax (~8%–14% effective for most professionals) and 0% CPF for EP expats.",
+      "Private condo rent and international school fees are the biggest cost drivers."
+    ],
+    "highlightsZh": [
+      "极低累进个税（常见年薪有效税率仅 8%~14%），且外籍 EP 签证免缴 CPF。",
+      "私人公寓房租与国际学校学费是最大开支项。"
+    ],
+    "dataSourceTag": "World Bank ICP + IRAS 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "tokyo",
+    "nameEn": "Tokyo",
+    "nameZh": "东京",
+    "countryCode": "JP",
+    "countryNameEn": "Japan",
+    "countryNameZh": "日本",
+    "jurisdictionId": "jp",
+    "currency": "JPY",
+    "currencySymbol": "¥",
+    "region": "apac",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 155000,
+      "rent1brSuburb": 98000,
+      "rent3brFamily": 310000,
+      "groceriesSingle": 48000,
+      "diningAndLifestyle": 52000,
+      "transitPass": 12000,
+      "utilitiesAndInternet": 22000,
+      "childcareOrSchooling": 110000,
+      "healthInsuranceExtra": 0
+    },
+    "colIndexVsNyc": 48,
+    "defaultReferenceSalaryLocal": 10000000,
+    "highlightsEn": [
+      "Remarkably affordable rent and dining relative to US/UK hubs—especially at weak JPY exchange rates.",
+      "Watch the 10% Local Resident Tax lag: billed starting June of Year 2 based on prior year income."
+    ],
+    "highlightsZh": [
+      "相比欧美一线城市，房租和餐饮价格极具性价比（弱日元环境下更明显）。",
+      "务必注意日本 10% 住民税滞后陷阱：赴日次年 6 月起才按上年收入扣缴。"
+    ],
+    "dataSourceTag": "OECD CPL + NTA Japan 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "osaka",
+    "nameEn": "Osaka",
+    "nameZh": "大阪",
+    "countryCode": "JP",
+    "countryNameEn": "Japan",
+    "countryNameZh": "日本",
+    "jurisdictionId": "jp",
+    "currency": "JPY",
+    "currencySymbol": "¥",
+    "region": "apac",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 105000,
+      "rent1brSuburb": 72000,
+      "rent3brFamily": 215000,
+      "groceriesSingle": 44000,
+      "diningAndLifestyle": 45000,
+      "transitPass": 11000,
+      "utilitiesAndInternet": 20000,
+      "childcareOrSchooling": 90000,
+      "healthInsuranceExtra": 0
+    },
+    "colIndexVsNyc": 40,
+    "defaultReferenceSalaryLocal": 8500000,
+    "highlightsEn": [
+      "Same national + 10% resident tax rules as Tokyo, with ~30% lower central apartment rents.",
+      "High everyday purchasing power for remote earners and Kansai-based professionals."
+    ],
+    "highlightsZh": [
+      "与东京适用相同国税与 10% 住民税，但市中心房租低约 30%。",
+      "对远程工作者与关西职场人而言日常购买力极强。"
+    ],
+    "dataSourceTag": "OECD CPL + NTA Japan 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "seoul",
+    "nameEn": "Seoul",
+    "nameZh": "首尔",
+    "countryCode": "KR",
+    "countryNameEn": "South Korea",
+    "countryNameZh": "韩国",
+    "jurisdictionId": "kr",
+    "currency": "KRW",
+    "currencySymbol": "₩",
+    "region": "apac",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 1350000,
+      "rent1brSuburb": 880000,
+      "rent3brFamily": 2800000,
+      "groceriesSingle": 480000,
+      "diningAndLifestyle": 460000,
+      "transitPass": 70000,
+      "utilitiesAndInternet": 210000,
+      "childcareOrSchooling": 1200000,
+      "healthInsuranceExtra": 0
+    },
+    "colIndexVsNyc": 49,
+    "defaultReferenceSalaryLocal": 95000000,
+    "highlightsEn": [
+      "Monthly rent assumes Wolse (monthly lease); Jeonse deposits can lower monthly cash outflow.",
+      "Foreign workers can opt into a flat 19% (+1.9% local) tax regime for high incomes."
+    ],
+    "highlightsZh": [
+      "房租按月租制（Wolse）估算；如采用全租（Jeonse）押金制月支出会更低。",
+      "高收入外籍员工可选 19%（+1.9% 地方税）固定税率。"
+    ],
+    "dataSourceTag": "OECD CPL + NTS Korea 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "sydney",
+    "nameEn": "Sydney",
+    "nameZh": "悉尼",
+    "countryCode": "AU",
+    "countryNameEn": "Australia",
+    "countryNameZh": "澳大利亚",
+    "jurisdictionId": "au",
+    "currency": "AUD",
+    "currencySymbol": "A$",
+    "region": "apac",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 3100,
+      "rent1brSuburb": 2350,
+      "rent3brFamily": 5100,
+      "groceriesSingle": 620,
+      "diningAndLifestyle": 580,
+      "transitPass": 215,
+      "utilitiesAndInternet": 290,
+      "childcareOrSchooling": 1800,
+      "healthInsuranceExtra": 140
+    },
+    "colIndexVsNyc": 72,
+    "defaultReferenceSalaryLocal": 145000,
+    "highlightsEn": [
+      "Updated FY 2025–26 Stage 3 brackets cut mid-income tax; employer pays 12% Superannuation on top of base.",
+      "Inner-Sydney rent is among the tightest in APAC."
+    ],
+    "highlightsZh": [
+      "2025–26 财年 Stage 3 新税档降低了中等收入税负，雇主另付 12% Super 养老金。",
+      "悉尼市中心房租位居亚太前列。"
+    ],
+    "dataSourceTag": "OECD CPL + ATO FY2025-26",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "melbourne",
+    "nameEn": "Melbourne",
+    "nameZh": "墨尔本",
+    "countryCode": "AU",
+    "countryNameEn": "Australia",
+    "countryNameZh": "澳大利亚",
+    "jurisdictionId": "au",
+    "currency": "AUD",
+    "currencySymbol": "A$",
+    "region": "apac",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 2450,
+      "rent1brSuburb": 1900,
+      "rent3brFamily": 3950,
+      "groceriesSingle": 580,
+      "diningAndLifestyle": 530,
+      "transitPass": 210,
+      "utilitiesAndInternet": 270,
+      "childcareOrSchooling": 1650,
+      "healthInsuranceExtra": 140
+    },
+    "colIndexVsNyc": 63,
+    "defaultReferenceSalaryLocal": 135000,
+    "highlightsEn": [
+      "Same federal Australian tax rates as Sydney, with ~20% lower apartment rents.",
+      "Strong net-savings edge over Sydney for equivalent salary offers."
+    ],
+    "highlightsZh": [
+      "与悉尼适用相同联邦税率，但市中心房租低约 20%。",
+      "同薪 Offer 下实际月结余明显高于悉尼。"
+    ],
+    "dataSourceTag": "OECD CPL + ATO FY2025-26",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "shanghai",
+    "nameEn": "Shanghai",
+    "nameZh": "上海",
+    "countryCode": "CN",
+    "countryNameEn": "China",
+    "countryNameZh": "中国",
+    "jurisdictionId": "cn",
+    "currency": "CNY",
+    "currencySymbol": "¥",
+    "region": "apac",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 7500,
+      "rent1brSuburb": 4600,
+      "rent3brFamily": 15000,
+      "groceriesSingle": 2000,
+      "diningAndLifestyle": 2500,
+      "transitPass": 300,
+      "utilitiesAndInternet": 550,
+      "childcareOrSchooling": 5500,
+      "healthInsuranceExtra": 200
+    },
+    "colIndexVsNyc": 44,
+    "defaultReferenceSalaryLocal": 420000,
+    "highlightsEn": [
+      "High local purchasing power on dining, delivery, and transit; Housing Fund deductions remain personal savings.",
+      "Top marginal IIT reaches 45% on high salaries, making Singapore/Hong Kong comparisons especially dramatic."
+    ],
+    "highlightsZh": [
+      "餐饮、外卖与公共交通购买力极强；公积金个人+单位缴存均归个人资产。",
+      "高薪边际个税最高达 45%，与新加坡/香港对比税差非常明显。"
+    ],
+    "dataSourceTag": "World Bank ICP + STA China 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "shenzhen",
+    "nameEn": "Shenzhen",
+    "nameZh": "深圳",
+    "countryCode": "CN",
+    "countryNameEn": "China",
+    "countryNameZh": "中国",
+    "jurisdictionId": "cn",
+    "currency": "CNY",
+    "currencySymbol": "¥",
+    "region": "apac",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 6200,
+      "rent1brSuburb": 3900,
+      "rent3brFamily": 12500,
+      "groceriesSingle": 1850,
+      "diningAndLifestyle": 2200,
+      "transitPass": 280,
+      "utilitiesAndInternet": 520,
+      "childcareOrSchooling": 4800,
+      "healthInsuranceExtra": 200
+    },
+    "colIndexVsNyc": 39,
+    "defaultReferenceSalaryLocal": 400000,
+    "highlightsEn": [
+      "Lower average rents than Shanghai and Hong Kong with strong tech compensation.",
+      "Shenzhen-vs-Hong Kong is one of Asia's highest-intent cross-border salary comparisons."
+    ],
+    "highlightsZh": [
+      "房租低于上海和香港，科技与硬件行业薪资竞争力强。",
+      "深圳 vs 香港是亚洲最高频的跨境薪资与生活成本对比路线之一。"
+    ],
+    "dataSourceTag": "World Bank ICP + STA China 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "hong-kong",
+    "nameEn": "Hong Kong",
+    "nameZh": "香港",
+    "countryCode": "HK",
+    "countryNameEn": "Hong Kong SAR",
+    "countryNameZh": "中国香港",
+    "jurisdictionId": "hk",
+    "currency": "HKD",
+    "currencySymbol": "HK$",
+    "region": "apac",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 21000,
+      "rent1brSuburb": 15000,
+      "rent3brFamily": 42000,
+      "groceriesSingle": 4200,
+      "diningAndLifestyle": 4500,
+      "transitPass": 850,
+      "utilitiesAndInternet": 1600,
+      "childcareOrSchooling": 14000,
+      "healthInsuranceExtra": 900
+    },
+    "colIndexVsNyc": 82,
+    "defaultReferenceSalaryLocal": 780000,
+    "highlightsEn": [
+      "Salaries tax is capped at 15% standard rate (16% above HKD 5M) and MPF caps at just HKD 18,000/yr.",
+      "Compact, expensive housing dominates the budget—customizing the rent slider is essential."
+    ],
+    "highlightsZh": [
+      "薪俸税设 15% 标准税率封顶（500 万港币以上 16%），强积金 MPF 全年上限仅 HK$18,000。",
+      "高房租占支出大头，强烈建议按实际居住区域微调房租滑块。"
+    ],
+    "dataSourceTag": "World Bank ICP + IRD HK 2026",
+    "lastVerified": "2026-12"
+  }
+]

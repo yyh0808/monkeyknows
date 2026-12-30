@@ -1,6 +1,10 @@
-export default defineNuxtPlugin(async (nuxtApp) => {
-    const auth = useAuthStore()
+export default defineNuxtPlugin(async () => {
+  // Phase 1 runs zero-friction without login; skip server-side auth calls during SSG prerender.
+  if (import.meta.server) return
 
-    // Initialize auth state (fetch user from cookie/session)
-    await auth.init()
+  const config = useRuntimeConfig()
+  if (!config.public.enableAuth) return
+
+  const auth = useAuthStore()
+  await auth.init()
 })

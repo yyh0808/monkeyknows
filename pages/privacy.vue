@@ -1,111 +1,46 @@
+<script setup lang="ts">
+useSeoMeta({
+  title: 'Privacy Policy',
+  description: 'CityNetPay privacy policy covering browser-side salary calculations, analytics, advertising cookies, and user privacy.'
+})
+</script>
+
 <template>
-  <div class="min-h-screen bg-gray-50 dark:bg-gray-950 py-12">
-    <UContainer>
-      <div class="max-w-4xl mx-auto">
-        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-8">{{ $t('privacy.title') }}</h1>
-        
-        <div class="prose prose-gray dark:prose-invert max-w-none">
-          <p class="text-lg text-gray-600 dark:text-gray-400 mb-6">
-            {{ $t('privacy.lastUpdated') }}: {{ new Date().toLocaleDateString() }}
-          </p>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+    <header class="space-y-2">
+      <h1 class="text-3xl font-bold text-zinc-900 dark:text-white">Privacy Policy</h1>
+      <p class="text-sm text-zinc-500">Last updated: December 30, 2026</p>
+    </header>
 
-          <section class="mb-8">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">{{ $t('privacy.intro') }}</h2>
-            <p class="text-gray-600 dark:text-gray-400 mb-4">
-              {{ $t('privacy.introText') }}
-            </p>
-          </section>
+    <div class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 sm:p-8 space-y-6 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+      <section class="space-y-2">
+        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">1. Client-Side Calculation Privacy</h2>
+        <p>
+          All interactive salary, tax, and rent inputs entered on CityNetPay run locally inside your browser. We do not store or log your personal salary figures on our servers during normal web usage.
+        </p>
+      </section>
 
-          <section class="mb-8">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">{{ $t('privacy.dataCollect') }}</h2>
-            <p class="text-gray-600 dark:text-gray-400 mb-4">
-              {{ $t('privacy.dataCollectText') }}
-            </p>
-            <ul class="list-disc list-inside text-gray-600 dark:text-gray-400 mb-4 space-y-2">
-              <li><strong>{{ $t('privacy.identityData') }}:</strong> includes username, email address</li>
-              <li><strong>{{ $t('privacy.technicalData') }}:</strong> includes IP address, browser type and version, time zone setting, browser plug-in types and versions, operating system and platform</li>
-              <li><strong>{{ $t('privacy.usageData') }}:</strong> includes information about how you use our website and services</li>
-              <li><strong>{{ $t('privacy.contentData') }}:</strong> includes wiki entries, comments, and other content you create</li>
-            </ul>
-          </section>
+      <section class="space-y-2">
+        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">2. Analytics &amp; Advertising</h2>
+        <p>
+          We may use privacy-respecting analytics (such as Google Analytics) to understand aggregate page traffic and improve supported cities. When advertising (such as Google AdSense) is enabled, third-party vendors including Google use cookies to serve ads based on prior visits to this website or other websites. You may opt out of personalized advertising via Google Ad Settings.
+        </p>
+      </section>
 
-          <section class="mb-8">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">{{ $t('privacy.useData') }}</h2>
-            <p class="text-gray-600 dark:text-gray-400 mb-4">
-              {{ $t('privacy.useDataText') }}
-            </p>
-            <ul class="list-disc list-inside text-gray-600 dark:text-gray-400 mb-4 space-y-2">
-              <li>To provide and maintain our Service</li>
-              <li>To notify you about changes to our Service</li>
-              <li>To allow you to participate in interactive features</li>
-              <li>To provide customer support</li>
-              <li>To gather analysis or valuable information to improve our Service</li>
-              <li>To monitor the usage of our Service</li>
-              <li>To detect, prevent and address technical issues</li>
-            </ul>
-          </section>
+      <section class="space-y-2">
+        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">3. Affiliate Disclosures</h2>
+        <p>
+          Some pages may contain affiliate links to cross-border financial or insurance services (such as Wise or SafetyWing). Clicking these links may earn CityNetPay a commission at no additional cost to you.
+        </p>
+      </section>
 
-          <section class="mb-8">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">{{ $t('privacy.dataSecurity') }}</h2>
-            <p class="text-gray-600 dark:text-gray-400 mb-4">
-              We have put in place appropriate security measures to prevent your personal data from being accidentally lost, used or accessed in an unauthorized way, altered or disclosed.
-            </p>
-          </section>
-
-          <section class="mb-8">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">{{ $t('privacy.dataRetention') }}</h2>
-            <p class="text-gray-600 dark:text-gray-400 mb-4">
-              We will only retain your personal data for as long as necessary to fulfill the purposes we collected it for, including for the purposes of satisfying any legal, accounting, or reporting requirements.
-            </p>
-          </section>
-
-          <section class="mb-8">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">{{ $t('privacy.legalRights') }}</h2>
-            <p class="text-gray-600 dark:text-gray-400 mb-4">
-              Under certain circumstances, you have rights under data protection laws in relation to your personal data, including the right to:
-            </p>
-            <ul class="list-disc list-inside text-gray-600 dark:text-gray-400 mb-4 space-y-2">
-              <li>Request access to your personal data</li>
-              <li>Request correction of your personal data</li>
-              <li>Request erasure of your personal data</li>
-              <li>Object to processing of your personal data</li>
-              <li>Request restriction of processing your personal data</li>
-              <li>Request transfer of your personal data</li>
-              <li>Right to withdraw consent</li>
-            </ul>
-          </section>
-
-          <section class="mb-8">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">{{ $t('privacy.cookies') }}</h2>
-            <p class="text-gray-600 dark:text-gray-400 mb-4">
-              We use cookies and similar tracking technologies to track activity on our Service and hold certain information. You can instruct your browser to refuse all cookies or to indicate when a cookie is being sent.
-            </p>
-          </section>
-
-          <section class="mb-8">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">{{ $t('privacy.changes') }}</h2>
-            <p class="text-gray-600 dark:text-gray-400 mb-4">
-              We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page and updating the "Last updated" date.
-            </p>
-          </section>
-
-          <section class="mb-8">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">{{ $t('privacy.contact') }}</h2>
-            <p class="text-gray-600 dark:text-gray-400">
-              If you have any questions about this Privacy Policy, please contact us at: 
-              <a href="mailto:privacy@monkeyknowswiki.com" class="text-primary-600 dark:text-primary-400 hover:underline">
-                privacy@monkeyknowswiki.com
-              </a>
-            </p>
-          </section>
-        </div>
-
-        <div class="mt-12 pt-8 border-t border-gray-200 dark:border-gray-800">
-          <NuxtLink to="/" class="text-primary-600 dark:text-primary-400 hover:underline">
-            ← {{ $t('privacy.backToHome') }}
-          </NuxtLink>
-        </div>
-      </div>
-    </UContainer>
+      <section class="space-y-2">
+        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">4. Contact</h2>
+        <p>
+          For privacy questions or data removal requests, email us at
+          <a href="mailto:contact@citynetpay.com" class="text-emerald-600 hover:underline">contact@citynetpay.com</a>.
+        </p>
+      </section>
+    </div>
   </div>
 </template>

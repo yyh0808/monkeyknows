@@ -1,62 +1,37 @@
-name = "dev-wiki-worker"
+name = "citynetpay-worker"
 main = "src/index.ts"
 compatibility_date = "2024-09-23"
 compatibility_flags = ["nodejs_compat"]
 
-# KV Namespace for storing db.json content (same as Pages)
-[[kv_namespaces]]
-binding = "CONTENT_KV"
-id = "f1c09b9231d24700ae0b511883833e34"
-preview_id = ""
+# Zero-KV hot path: tax engine & city datasets are bundled statically into Worker code.
+# Dynamic state (Phase 2: Stripe subscriptions, API keys, usage quotas) uses D1.
 
-# KV Namespace for authentication data (verification codes, rate limiting)
-[[kv_namespaces]]
-binding = "AUTH_KV"
-id = "f1c09b9231d24700ae0b511883833e34"  # TODO: Create KV namespace and add ID here
-preview_id = ""
+[[d1_databases]]
+binding = "DB"
+database_name = "citynetpay-db"
+database_id = "997a0e51-dd32-4c14-88d9-e3619806a1d1"
 
-# Email Sending binding for sending verification codes
-# Requires Email Routing to be enabled on the domain
+# Email Sending binding (optional, for contact form)
 [[send_email]]
 name = "SEND_EMAIL"
 
-# D1 Database binding for user data and password reset
-[[d1_databases]]
-binding = "DB"
-database_name = "dev-wiki-auth"
-database_id = "997a0e51-dd32-4c14-88d9-e3619806a1d1"  # TODO: Add your D1 database ID here
-
-# Environment variables
 [vars]
-# Allowed origins for CORS (comma-separated)
-ALLOWED_ORIGINS = "http://localhost:3000,https://monkeyknows.wiki"
-# Sender email address for verification codes
-SENDER_EMAIL = "monkeyknows@monkeyknows.wiki"
-# Sender name displayed in emails
-SENDER_NAME = "Monkey Knows Wiki"
-# Contact form recipient email (will be forwarded via Email Routing)
-CONTACT_EMAIL = "contact@monkeyknows.wiki"
-# Cloudflare Tunnel URL for database connection (if using MongoDB via Tunnel)
-# TUNNEL_DB_URL = ""
+SITE_URL = "https://citynetpay.com"
+ALLOWED_ORIGINS = "http://localhost:3000,https://citynetpay.com,https://www.citynetpay.com"
+SENDER_EMAIL = "hello@citynetpay.com"
+SENDER_NAME = "CityNetPay"
+CONTACT_EMAIL = "contact@citynetpay.com"
 
-# Secrets (add via wrangler secret put):
-# - JWT_SECRET (same as Pages, for token verification)
-# - TUNNEL_API_KEY (optional, for Tunnel authentication)
-# - EMAIL_FORWARD (private email address to forward contact form submissions)
-# - TURNSTILE_SECRET_KEY (for verifying Turnstile tokens)
-# - WEBSERVER_API_READ_KEY (API key for read operations via Tunnel)
-# - WEBSERVER_API_WRITE_KEY (API key for write operations via Tunnel)
+# Phase 2: FastAPI PDF Report generator via VPC Service Binding (only invoked on paid PDF export)
+WEBSERVER_API_URL = "http://192.168.10.65:8080"
 
-# Webserver API (MongoDB via CF Tunnel)
-# 配置后将使用 MongoDB 而非 KV 存储
-# VPC Service 会路由到 Tunnel 连接的内部服务
-WEBSERVER_API_URL = "http://192.168.10.65:8080"  # 内网 webserver IP 地址
-
-# VPC Service Binding - 用于访问 Cloudflare Tunnel 内的服务
-[[vpc_services]]
-binding = "VPC_SERVICE"
-service_id = "019b1145-2031-7613-afc3-d1008380da8c"
-remote = true  # 启用远程绑定以支持本地开发
+# Secrets (add via wrangler secret put when enabling Phase 2 features):
+# - JWT_SECRET
+# - STRIPE_SECRET_KEY
+# - STRIPE_WEBHOOK_SECRET
+# - TURNSTILE_SECRET_KEY
+# - EMAIL_FORWARD
+# - WEBSERVER_API_WRITE_KEY
 
 [observability]
 [observability.logs]

@@ -1,104 +1,39 @@
 <script setup lang="ts">
-const { t } = useI18n()
+const localePath = useLocalePath()
 
-useHead({
-  title: t('about.title'),
-  meta: [
-    { name: 'description', content: t('about.intro') }
-  ]
+useSeoMeta({
+  title: 'About CityNetPay',
+  description: 'CityNetPay helps professionals, remote workers, and relocating families compare true after-tax income and real purchasing power across 24 global cities.'
 })
 </script>
 
 <template>
-  <div class="container mx-auto px-4 py-12 max-w-4xl">
-    <div class="space-y-12">
-      <!-- Header -->
-      <div class="text-center space-y-4">
-        <h1 class="text-4xl font-bold font-title text-zinc-900 dark:text-zinc-100">{{ $t('about.title') }}</h1>
-        <p class="text-xl text-zinc-600 dark:text-zinc-400 max-w-2xl mx-auto">
-          {{ $t('about.intro') }}
-        </p>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+    <header class="space-y-3">
+      <h1 class="text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white">About CityNetPay</h1>
+      <p class="text-lg text-zinc-600 dark:text-zinc-400">
+        Making international job offers and relocation decisions transparent through exact tax math and real purchasing power.
+      </p>
+    </header>
+
+    <div class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 sm:p-8 space-y-4 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
+      <p>
+        Comparing a $165,000 offer in San Francisco against ¥12,000,000 in Tokyo or £95,000 in London against AED 380,000 in Dubai is notoriously misleading if you only look at nominal exchange rates or consumer price indexes.
+      </p>
+      <p>
+        <strong>CityNetPay (citynetpay.com)</strong> combines published 2025/2026 national, state, and municipal tax tables, social security caps, expat regimes (such as the Dutch 30% ruling and Spanish Beckham Law), and official statistical cost-of-living baselines into a single fast, zero-friction comparison engine.
+      </p>
+      <p>
+        Every formula runs deterministically on both our web interface and our remote Model Context Protocol (MCP) server, so both humans and AI assistants receive consistent, auditable numbers.
+      </p>
+      <div class="pt-4 flex flex-wrap gap-3">
+        <NuxtLink :to="localePath('/')">
+          <UButton color="emerald">Start Comparing Cities</UButton>
+        </NuxtLink>
+        <NuxtLink :to="localePath('/methodology')">
+          <UButton color="gray" variant="outline">Read Methodology</UButton>
+        </NuxtLink>
       </div>
-
-      <UDivider />
-
-      <!-- Mission -->
-      <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-          <UIcon name="i-heroicons-rocket-launch" class="w-6 h-6 text-primary-500" />
-          {{ $t('about.missionTitle') }}
-        </h2>
-        <p class="text-lg text-zinc-700 dark:text-zinc-300 leading-relaxed">
-          {{ $t('about.missionText') }}
-        </p>
-      </section>
-
-      <!-- Features -->
-      <section class="space-y-6">
-        <h2 class="text-2xl font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-          <UIcon name="i-heroicons-sparkles" class="w-6 h-6 text-primary-500" />
-          {{ $t('about.featuresTitle') }}
-        </h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <UCard v-for="(feature, index) in $tm('about.featuresList')" :key="index" class="h-full">
-            <div class="prose dark:prose-invert">
-              <Markdown :source="$rt(feature)" />
-            </div>
-          </UCard>
-        </div>
-      </section>
-
-      <!-- Tech Stack -->
-      <section class="space-y-6">
-        <h2 class="text-2xl font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-          <UIcon name="i-heroicons-code-bracket-square" class="w-6 h-6 text-primary-500" />
-          {{ $t('about.techStackTitle') }}
-        </h2>
-        <p class="text-lg text-zinc-700 dark:text-zinc-300">
-          {{ $t('about.techStackText') }}
-        </p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-          <div v-for="(tech, index) in $tm('about.techStackList')" :key="index" 
-               class="p-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
-            <div class="prose dark:prose-invert text-sm">
-              <Markdown :source="$rt(tech)" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <UDivider />
-
-      <!-- Join Us & Contact -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <section class="space-y-4">
-          <h2 class="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-            {{ $t('about.joinUsTitle') }}
-          </h2>
-          <p class="text-zinc-700 dark:text-zinc-300">
-            {{ $t('about.joinUsText') }}
-          </p>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-            {{ $t('about.contactTitle') }}
-          </h2>
-          <p class="text-zinc-700 dark:text-zinc-300">
-            {{ $t('about.contactText') }}
-          </p>
-          <div class="flex gap-4">
-            <UButton to="https://github.com" target="_blank" icon="i-simple-icons-github" color="gray" variant="ghost">
-              GitHub
-            </UButton>
-          </div>
-        </section>
-      </div>
-
     </div>
   </div>
 </template>
-
-<style scoped>
-/* Helper component for rendering markdown snippets */
-</style>

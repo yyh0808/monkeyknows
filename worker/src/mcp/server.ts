@@ -1,0 +1,309 @@
+/**
+ * Stateless Remote MCP Server (Streamable HTTP JSON-RPC 2.0) for CityNetPay.
+ * Zero KV reads/writes — executes the bundled deterministic tax & purchasing power engine.
+ */
+import {
+  CITIES,
+  FX_RATES,
+  buildCompareVisualUrl,
+  compareCities,
+  formatMoney,
+  getCityBySlug
+} from '#shared/engine/compare'
+import { calculateTax } from '#shared/tax/registry'
+import type { FilingStatus } from '#shared/types/tax'
+import type { HouseholdType, HousingType } from '#shared/types/compare'
+import type { Env } from '../types'
+
+interface JsonRpcRequest {
+  jsonrpc?: string
+  id?: string | number | null
+  method?: string
+  params?: Record<string, unknown>
+}
+
+const MCP_TOOLS = [
+  {
+    name: 'list_supported_cities',
+    description:
+      'List all 24 global cities supported by CityNetPay with their currency, tax jurisdiction, and cost-of-living index (NYC = 100).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        region: {
+          type: 'string',
+          enum: ['north-america', 'europe', 'middle-east', 'apac'],
+          description: 'Optional region filter'
+        }
+      }
+    }
+  },
+  {
+    name: 'calculate_after_tax_salary',
+    description:
+      'Calculate exact deterministic 2026 net take-home pay, income tax, local/state tax, social security caps, and tax-trap warnings for a supported global city.',
+    inputSchema: {
+      type: 'object',
+      required: ['city_slug', 'gross_annual'],
+      properties: {
+        city_slug: { type: 'string', description: 'City slug, e.g. san-francisco, tokyo, london, dubai, singapore, shanghai' },
+        gross_annual: { type: 'number', description: 'Gross annual salary in the city local currency' },
+        filing_status: { type: 'string', enum: ['single', 'married'], default: 'single' },
+        expat_regime: { type: 'boolean', description: 'Enable applicable expat tax regime (e.g., NL 30% ruling, ES Beckham Law, SG EP 0% CPF)' }
+      }
+    }
+  },
+  {
+    name: 'compare_city_offers',
+    description:
+      'Compare two city salaries after exact national/local taxes, social security, and housing/living costs. Returns monthly & 5-year USD savings difference, equivalent break-even salary, tax warnings, and a pre-filled interactive visualUrl.',
+    inputSchema: {
+      type: 'object',
+      required: ['from_city', 'from_gross', 'to_city'],
+      properties: {
+        from_city: { type: 'string', description: 'Current city slug (e.g. san-francisco)' },
+        from_gross: { type: 'number', description: 'Gross annual salary in from_city local currency' },
+        to_city: { type: 'string', description: 'Target city slug (e.g. tokyo)' },
+        to_gross: { type: 'number', description: 'Optional target offer gross annual salary in to_city local currency' },
+        household: { type: 'string', enum: ['single', 'couple', 'family'], default: 'single' },
+        housing: { type: 'string', enum: ['1br-center', '1br-suburb', '3br-family'], default: '1br-center' }
+      }
+    }
+  },
+  {
+    name: 'find_equivalent_salary',
+    description:
+      'Deterministically calculate the exact gross annual salary required in a target city to match your current monthly USD disposable savings after taxes and living expenses.',
+    inputSchema: {
+      type: 'object',
+      required: ['from_city', 'from_gross', 'to_city'],
+      properties: {
+        from_city: { type: 'string', description: 'Current city slug' },
+        from_gross: { type: 'number', description: 'Current gross annual salary in local currency' },
+        to_city: { type: 'string', description: 'Target city slug' },
+        household: { type: 'string', enum: ['single', 'couple', 'family'], default: 'single' },
+        housing: { type: 'string', enum: ['1br-center', '1br-suburb', '3br-family'], default: '1br-center' }
+      }
+    }
+  }
+]
+
+function rpcResult(id: string | number | null | undefined, result: unknown): Response {
+  return Response.json({ jsonrpc: '2.0', id: id ?? null, result })
+}
+
+function rpcError(id: string | number | null | undefined, code: number, message: string): Response {
+  return Response.json({ jsonrpc: '2.0', id: id ?? null, error: { code, message } })
+}
+
+function executeTool(name: string, args: Record<string, unknown>, siteUrl: string) {
+  if (name === 'list_supported_cities') {
+    const region = args.region ? String(args.region) : undefined
+    const list = region ? CITIES.filter(c => c.region === region) : CITIES
+    const payload = {
+      fxDate: FX_RATES.updatedAt,
+      total: list.length,
+      cities: list.map(c => ({
+        slug: c.slug,
+        name: c.nameEn,
+        country: c.countryCode,
+        currency: c.currency,
+        region: c.region,
+        colIndexVsNyc: c.colIndexVsNyc
+      }))
+    }
+    return {
+      content: [{ type: 'text', text: JSON.stringify(payload, null, 2) }],
+      structuredContent: payload
+    }
+  }
+
+  if (name === 'calculate_after_tax_salary') {
+    const slug = String(args.city_slug || '').toLowerCase()
+    const gross = Number(args.gross_annual)
+    const city = getCityBySlug(slug)
+    if (!city) throw new Error(`Unknown city_slug: ${slug}`)
+    if (!Number.isFinite(gross) || gross < 0) throw new Error('gross_annual must be a non-negative number')
+
+    const filingStatus = (args.filing_status === 'married' ? 'married' : 'single') as FilingStatus
+    const expatTaxRegime = args.expat_regime !== undefined
+      ? Boolean(args.expat_regime)
+      : (city.jurisdictionId === 'sg')
+
+    const tax = calculateTax({
+      jurisdictionId: city.jurisdictionId,
+      grossAnnualLocal: gross,
+      filingStatus,
+      expatTaxRegime
+    })
+
+    const payload = {
+      city: city.nameEn,
+      currency: city.currency,
+      tax,
+      visualUrl: `${siteUrl}/city/${city.slug}`
+    }
+    const summary = `${city.nameEn} (${formatMoney(gross, city.currency)} gross): Net ${formatMoney(tax.netAnnual, city.currency)}/yr (${formatMoney(tax.netMonthly, city.currency)}/mo), effective tax ${(tax.effectiveTaxRate * 100).toFixed(1)}%. Interactive breakdown: ${payload.visualUrl}`
+
+    return {
+      content: [{ type: 'text', text: `${summary}\n\n${JSON.stringify(payload, null, 2)}` }],
+      structuredContent: payload
+    }
+  }
+
+  if (name === 'compare_city_offers' || name === 'find_equivalent_salary') {
+    const fromCity = String(args.from_city || '').toLowerCase()
+    const toCity = String(args.to_city || '').toLowerCase()
+    const fromGross = Number(args.from_gross)
+    const toGross = args.to_gross !== undefined && args.to_gross !== null ? Number(args.to_gross) : null
+    const household = (['single', 'couple', 'family'].includes(String(args.household))
+      ? String(args.household)
+      : 'single') as HouseholdType
+    const housing = (['1br-center', '1br-suburb', '3br-family'].includes(String(args.housing))
+      ? String(args.housing)
+      : household === 'family' ? '3br-family' : '1br-center') as HousingType
+
+    const res = compareCities({
+      fromCitySlug: fromCity,
+      toCitySlug: toCity,
+      fromGrossAnnualLocal: fromGross,
+      toGrossAnnualLocal: toGross,
+      lifestyle: { household, housing }
+    })
+
+    const visualUrl = buildCompareVisualUrl(siteUrl, {
+      fromCitySlug: fromCity,
+      toCitySlug: toCity,
+      fromGrossAnnualLocal: fromGross,
+      toGrossAnnualLocal: name === 'find_equivalent_salary'
+        ? res.equivalent.requiredGrossLocal
+        : res.to.tax.grossAnnual,
+      household,
+      housing
+    })
+
+    if (name === 'find_equivalent_salary') {
+      const payload = {
+        fromCity: res.from.city.nameEn,
+        fromGrossLocal: res.from.tax.grossAnnual,
+        fromCurrency: res.from.city.currency,
+        fromMonthlySavingsUsd: res.from.monthlySavingsUsd,
+        toCity: res.to.city.nameEn,
+        toCurrency: res.to.city.currency,
+        equivalentGrossLocal: res.equivalent.requiredGrossLocal,
+        equivalentGrossUsd: res.equivalent.requiredGrossUsd,
+        warnings: [...res.from.tax.warnings, ...res.to.tax.warnings],
+        visualUrl
+      }
+      const summary = `To match ${formatMoney(res.from.tax.grossAnnual, res.from.city.currency)} in ${res.from.city.nameEn} (monthly savings ${formatMoney(res.from.monthlySavingsUsd, 'USD')}), you need ${formatMoney(res.equivalent.requiredGrossLocal, res.to.city.currency)}/yr (${formatMoney(res.equivalent.requiredGrossUsd, 'USD')}) gross in ${res.to.city.nameEn}. Interactive chart: ${visualUrl}`
+      return {
+        content: [{ type: 'text', text: `${summary}\n\n${JSON.stringify(payload, null, 2)}` }],
+        structuredContent: payload
+      }
+    }
+
+    const payload = {
+      winner: res.winner,
+      verdict: res.verdictEn,
+      monthlySavingsDiffUsd: res.monthlySavingsDiffUsd,
+      fiveYearSavingsDiffUsd: res.fiveYearSavingsDiffUsd,
+      equivalentGrossLocal: res.equivalent.requiredGrossLocal,
+      equivalentCurrency: res.to.city.currency,
+      from: {
+        city: res.from.city.nameEn,
+        grossLocal: res.from.tax.grossAnnual,
+        currency: res.from.city.currency,
+        effectiveTaxRate: res.from.tax.effectiveTaxRate,
+        netMonthlyUsd: res.from.netMonthlyUsd,
+        livingCostsUsd: res.from.expenses.totalMonthlyUsd,
+        monthlySavingsUsd: res.from.monthlySavingsUsd
+      },
+      to: {
+        city: res.to.city.nameEn,
+        grossLocal: res.to.tax.grossAnnual,
+        currency: res.to.city.currency,
+        effectiveTaxRate: res.to.tax.effectiveTaxRate,
+        netMonthlyUsd: res.to.netMonthlyUsd,
+        livingCostsUsd: res.to.expenses.totalMonthlyUsd,
+        monthlySavingsUsd: res.to.monthlySavingsUsd
+      },
+      warnings: [...res.from.tax.warnings, ...res.to.tax.warnings],
+      visualUrl,
+      disclaimer: res.disclaimer
+    }
+
+    return {
+      content: [{ type: 'text', text: `${res.verdictEn}\nInteractive chart & rent sliders: ${visualUrl}\n\n${JSON.stringify(payload, null, 2)}` }],
+      structuredContent: payload
+    }
+  }
+
+  throw new Error(`Unknown tool: ${name}`)
+}
+
+export async function handleMcpRequest(request: Request, env: Env): Promise<Response> {
+  if (request.method === 'GET') {
+    return Response.json({
+      name: 'citynetpay-mcp',
+      version: '2.0.0',
+      protocol: 'Model Context Protocol (Streamable HTTP JSON-RPC 2.0)',
+      endpoint: '/mcp',
+      tools: MCP_TOOLS.map(t => t.name),
+      docs: `${env.SITE_URL || 'https://citynetpay.com'}/llms.txt`
+    })
+  }
+
+  let body: JsonRpcRequest
+  try {
+    body = await request.json() as JsonRpcRequest
+  } catch {
+    return rpcError(null, -32700, 'Parse error: invalid JSON')
+  }
+
+  const { id, method, params } = body
+  const siteUrl = env.SITE_URL || 'https://citynetpay.com'
+
+  if (method === 'initialize') {
+    return rpcResult(id, {
+      protocolVersion: '2025-03-26',
+      serverInfo: {
+        name: 'citynetpay-mcp',
+        version: '2.0.0'
+      },
+      capabilities: {
+        tools: {}
+      }
+    })
+  }
+
+  if (method === 'notifications/initialized') {
+    return new Response(null, { status: 202 })
+  }
+
+  if (method === 'ping') {
+    return rpcResult(id, {})
+  }
+
+  if (method === 'tools/list') {
+    return rpcResult(id, { tools: MCP_TOOLS })
+  }
+
+  if (method === 'tools/call') {
+    const toolName = String(params?.name || '')
+    const toolArgs = (params?.arguments && typeof params.arguments === 'object'
+      ? params.arguments
+      : {}) as Record<string, unknown>
+
+    try {
+      const output = executeTool(toolName, toolArgs, siteUrl)
+      return rpcResult(id, output)
+    } catch (err: any) {
+      return rpcResult(id, {
+        isError: true,
+        content: [{ type: 'text', text: err?.message || 'Tool execution failed' }]
+      })
+    }
+  }
+
+  return rpcError(id, -32601, `Method not found: ${method}`)
+}
