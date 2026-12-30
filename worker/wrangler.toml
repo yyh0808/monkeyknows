@@ -3,6 +3,11 @@ main = "src/index.ts"
 compatibility_date = "2024-09-23"
 compatibility_flags = ["nodejs_compat"]
 
+# Automatically binds api.citynetpay.com + DNS + SSL on wrangler deploy
+routes = [
+  { pattern = "api.citynetpay.com", custom_domain = true }
+]
+
 # Zero-KV hot path: tax engine & city datasets are bundled statically into Worker code.
 # Dynamic state (Phase 2: Stripe subscriptions, API keys, usage quotas) uses D1.
 
