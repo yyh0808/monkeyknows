@@ -11,6 +11,7 @@ import { EXPAT_REGIME_SUPPORTED } from '#shared/tax/registry'
 const route = useRoute()
 const localePath = useLocalePath()
 const { locale } = useI18n()
+const config = useRuntimeConfig()
 const isZh = computed(() => locale.value === 'zh')
 
 const city = computed(() => getCityBySlug(String(route.params.slug || '')))
@@ -50,6 +51,29 @@ useSeoMeta({
     ? `2026 年${city.value!.nameZh}精确税后实得工资计算器，包含完整税档、社保封顶与月度房租生活成本基准。`
     : `Calculate exact 2026 net take-home pay, income tax, social security, and monthly cost of living in ${city.value!.nameEn} (${city.value!.currency}).`
 })
+
+useHead(() => ({
+  link: [
+    {
+      rel: 'canonical',
+      href: `${config.public.siteUrl}${isZh.value ? '/zh' : ''}/city/${city.value!.slug}/`
+    }
+  ],
+  script: [
+    {
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: `${city.value!.nameEn} After-Tax Salary Calculator`,
+        url: `${config.public.siteUrl}/city/${city.value!.slug}/`,
+        applicationCategory: 'FinanceApplication',
+        operatingSystem: 'All',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+      })
+    }
+  ]
+}))
 </script>
 
 <template>

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { CITIES, CITY_PAIRS, getCityBySlug } from '#shared/engine/compare'
 
-const { locale, t } = useI18n()
+const { locale } = useI18n()
 const localePath = useLocalePath()
+const config = useRuntimeConfig()
 const isZh = computed(() => locale.value === 'zh')
 
 useSeoMeta({
@@ -13,6 +14,37 @@ useSeoMeta({
     ? '精确计算全球 24 座热门城市的真实个税、社保、房租与生活成本，对比跨城/跨国 Offer 每月真实结余与等效税前年薪。'
     : 'Compare exact after-tax take-home pay, mandatory social security, rent, and monthly disposable savings across 24 global cities using 2026 official tax tables.'
 })
+
+useHead(() => ({
+  link: [
+    {
+      rel: 'canonical',
+      href: `${config.public.siteUrl}${isZh.value ? '/zh/' : '/'}`
+    }
+  ],
+  script: [
+    {
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'CityNetPay',
+        url: `${config.public.siteUrl}/`,
+        description: 'Deterministic after-tax salary and relocation purchasing power comparison across 24 global cities.'
+      })
+    },
+    {
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: 'CityNetPay',
+        url: `${config.public.siteUrl}/`,
+        logo: `${config.public.siteUrl}/icon-512.png`
+      })
+    }
+  ]
+}))
 
 const corridorOrder = ['us-domestic', 'na-apac', 'europe-global', 'apac-intra'] as const
 const groupedPairs = computed(() =>

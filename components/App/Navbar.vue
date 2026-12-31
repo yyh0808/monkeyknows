@@ -20,9 +20,13 @@ const languageItems = computed(() => [[
   <header class="sticky top-0 z-40 border-b border-zinc-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-950/90 backdrop-blur">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       <NuxtLink :to="localePath('/')" class="flex items-center gap-2.5 font-bold text-lg tracking-tight text-zinc-900 dark:text-white">
-        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white font-mono text-sm font-bold shadow-sm">
-          CN
-        </span>
+        <img
+          :src="isDark ? '/logo-dark.png' : '/logo-light.png'"
+          alt="CityNetPay"
+          width="32"
+          height="32"
+          class="h-8 w-8 rounded-lg object-contain"
+        >
         <span class="font-mono">CityNetPay</span>
       </NuxtLink>
 

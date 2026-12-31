@@ -28,11 +28,13 @@ Sitemap: ${SITE_URL}/sitemap.xml
 `
 writeFileSync(resolve(process.cwd(), 'public/robots.txt'), robots, 'utf-8')
 
-// 2. sitemap.xml
+// 2. sitemap.xml (trailing slashes match Cloudflare Pages canonical 308 behavior)
+const withSlash = (p) => (p.endsWith('/') ? p : `${p}/`)
 const urlEntries = []
 const addLocalizedUrl = (path, priority, changefreq) => {
-  const enUrl = `${SITE_URL}${path}`
-  const zhUrl = `${SITE_URL}/zh${path === '/' ? '' : path}`
+  const norm = withSlash(path)
+  const enUrl = `${SITE_URL}${norm}`
+  const zhUrl = `${SITE_URL}/zh${norm}`
   for (const loc of [enUrl, zhUrl]) {
     urlEntries.push(`  <url>
     <loc>${loc}</loc>

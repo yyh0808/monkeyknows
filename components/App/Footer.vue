@@ -8,9 +8,13 @@ const localePath = useLocalePath()
       <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
         <div>
           <NuxtLink :to="localePath('/')" class="flex items-center gap-2 font-bold text-lg text-zinc-900 dark:text-white mb-3">
-            <span class="inline-flex h-7 w-7 items-center justify-center rounded-md bg-emerald-600 text-white font-mono text-xs font-bold">
-              CN
-            </span>
+            <img
+              :src="$colorMode.value === 'dark' ? '/logo-dark.png' : '/logo-light.png'"
+              alt="CityNetPay"
+              width="28"
+              height="28"
+              class="h-7 w-7 rounded-md object-contain"
+            >
             <span class="font-mono">CityNetPay</span>
           </NuxtLink>
           <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">

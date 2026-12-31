@@ -74,7 +74,7 @@ useHead(() => ({
   link: [
     {
       rel: 'canonical',
-      href: `${config.public.siteUrl}${isZh.value ? '/zh' : ''}/compare/${fromCity.value.slug}-vs-${toCity.value.slug}`
+      href: `${config.public.siteUrl}${isZh.value ? '/zh' : ''}/compare/${fromCity.value.slug}-vs-${toCity.value.slug}/`
     }
   ],
   script: [
