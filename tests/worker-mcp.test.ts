@@ -152,5 +152,11 @@ describe('Zero-KV Worker REST API & Remote MCP Server', () => {
 
     const badVerify = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/checkout/verify?session_id=invalid'), env)
     expect(badVerify.status).toBe(400)
+
+    const openapiRes = await worker.fetch(new Request('https://api.citynetpay.com/openapi.json'), env)
+    expect(openapiRes.status).toBe(200)
+    const spec = await openapiRes.json() as any
+    expect(spec.openapi).toBe('3.1.0')
+    expect(spec.paths['/api/v1/compare']).toBeDefined()
   })
 })

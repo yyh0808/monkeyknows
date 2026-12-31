@@ -8,7 +8,12 @@ const GUIDE_SLUGS = [
   'us-zero-income-tax-states-2026',
   'europe-expat-tax-regimes-2026',
   'uk-100k-tax-trap-and-relocation-2026',
-  'moving-to-japan-year-2-resident-tax-2026'
+  'moving-to-japan-year-2-resident-tax-2026',
+  'singapore-vs-hong-kong-vs-dubai-tax-2026',
+  'germany-vs-switzerland-salary-2026',
+  'canada-vs-us-tech-salary-2026',
+  'australia-vs-uk-vs-singapore-2026',
+  'remote-worker-salary-geo-arbitrage-2026'
 ]
 
 function getPrerenderRoutes(): string[] {
@@ -149,6 +154,8 @@ export default defineNuxtConfig({
             '/sitemap-*.xml',
             '/robots.txt',
             '/ads.txt',
+            '/7c8f4a2e9b1d4e6f8a3c5d7e9f1a2b3c.txt',
+            '/.well-known/*',
             '/llms.txt',
             '/llms-full.txt',
             '/favicon.ico',

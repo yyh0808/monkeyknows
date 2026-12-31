@@ -20,7 +20,12 @@ const GUIDE_SLUGS = [
   'us-zero-income-tax-states-2026',
   'europe-expat-tax-regimes-2026',
   'uk-100k-tax-trap-and-relocation-2026',
-  'moving-to-japan-year-2-resident-tax-2026'
+  'moving-to-japan-year-2-resident-tax-2026',
+  'singapore-vs-hong-kong-vs-dubai-tax-2026',
+  'germany-vs-switzerland-salary-2026',
+  'canada-vs-us-tech-salary-2026',
+  'australia-vs-uk-vs-singapore-2026',
+  'remote-worker-salary-geo-arbitrage-2026'
 ]
 
 const cities = JSON.parse(readFileSync(resolve(process.cwd(), 'shared/data/cities.json'), 'utf-8'))
@@ -125,6 +130,8 @@ const llmsTxt = `# CityNetPay
 
 ## AI Agent & API Endpoints
 - Remote MCP Server (Streamable HTTP JSON-RPC 2.0): ${API_URL}/mcp
+- MCP Discovery Manifest: ${SITE_URL}/.well-known/mcp.json
+- OpenAPI 3.1 Spec: ${API_URL}/openapi.json
 - MCP Tools: \`list_supported_cities\`, \`calculate_after_tax_salary\`, \`compare_city_offers\`, \`find_equivalent_salary\`
 - REST API Catalog: GET ${API_URL}/api/v1/cities
 - REST Tax Endpoint: POST ${API_URL}/api/v1/tax

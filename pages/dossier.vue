@@ -5,7 +5,7 @@ import {
   formatMoney,
   getCityBySlug
 } from '#shared/engine/compare'
-import { buildLocalizedVerdict, getCityName, normalizeLocale } from '#shared/i18n/catalog'
+import { buildLocalizedVerdict, getCityName, normalizeLocale, type SupportedLocale } from '#shared/i18n/catalog'
 import type { HouseholdType, HousingType } from '#shared/types/compare'
 
 const route = useRoute()
@@ -14,13 +14,184 @@ const { locale } = useI18n()
 const config = useRuntimeConfig()
 const currentLocale = computed(() => normalizeLocale(locale.value))
 
+const COPY: Record<SupportedLocale, {
+  pageTitle: string
+  backLabel: string
+  unlockCta: string
+  payCta: string
+  printCta: string
+  oneTimeBadge: string
+  gateTitle: string
+  gateSub: string
+  f1: string
+  f2: string
+  f3: string
+  f4: string
+  previewTag: string
+  s1: string
+  s2: string
+  s3a: string
+  s3b: string
+  s4: string
+  unlockedBanner: string
+}> = {
+  en: {
+    pageTitle: 'Executive Relocation & Offer Negotiation PDF Dossier',
+    backLabel: 'Back to Comparator',
+    unlockCta: 'Unlock Full PDF Dossier · $9.90',
+    payCta: 'Unlock Now · $9.90 (Stripe)',
+    printCta: 'Save / Print Full PDF',
+    oneTimeBadge: 'One-Time Payment · $9.90 USD · Instant Access',
+    gateTitle: 'Unlock Sections 2–4 & Boardroom-Ready PDF Export',
+    gateSub: 'Negotiate a stronger relocation package using verifiable 2026 tax schedules, ±10% FX stress math, and 5-year wealth modeling.',
+    f1: 'Section 2: 3-Tier Counter-Offer Negotiation Matrix (Baseline vs Break-Even vs +15% Target Ask)',
+    f2: 'Section 3: ±10% FX Volatility Stress Test & 1/3/5-Year Compounded Net Wealth Model',
+    f3: 'Section 4: Statutory Tax-Trap Audit & First-90-Days Tax/Banking Relocation Checklist',
+    f4: 'Instant Clean PDF Export: A4/Letter print-optimized layout ready to share with HR or your partner',
+    previewTag: 'Blurred Preview — Included in Full Dossier',
+    s1: '1. Executive Verdict & Break-Even Anchor',
+    s2: '2. Offer Negotiation & Counter-Proposal Matrix',
+    s3a: '3A. ±10% Exchange Rate Volatility Stress Test',
+    s3b: '3B. 1 / 3 / 5-Year Compounded Net Wealth Projection (5% Annual Return)',
+    s4: '4. Statutory Tax-Trap Audit & First-90-Days Action Plan',
+    unlockedBanner: 'Unlocked! Full Executive Dossier ready.'
+  },
+  ja: {
+    pageTitle: '海外転職・オファー交渉用 エグゼクティブPDFレポート',
+    backLabel: '比較画面に戻る',
+    unlockCta: '完全版PDFレポートを購入 · $9.90',
+    payCta: 'Stripeで即時購入 · $9.90',
+    printCta: 'PDFとして保存 / 印刷',
+    oneTimeBadge: '買い切り $9.90 USD · 即時アンロック',
+    gateTitle: '第2〜4章＆印刷用PDFエクスポートをアンロック',
+    gateSub: '2026年公式税率表・為替±10%ストレステスト・5年間複利資産試算で、根拠ある年収交渉を実現します。',
+    f1: '第2章：3段階カウンターオファー交渉マトリクス（提示額 / 損益分岐 / +15%目標）',
+    f2: '第3章：為替±10%変動ストレステスト＆1・3・5年複利純資産シミュレーション',
+    f3: '第4章：各国税制トラップ監査＆移住後90日間の税務・銀行チェックリスト',
+    f4: '即時PDF出力：A4印刷最適化レイアウトでパートナーやHRとの共有に最適',
+    previewTag: 'ぼかしプレビュー（完全版に含まれます）',
+    s1: '1. エグゼクティブ結論・損益分岐年収アンカー',
+    s2: '2. 3段階オファー交渉・カウンター提示マトリクス',
+    s3a: '3A. 為替レート ±10% 変動ストレステスト',
+    s3b: '3B. 1年・3年・5年 複利純資産シミュレーション（年利5%想定）',
+    s4: '4. 税制トラップ監査＆移住後90日アクションプラン',
+    unlockedBanner: '購入確認完了！完全版PDFレポートが利用可能です。'
+  },
+  de: {
+    pageTitle: 'Executive Gehalts- & Umzugs-Dossier (PDF)',
+    backLabel: 'Zurück zum Vergleich',
+    unlockCta: 'Vollständiges PDF-Dossier · $9.90',
+    payCta: 'Jetzt freischalten · $9.90 (Stripe)',
+    printCta: 'Als PDF speichern / drucken',
+    oneTimeBadge: 'Einmalzahlung · $9.90 USD · Sofortzugang',
+    gateTitle: 'Abschnitte 2–4 & druckfertigen PDF-Export freischalten',
+    gateSub: 'Verhandeln Sie Ihr Umzugspaket mit belastbaren 2026er Steuertabellen, ±10% FX-Stresstest und 5-Jahres-Vermögensmodell.',
+    f1: 'Abschnitt 2: 3-Stufen-Gegenangebot-Matrix (Basis / Break-Even / +15% Ziel)',
+    f2: 'Abschnitt 3: ±10% Wechselkurs-Stresstest & 1/3/5-Jahres-Vermögensprognose',
+    f3: 'Abschnitt 4: Steuerfallen-Audit & 90-Tage-Checkliste für Steuern & Banking',
+    f4: 'Sofortiger A4-PDF-Export ohne Werbung oder Navigationsleisten',
+    previewTag: 'Vorschau (im vollständigen Dossier enthalten)',
+    s1: '1. Executive-Fazit & Break-Even-Gehaltsanker',
+    s2: '2. Verhandlungs- & Gegenangebot-Matrix',
+    s3a: '3A. ±10% Wechselkurs-Stresstest',
+    s3b: '3B. 1 / 3 / 5-Jahres-Vermögensentwicklung (5% Rendite p.a.)',
+    s4: '4. Steuerfallen-Audit & 90-Tage-Aktionsplan',
+    unlockedBanner: 'Freigeschaltet! Ihr vollständiges Dossier ist bereit.'
+  },
+  fr: {
+    pageTitle: 'Dossier PDF Exécutif de Négociation & Expatriation',
+    backLabel: 'Retour au comparateur',
+    unlockCta: 'Débloquer le PDF complet · $9.90',
+    payCta: 'Débloquer via Stripe · $9.90',
+    printCta: 'Enregistrer / Imprimer en PDF',
+    oneTimeBadge: 'Paiement unique · $9.90 USD · Accès immédiat',
+    gateTitle: 'Débloquez les sections 2 à 4 et l’export PDF haute qualité',
+    gateSub: 'Appuyez votre négociation salariale sur les barèmes fiscaux 2026, un stress-test change ±10% et une projection sur 5 ans.',
+    f1: 'Section 2 : Matrice de contre-offre en 3 scénarios (Offre / Équilibre / +15%)',
+    f2: 'Section 3 : Stress-test de change ±10% & patrimoine composé sur 1/3/5 ans',
+    f3: 'Section 4 : Audit des pièges fiscaux & plan d’action des 90 premiers jours',
+    f4: 'Export PDF A4 instantané et épuré, prêt à partager',
+    previewTag: 'Aperçu flouté (inclus dans le dossier complet)',
+    s1: '1. Verdict exécutif & salaire d’équilibre',
+    s2: '2. Matrice de négociation et contre-proposition',
+    s3a: '3A. Stress-test de change ±10%',
+    s3b: '3B. Projection de patrimoine composé sur 1 / 3 / 5 ans (5%/an)',
+    s4: '4. Audit fiscal & plan d’action 90 jours',
+    unlockedBanner: 'Paiement confirmé ! Votre dossier complet est prêt.'
+  },
+  es: {
+    pageTitle: 'Informe PDF Ejecutivo de Negociación y Reubicación',
+    backLabel: 'Volver al comparador',
+    unlockCta: 'Desbloquear PDF completo · $9.90',
+    payCta: 'Pagar $9.90 con Stripe',
+    printCta: 'Guardar / Imprimir PDF',
+    oneTimeBadge: 'Pago único · $9.90 USD · Acceso inmediato',
+    gateTitle: 'Desbloquea las secciones 2–4 y la exportación PDF',
+    gateSub: 'Negocia una mejor oferta internacional con cálculos fiscales 2026, pruebas de divisa ±10% y proyección patrimonial a 5 años.',
+    f1: 'Sección 2: Matriz de contraoferta en 3 niveles (Actual / Equilibrio / +15%)',
+    f2: 'Sección 3: Prueba de estrés cambiario ±10% y patrimonio compuesto a 1/3/5 años',
+    f3: 'Sección 4: Auditoría de trampas fiscales y plan de primeros 90 días',
+    f4: 'Exportación PDF limpia lista para imprimir o compartir',
+    previewTag: 'Vista previa difuminada (incluida al desbloquear)',
+    s1: '1. Veredicto ejecutivo y salario de equilibrio',
+    s2: '2. Matriz de negociación y contraoferta',
+    s3a: '3A. Prueba de estrés cambiario ±10%',
+    s3b: '3B. Proyección patrimonial a 1 / 3 / 5 años (5% anual)',
+    s4: '4. Auditoría fiscal y checklist de 90 días',
+    unlockedBanner: '¡Desbloqueado! Tu informe PDF completo está listo.'
+  },
+  ko: {
+    pageTitle: '해외 오퍼 협상 및 이주 전략 PDF 리포트',
+    backLabel: '비교 계산기로 돌아가기',
+    unlockCta: '전체 PDF 리포트 잠금 해제 · $9.90',
+    payCta: 'Stripe로 즉시 결제 · $9.90',
+    printCta: 'PDF 저장 / 인쇄',
+    oneTimeBadge: '1회 결제 · $9.90 USD · 즉시 열람',
+    gateTitle: '2~4섹션 및 고품질 PDF 내보내기 잠금 해제',
+    gateSub: '2026년 공식 세율표, 환율 ±10% 스트레스 테스트, 5년 복리 자산 모델로 설득력 있는 연봉 협상을 준비하세요.',
+    f1: '섹션 2: 3단계 카운터 오퍼 협상 매트릭스 (현재 제안 / 손익분기 / +15% 목표)',
+    f2: '섹션 3: 환율 ±10% 변동성 테스트 및 1·3·5년 복리 순자산 시뮬레이션',
+    f3: '섹션 4: 세금 함정 감사 및 이주 첫 90일 세무·금융 체크리스트',
+    f4: '깔끔한 A4 인쇄용 PDF 즉시 저장',
+    previewTag: '블러 미리보기 (전체 리포트에 포함)',
+    s1: '1. 핵심 결론 및 손익분기 연봉 기준선',
+    s2: '2. 3단계 오퍼 협상 및 역제안 매트릭스',
+    s3a: '3A. 환율 ±10% 변동성 스트레스 테스트',
+    s3b: '3B. 1 / 3 / 5년 복리 순자산 전망 (연 5% 수익 가정)',
+    s4: '4. 세금 함정 감사 및 첫 90일 실행 계획',
+    unlockedBanner: '결제가 확인되었습니다! 전체 리포트를 PDF로 저장하세요.'
+  },
+  zh: {
+    pageTitle: '跨国谈薪与搬迁决策 PDF 高管报告',
+    backLabel: '返回双城对比器',
+    unlockCta: '解锁完整 PDF 谈薪报告 · $9.90',
+    payCta: 'Stripe 支付解锁 · $9.90',
+    printCta: '导出 / 打印完整 PDF',
+    oneTimeBadge: '一次性买断 · $9.90 USD · 支付即刻解锁',
+    gateTitle: '解锁第 2–4 节深度测算与干净 A4/Letter PDF 导出',
+    gateSub: '用 2026 官方税表、±10% 汇率压力测试与 5 年复利净资产数据，帮你在跨国 Offer 谈薪中多争取 10%–15% 总包。',
+    f1: '第 2 节：3 档反制谈薪矩阵（当前 Offer / 保本等效底线 / +15% 推荐还价锚点）',
+    f2: '第 3 节：±10% 汇率波动压力测试 & 1/3/5 年 5% 复利净资产对比表',
+    f3: '第 4 节：双城税制陷阱审计（如英国 62% 税崖 / 日本次年住民税）与落地 90 天清单',
+    f4: '一键导出无广告、无导航栏的干净排版 PDF，可直接发给伴侣或作为谈薪依据',
+    previewTag: '模糊预览 · 解锁后查看全部精确测算与 PDF 导出',
+    s1: '1. 核心结论与等效保本年薪锚点',
+    s2: '2. 3 档 Offer 反制谈薪矩阵',
+    s3a: '3A. ±10% 汇率波动压力测试',
+    s3b: '3B. 1 / 3 / 5 年复利净资产测算（按 5% 保守年化收益）',
+    s4: '4. 税制陷阱审计与搬迁前 90 天执行清单',
+    unlockedBanner: '支付已验证！完整高管报告已解锁，可直接导出 PDF。'
+  }
+}
+
+const tCopy = computed(() => COPY[currentLocale.value])
+
 useSeoMeta({
-  title: 'Executive Relocation & Offer Negotiation PDF Dossier',
+  title: () => tCopy.value.pageTitle,
   description: '4-section printable PDF report: 3-tier counter-offer matrix, ±10% FX stress test, 5-year net wealth compounding, and first-90-days relocation tax checklist.',
   robots: 'noindex, nofollow'
 })
 
-// Reactive dossier inputs (populated from query string OR verified Stripe session metadata)
 const fromSlug = ref(String(route.query.from || 'san-francisco'))
 const toSlug = ref(String(route.query.to || 'tokyo'))
 
@@ -42,13 +213,20 @@ const housing = ref<HousingType>(
 const fromExpat = ref(route.query.fromExpat === '1' || fromCity.value.jurisdictionId === 'sg')
 const toExpat = ref(route.query.toExpat === '1' || toCity.value.jurisdictionId === 'sg')
 
-// Payment verification state
 const isPaid = ref(false)
 const verifying = ref(false)
 const checkoutLoading = ref(false)
 const checkoutError = ref('')
 const customerEmail = ref<string | null>(null)
 const stripeNotReadyNotice = ref(false)
+
+function trackEvent(eventName: string, params: Record<string, unknown>) {
+  if (typeof window === 'undefined') return
+  const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag
+  if (typeof gtag === 'function') {
+    gtag('event', eventName, params)
+  }
+}
 
 onMounted(async () => {
   const sessionId = typeof route.query.session_id === 'string' ? route.query.session_id : ''
@@ -77,6 +255,13 @@ onMounted(async () => {
       }
       fromExpat.value = res.params?.fromExpat === '1'
       toExpat.value = res.params?.toExpat === '1'
+
+      trackEvent('purchase', {
+        transaction_id: sessionId,
+        value: 9.9,
+        currency: 'USD',
+        item_name: `${fromSlug.value}-vs-${toSlug.value}`
+      })
     }
   } catch {
     checkoutError.value = 'Could not verify payment session. Please refresh or contact contact@citynetpay.com.'
@@ -103,13 +288,12 @@ const result = computed(() =>
 
 const localizedVerdict = computed(() => buildLocalizedVerdict(result.value, currentLocale.value))
 
-// 3-Tier Counter-Offer Matrix: Current Offer, Break-Even Match, +15% Target Negotiation Anchor
 const negotiationTiers = computed(() => {
   const eq = result.value.equivalent.requiredGrossLocal
   const tiers = [
-    { label: 'Current Target Offer', gross: toSalary.value, badge: 'Baseline' },
-    { label: 'Break-Even Savings Match', gross: eq, badge: 'Floor Anchor' },
-    { label: 'Recommended Counter-Offer (+15%)', gross: Math.round((eq * 1.15) / 1000) * 1000, badge: 'Target Ask' }
+    { label: 'Current Target Offer', gross: toSalary.value },
+    { label: 'Break-Even Savings Match', gross: eq },
+    { label: 'Recommended Counter-Offer (+15%)', gross: Math.round((eq * 1.15) / 1000) * 1000 }
   ]
   return tiers.map(t => {
     const sim = compareCities({
@@ -131,7 +315,6 @@ const negotiationTiers = computed(() => {
   })
 })
 
-// FX Stress Test (-10% / Base / +10% target currency movement against USD)
 const fxStressRows = computed(() => {
   const baseSavings = result.value.to.monthlySavingsUsd
   const fromSavings = result.value.from.monthlySavingsUsd
@@ -151,7 +334,6 @@ const fxStressRows = computed(() => {
   })
 })
 
-// 1 / 3 / 5-Year Wealth Projection (assuming 5% conservative annual investment return on surplus savings)
 const wealthHorizonRows = computed(() => {
   const rMonthly = 0.05 / 12
   const fv = (pmt: number, years: number) => {
@@ -175,6 +357,13 @@ async function startStripeCheckout() {
   checkoutLoading.value = true
   checkoutError.value = ''
   stripeNotReadyNotice.value = false
+  trackEvent('begin_checkout', {
+    value: 9.9,
+    currency: 'USD',
+    from_city: fromCity.value.slug,
+    to_city: toCity.value.slug,
+    locale: currentLocale.value
+  })
   try {
     const res = await $fetch<{ configured?: boolean; url?: string; message?: string }>(
       `${config.public.workerApiUrl}/api/v1/checkout/dossier`,
@@ -218,7 +407,7 @@ function printPdf() {
         :to="localePath(`/compare/${fromCity.slug}-vs-${toCity.slug}`)"
         class="text-xs font-medium text-zinc-500 hover:text-emerald-600"
       >
-        ← Back to {{ getCityName(fromCity, currentLocale) }} vs {{ getCityName(toCity, currentLocale) }} Comparator
+        ← {{ tCopy.backLabel }} ({{ getCityName(fromCity, currentLocale) }} vs {{ getCityName(toCity, currentLocale) }})
       </NuxtLink>
 
       <div class="flex items-center gap-3">
@@ -228,7 +417,7 @@ function printPdf() {
           icon="i-heroicons-printer"
           @click="printPdf"
         >
-          Save / Print Full PDF
+          {{ tCopy.printCta }}
         </UButton>
         <UButton
           v-else
@@ -237,20 +426,20 @@ function printPdf() {
           icon="i-heroicons-lock-open"
           @click="startStripeCheckout"
         >
-          Unlock Full PDF Dossier · $9.90
+          {{ tCopy.unlockCta }}
         </UButton>
       </div>
     </div>
 
     <div v-if="verifying" class="rounded-2xl border border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/20 p-5 text-sm text-emerald-800 dark:text-emerald-300">
-      Verifying your Stripe payment session...
+      Verifying Stripe payment...
     </div>
 
     <div v-if="isPaid" class="rounded-2xl border border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/30 p-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
       <div class="text-sm text-emerald-900 dark:text-emerald-200">
-        <strong>Unlocked!</strong> Full Executive Dossier ready{{ customerEmail ? ` for ${customerEmail}` : '' }}. Click <strong>Save / Print Full PDF</strong> to export clean A4/Letter PDF.
+        <strong>{{ tCopy.unlockedBanner }}</strong>{{ customerEmail ? ` (${customerEmail})` : '' }}
       </div>
-      <UButton color="emerald" size="xs" icon="i-heroicons-printer" @click="printPdf">Download PDF</UButton>
+      <UButton color="emerald" size="xs" icon="i-heroicons-printer" @click="printPdf">{{ tCopy.printCta }}</UButton>
     </div>
 
     <div v-if="checkoutError" class="rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-950/30 p-4 text-sm text-rose-700 dark:text-rose-300 print:hidden">
@@ -258,10 +447,10 @@ function printPdf() {
     </div>
 
     <div v-if="stripeNotReadyNotice" class="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 p-4 text-sm text-amber-900 dark:text-amber-200 print:hidden">
-      <strong>Stripe Checkout activation pending:</strong> Live $9.90 PDF billing activates automatically once Stripe payment keys are connected on this environment. Contact <a href="mailto:contact@citynetpay.com" class="underline">contact@citynetpay.com</a> for early access.
+      Stripe Checkout is currently unavailable on this environment. Contact <a href="mailto:contact@citynetpay.com" class="underline">contact@citynetpay.com</a>.
     </div>
 
-    <!-- Dossier Cover & Section 1 (Always Visible as Free Executive Preview) -->
+    <!-- Section 1 (Always Visible Executive Preview) -->
     <section class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 sm:p-8 space-y-6">
       <div class="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-5">
         <div class="space-y-1">
@@ -282,7 +471,7 @@ function printPdf() {
       </div>
 
       <div class="space-y-2">
-        <h2 class="text-base font-bold text-zinc-900 dark:text-white">1. Executive Verdict &amp; Break-Even Anchor</h2>
+        <h2 class="text-base font-bold text-zinc-900 dark:text-white">{{ tCopy.s1 }}</h2>
         <p class="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
           {{ localizedVerdict }}
         </p>
@@ -296,7 +485,7 @@ function printPdf() {
           </div>
         </div>
         <div class="rounded-xl bg-zinc-50 dark:bg-zinc-950 p-4 border border-zinc-200/70 dark:border-zinc-800">
-          <div class="text-xs text-zinc-500">Break-Even Offer in {{ toCity.nameEn }}</div>
+          <div class="text-xs text-zinc-500">Break-Even Offer ({{ getCityName(toCity, currentLocale) }})</div>
           <div class="text-xl font-mono font-bold text-zinc-900 dark:text-white mt-1">
             {{ formatMoney(result.equivalent.requiredGrossLocal, toCity.currency) }}
           </div>
@@ -310,61 +499,84 @@ function printPdf() {
       </div>
     </section>
 
-    <!-- Paywall Gate (Shown Only When Not Yet Paid) -->
-    <section
-      v-if="!isPaid"
-      class="rounded-2xl border-2 border-emerald-500/50 bg-gradient-to-br from-emerald-50/60 via-white to-teal-50/40 dark:from-emerald-950/30 dark:via-zinc-900 dark:to-zinc-950 p-6 sm:p-8 space-y-5 print:hidden"
-    >
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <span class="inline-block text-[11px] font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">
-            One-Time Payment · $9.90 USD
-          </span>
-          <h2 class="text-xl font-bold text-zinc-900 dark:text-white">
-            Unlock Sections 2–4 &amp; Boardroom-Ready PDF Export
-          </h2>
-          <p class="text-sm text-zinc-600 dark:text-zinc-400">
-            Negotiate a higher relocation package with verifiable 2026 tax schedules and FX stress math.
-          </p>
+    <!-- High-Converting Paywall Gate + Blurred Preview (Shown Only When Not Paid) -->
+    <template v-if="!isPaid">
+      <section class="rounded-2xl border-2 border-emerald-500/60 bg-gradient-to-br from-emerald-50/70 via-white to-teal-50/40 dark:from-emerald-950/30 dark:via-zinc-900 dark:to-zinc-950 p-6 sm:p-8 space-y-5 print:hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <span class="inline-block text-[11px] font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">
+              {{ tCopy.oneTimeBadge }}
+            </span>
+            <h2 class="text-xl font-bold text-zinc-900 dark:text-white">
+              {{ tCopy.gateTitle }}
+            </h2>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400">
+              {{ tCopy.gateSub }}
+            </p>
+          </div>
+
+          <UButton
+            color="emerald"
+            size="lg"
+            :loading="checkoutLoading"
+            icon="i-heroicons-credit-card"
+            class="flex-shrink-0"
+            @click="startStripeCheckout"
+          >
+            {{ tCopy.payCta }}
+          </UButton>
         </div>
 
-        <UButton
-          color="emerald"
-          size="lg"
-          :loading="checkoutLoading"
-          icon="i-heroicons-credit-card"
-          class="flex-shrink-0"
-          @click="startStripeCheckout"
-        >
-          Pay $9.90 via Stripe
-        </UButton>
-      </div>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-zinc-700 dark:text-zinc-300">
+          <li class="flex items-start gap-2">
+            <UIcon name="i-heroicons-check-circle" class="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+            <span>{{ tCopy.f1 }}</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <UIcon name="i-heroicons-check-circle" class="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+            <span>{{ tCopy.f2 }}</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <UIcon name="i-heroicons-check-circle" class="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+            <span>{{ tCopy.f3 }}</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <UIcon name="i-heroicons-check-circle" class="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+            <span>{{ tCopy.f4 }}</span>
+          </li>
+        </ul>
+      </section>
 
-      <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-zinc-700 dark:text-zinc-300">
-        <li class="flex items-start gap-2">
-          <UIcon name="i-heroicons-check-circle" class="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
-          <span><strong>Section 2:</strong> 3-Tier Counter-Offer Negotiation Matrix (Floor vs +15% Target Ask)</span>
-        </li>
-        <li class="flex items-start gap-2">
-          <UIcon name="i-heroicons-check-circle" class="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
-          <span><strong>Section 3:</strong> ±10% FX Volatility Stress Test &amp; 1/3/5-Year Compounded Wealth Model</span>
-        </li>
-        <li class="flex items-start gap-2">
-          <UIcon name="i-heroicons-check-circle" class="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
-          <span><strong>Section 4:</strong> Statutory Tax-Trap Audit &amp; First-90-Days Relocation Checklist</span>
-        </li>
-        <li class="flex items-start gap-2">
-          <UIcon name="i-heroicons-check-circle" class="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
-          <span><strong>Instant Print-to-PDF:</strong> Clean A4/Letter formatting ready to share with your partner or HR</span>
-        </li>
-      </ul>
-    </section>
+      <!-- Visual Blurred Preview of Locked Section 2 (increases checkout conversion) -->
+      <section class="relative rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 sm:p-8 overflow-hidden select-none print:hidden">
+        <div class="text-xs font-mono uppercase tracking-wider text-zinc-400 mb-3">{{ tCopy.previewTag }}</div>
+        <h3 class="text-base font-bold text-zinc-900 dark:text-white mb-4">{{ tCopy.s2 }}</h3>
+        <div class="blur-[5px] pointer-events-none opacity-75 space-y-3" aria-hidden="true">
+          <div class="grid grid-cols-4 gap-3 text-xs font-mono border-b border-zinc-200 dark:border-zinc-800 pb-2 text-zinc-500">
+            <span>Scenario</span><span>Target Gross</span><span>Monthly Delta</span><span>5-Year Impact</span>
+          </div>
+          <div class="grid grid-cols-4 gap-3 text-sm font-mono py-1.5">
+            <span>Baseline Offer</span><span>•••,•••</span><span>+$•,•••/mo</span><span>+$••,•••</span>
+          </div>
+          <div class="grid grid-cols-4 gap-3 text-sm font-mono py-1.5">
+            <span>Break-Even Floor</span><span>•••,•••</span><span>$0/mo</span><span>$0</span>
+          </div>
+          <div class="grid grid-cols-4 gap-3 text-sm font-mono py-1.5 text-emerald-600 font-semibold">
+            <span>+15% Target Ask</span><span>•••,•••</span><span>+$•,•••/mo</span><span>+$•••,•••</span>
+          </div>
+        </div>
+        <div class="absolute inset-0 bg-gradient-to-t from-white via-white/40 to-transparent dark:from-zinc-900 dark:via-zinc-900/40 flex items-end justify-center pb-6">
+          <UButton color="emerald" :loading="checkoutLoading" icon="i-heroicons-lock-open" @click="startStripeCheckout">
+            {{ tCopy.payCta }}
+          </UButton>
+        </div>
+      </section>
+    </template>
 
     <!-- Paid Sections 2, 3 & 4 -->
     <template v-if="isPaid">
-      <!-- Section 2: 3-Tier Counter-Offer Negotiation Matrix -->
       <section class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 sm:p-8 space-y-4">
-        <h2 class="text-base font-bold text-zinc-900 dark:text-white">2. Offer Negotiation &amp; Counter-Proposal Matrix</h2>
+        <h2 class="text-base font-bold text-zinc-900 dark:text-white">{{ tCopy.s2 }}</h2>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs sm:text-sm">
             <thead>
@@ -391,10 +603,9 @@ function printPdf() {
         </div>
       </section>
 
-      <!-- Section 3: FX Stress Test & Compounded Wealth Projection -->
       <section class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 sm:p-8 space-y-6">
         <div class="space-y-3">
-          <h2 class="text-base font-bold text-zinc-900 dark:text-white">3A. ±10% Exchange Rate Volatility Stress Test</h2>
+          <h2 class="text-base font-bold text-zinc-900 dark:text-white">{{ tCopy.s3a }}</h2>
           <table class="w-full text-left text-xs sm:text-sm">
             <thead>
               <tr class="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
@@ -416,7 +627,7 @@ function printPdf() {
         </div>
 
         <div class="space-y-3 pt-4 border-t border-zinc-200 dark:border-zinc-800">
-          <h2 class="text-base font-bold text-zinc-900 dark:text-white">3B. 1 / 3 / 5-Year Compounded Net Wealth Projection (5% Annual Return)</h2>
+          <h2 class="text-base font-bold text-zinc-900 dark:text-white">{{ tCopy.s3b }}</h2>
           <table class="w-full text-left text-xs sm:text-sm">
             <thead>
               <tr class="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
@@ -440,9 +651,8 @@ function printPdf() {
         </div>
       </section>
 
-      <!-- Section 4: Tax Audit & First-90-Days Relocation Checklist -->
       <section class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 sm:p-8 space-y-4">
-        <h2 class="text-base font-bold text-zinc-900 dark:text-white">4. Statutory Tax-Trap Audit &amp; First-90-Days Action Plan</h2>
+        <h2 class="text-base font-bold text-zinc-900 dark:text-white">{{ tCopy.s4 }}</h2>
         <div v-if="result.from.tax.warnings.length || result.to.tax.warnings.length" class="rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300/60 dark:border-amber-800 p-4 space-y-1.5 text-xs text-amber-900 dark:text-amber-200">
           <div class="font-semibold uppercase tracking-wider">Jurisdiction Tax Warnings</div>
           <ul class="list-disc pl-4 space-y-1">
@@ -450,10 +660,10 @@ function printPdf() {
           </ul>
         </div>
         <ol class="list-decimal pl-5 space-y-2 text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
-          <li><strong>Negotiation Anchor:</strong> Request at least <strong>{{ formatMoney(result.equivalent.requiredGrossLocal, toCity.currency) }}</strong> gross in {{ toCity.nameEn }} (or ask for a relocation sign-on bonus covering 2–3 months of apartment deposit + flight costs).</li>
-          <li><strong>Tax Residency Split-Year Timing:</strong> Confirm statutory residency cutoff dates (e.g. 183-day rule, UK SRT, Japan Jan 1 Resident Tax cutoff, or US state domicile severance) before setting your official start date.</li>
+          <li><strong>Negotiation Anchor:</strong> Request at least <strong>{{ formatMoney(result.equivalent.requiredGrossLocal, toCity.currency) }}</strong> gross in {{ toCity.nameEn }} (or ask for a relocation sign-on bonus covering 2–3 months of apartment deposit + flights).</li>
+          <li><strong>Tax Residency Split-Year Timing:</strong> Confirm statutory residency cutoff dates (183-day rule, UK SRT, Japan Jan 1 Resident Tax cutoff, or US state domicile severance) before finalizing your start date.</li>
           <li><strong>Equity / RSU Sourcing:</strong> Verify with HR payroll how unvested RSUs or options are taxed across {{ fromCity.countryNameEn }} and {{ toCity.countryNameEn }} double-taxation treaties.</li>
-          <li><strong>Day-1 Banking &amp; FX:</strong> Open a multi-currency transfer account before transferring rent deposits from {{ fromCity.currency }} to {{ toCity.currency }} to avoid 3%–5% retail bank FX spreads.</li>
+          <li><strong>Day-1 Banking &amp; FX:</strong> Open a multi-currency account before transferring rent deposits from {{ fromCity.currency }} to {{ toCity.currency }} to avoid 3%–5% bank FX spreads.</li>
           <li><strong>Healthcare Gap Coverage:</strong> Confirm the exact effective date of employer or public health insurance in {{ toCity.nameEn }} and cover any waiting period with expat medical insurance.</li>
         </ol>
       </section>

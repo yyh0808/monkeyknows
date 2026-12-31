@@ -83,6 +83,17 @@ watch(() => [props.initialFromSlug, props.initialToSlug], ([nf, nt]) => {
   }
 })
 
+const DOSSIER_CTA: Record<string, string> = {
+  en: 'PDF Dossier ($9.90)',
+  ja: '交渉用PDFレポート ($9.90)',
+  de: 'PDF-Gehaltsbericht ($9.90)',
+  fr: 'Rapport PDF ($9.90)',
+  es: 'Informe PDF ($9.90)',
+  ko: '협상용 PDF 리포트 ($9.90)',
+  zh: 'PDF 谈薪报告 ($9.90)'
+}
+const dossierCtaLabel = computed(() => DOSSIER_CTA[currentLocale.value] || DOSSIER_CTA.en)
+
 const dossierUrl = computed(() => {
   const qs = new URLSearchParams({
     from: fromCity.value.slug,
@@ -491,7 +502,7 @@ defineExpose({ result })
               size="sm"
               icon="i-heroicons-document-text"
             >
-              PDF Dossier ($9.90)
+              {{ dossierCtaLabel }}
             </UButton>
           </NuxtLink>
           <UButton

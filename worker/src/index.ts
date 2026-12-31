@@ -3,6 +3,7 @@
  */
 import { handleCalculateTax, handleCompareCities, handleListCities } from './handlers/api'
 import { handleCreateDossierCheckout, handleVerifyDossierCheckout } from './handlers/checkout'
+import { handleOpenApiSpec } from './handlers/openapi'
 import { handleMcpRequest } from './mcp/server'
 import { addCorsHeaders, handlePreflight, parseAllowedOrigins, type CorsConfig } from './middleware/cors'
 import type { Env } from './types'
@@ -14,7 +15,7 @@ export default {
     const method = request.method
 
     // Public read/compute APIs & MCP allow cross-origin agent/browser access
-    const isPublicCompute = pathname.startsWith('/api/v1/') || pathname === '/mcp' || pathname === '/health'
+    const isPublicCompute = pathname.startsWith('/api/v1/') || pathname === '/mcp' || pathname === '/health' || pathname === '/openapi.json'
     const corsConfig: CorsConfig = {
       allowedOrigins: isPublicCompute ? ['*'] : parseAllowedOrigins(env.ALLOWED_ORIGINS),
       allowedMethods: ['GET', 'POST', 'OPTIONS'],
@@ -71,6 +72,10 @@ async function routeRequest(
     return handleMcpRequest(request, env)
   }
 
+  if (pathname === '/openapi.json' && method === 'GET') {
+    return handleOpenApiSpec(request, env)
+  }
+
   if (pathname === '/health' || pathname === '/') {
     return Response.json({
       status: 'ok',
@@ -83,7 +88,8 @@ async function routeRequest(
         '/api/v1/compare',
         '/api/v1/checkout/dossier',
         '/api/v1/checkout/verify',
-        '/mcp'
+        '/mcp',
+        '/openapi.json'
       ],
       timestamp: new Date().toISOString()
     })

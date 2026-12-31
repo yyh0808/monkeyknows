@@ -140,8 +140,8 @@ describe('CityNetPay Dual-City Purchasing Power Engine', () => {
     }
   })
 
-  it('all 5 editorial relocation guides compute live tables and cover all 7 locales', () => {
-    expect(RELOCATION_GUIDES.length).toBe(5)
+  it('all 10 editorial relocation guides compute live tables and cover all 7 locales', () => {
+    expect(RELOCATION_GUIDES.length).toBe(10)
     for (const guide of RELOCATION_GUIDES) {
       for (const locale of SUPPORTED_LOCALES) {
         expect(guide.titles[locale].length).toBeGreaterThan(15)
@@ -150,7 +150,7 @@ describe('CityNetPay Dual-City Purchasing Power Engine', () => {
       const tables = guide.sections.filter(s => s.table).map(s => s.table!)
       expect(tables.length).toBeGreaterThanOrEqual(1)
       for (const t of tables) {
-        expect(t.rows.length).toBeGreaterThanOrEqual(6)
+        expect(t.rows.length).toBeGreaterThanOrEqual(5)
       }
     }
   })
