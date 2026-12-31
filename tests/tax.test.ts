@@ -2,15 +2,15 @@ import { describe, it, expect } from 'vitest'
 import { calculateTax } from '#shared/tax/registry'
 import type { TaxJurisdictionId } from '#shared/types/tax'
 
-describe('Deterministic 13-Jurisdiction Tax Engine', () => {
+describe('Deterministic 25-Jurisdiction Tax Engine', () => {
   const allJurisdictions: TaxJurisdictionId[] = [
-    'us-ca', 'us-ny-nyc', 'us-wa', 'us-tx',
+    'us-ca', 'us-ny-nyc', 'us-wa', 'us-tx', 'us-fl', 'us-ma', 'us-il',
     'ca-on', 'ca-bc',
-    'uk', 'de', 'nl', 'ch-zh', 'es-md', 'es-ct',
+    'uk', 'de', 'nl', 'ch-zh', 'es-md', 'es-ct', 'fr', 'ie', 'pt',
     'ae', 'sg', 'jp', 'kr', 'au', 'cn', 'hk'
   ]
 
-  it('handles zero income cleanly across all 19 jurisdiction codes', () => {
+  it('handles zero income cleanly across all 25 jurisdiction codes', () => {
     for (const id of allJurisdictions) {
       const res = calculateTax({ jurisdictionId: id, grossAnnualLocal: 0 })
       expect(res.totalTax).toBe(0)
@@ -25,6 +25,9 @@ describe('Deterministic 13-Jurisdiction Tax Engine', () => {
       'us-ny-nyc': [60000, 150000, 400000],
       'us-wa': [60000, 150000, 400000],
       'us-tx': [60000, 150000, 400000],
+      'us-fl': [60000, 150000, 400000],
+      'us-ma': [60000, 150000, 400000],
+      'us-il': [60000, 150000, 400000],
       'ca-on': [60000, 130000, 300000],
       'ca-bc': [60000, 130000, 300000],
       uk: [40000, 110000, 220000],
@@ -33,6 +36,9 @@ describe('Deterministic 13-Jurisdiction Tax Engine', () => {
       'ch-zh': [80000, 150000, 300000],
       'es-md': [40000, 80000, 200000],
       'es-ct': [40000, 80000, 200000],
+      fr: [45000, 85000, 200000],
+      ie: [45000, 95000, 200000],
+      pt: [35000, 75000, 180000],
       ae: [180000, 360000, 900000],
       sg: [60000, 140000, 350000],
       jp: [5000000, 12000000, 30000000],
@@ -118,5 +124,43 @@ describe('Deterministic 13-Jurisdiction Tax Engine', () => {
     expect(res.socialSecurity).toBe(18000)
     expect(res.effectiveTaxRate).toBeLessThan(0.16)
     expect(res.warnings.some(w => w.includes('15% Standard Rate Cap'))).toBe(true)
+  })
+
+  it('US (FL/MA/IL): Florida has 0% state tax and beats Massachusetts & Illinois at $160k', () => {
+    const fl = calculateTax({ jurisdictionId: 'us-fl', grossAnnualLocal: 160000 })
+    const ma = calculateTax({ jurisdictionId: 'us-ma', grossAnnualLocal: 160000 })
+    const il = calculateTax({ jurisdictionId: 'us-il', grossAnnualLocal: 160000 })
+
+    expect(fl.localOrStateTax).toBe(0)
+    expect(ma.localOrStateTax).toBeGreaterThan(7000)
+    expect(il.localOrStateTax).toBeGreaterThan(7000)
+    expect(fl.netAnnual).toBeGreaterThan(ma.netAnnual + 7000)
+    expect(fl.netAnnual).toBeGreaterThan(il.netAnnual + 7000)
+  })
+
+  it('France: deducts social contributions & CSG/CRDS and applies quotient familial for married filers', () => {
+    const single = calculateTax({ jurisdictionId: 'fr', grossAnnualLocal: 90000, filingStatus: 'single' })
+    const married = calculateTax({ jurisdictionId: 'fr', grossAnnualLocal: 90000, filingStatus: 'married' })
+
+    expect(single.socialSecurity).toBeGreaterThan(15000)
+    expect(single.effectiveTaxRate).toBeGreaterThan(0.32)
+    expect(single.effectiveTaxRate).toBeLessThan(0.45)
+    expect(married.netAnnual).toBeGreaterThan(single.netAnnual + 3000)
+  })
+
+  it('Ireland: reaches 52.1% combined marginal tax rate above €70,044 (IT + USC + PRSI)', () => {
+    const res = calculateTax({ jurisdictionId: 'ie', grossAnnualLocal: 95000 })
+    expect(res.marginalTaxRate).toBeCloseTo(0.521, 3)
+    expect(res.socialSecurity).toBeGreaterThan(6000)
+    expect(res.effectiveTaxRate).toBeGreaterThan(0.32)
+    expect(res.effectiveTaxRate).toBeLessThan(0.44)
+  })
+
+  it('Portugal: IFICI (NHR 2.0) 20% flat expat regime significantly outperforms standard IRS at €90,000', () => {
+    const std = calculateTax({ jurisdictionId: 'pt', grossAnnualLocal: 90000, expatTaxRegime: false })
+    const ifici = calculateTax({ jurisdictionId: 'pt', grossAnnualLocal: 90000, expatTaxRegime: true })
+
+    expect(ifici.marginalTaxRate).toBeCloseTo(0.31, 2)
+    expect(ifici.netAnnual).toBeGreaterThan(std.netAnnual + 6000)
   })
 })

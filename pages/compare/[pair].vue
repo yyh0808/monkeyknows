@@ -5,13 +5,18 @@ import {
   getCityBySlug,
   parseCityPairSlug
 } from '#shared/engine/compare'
-import { buildPairFaqs } from '#shared/engine/verdict'
+import {
+  buildCompareSeo,
+  buildLocalizedPairFaqs,
+  getCityName,
+  normalizeLocale
+} from '#shared/i18n/catalog'
 
 const route = useRoute()
 const localePath = useLocalePath()
 const { locale } = useI18n()
 const config = useRuntimeConfig()
-const isZh = computed(() => locale.value === 'zh')
+const currentLocale = computed(() => normalizeLocale(locale.value))
 
 const pairSlug = computed(() => String(route.params.pair || ''))
 const parsed = computed(() => parseCityPairSlug(pairSlug.value))
@@ -23,7 +28,6 @@ if (!parsed.value) {
 const fromCity = computed(() => parsed.value!.from)
 const toCity = computed(() => parsed.value!.to)
 
-// Static baseline calculation for SEO metadata, JSON-LD, and initial FAQ rendering
 const baselineResult = computed(() =>
   compareCities({
     fromCitySlug: fromCity.value.slug,
@@ -33,8 +37,14 @@ const baselineResult = computed(() =>
   })
 )
 
+const seo = computed(() => buildCompareSeo(fromCity.value, toCity.value, baselineResult.value, currentLocale.value))
 const faqs = computed(() =>
-  buildPairFaqs(baselineResult.value.from, baselineResult.value.to, baselineResult.value.equivalent)
+  buildLocalizedPairFaqs(
+    baselineResult.value.from,
+    baselineResult.value.to,
+    baselineResult.value.equivalent,
+    currentLocale.value
+  )
 )
 
 const relatedPairs = computed(() =>
@@ -51,32 +61,20 @@ const relatedPairs = computed(() =>
     }))
 )
 
-const pageTitle = computed(() =>
-  isZh.value
-    ? `${fromCity.value.nameZh} vs ${toCity.value.nameZh} 税后薪资与生活成本对比 (2026)`
-    : `${fromCity.value.nameEn} vs ${toCity.value.nameEn}: After-Tax Salary & Cost of Living (2026)`
-)
-
-const pageDesc = computed(() =>
-  isZh.value
-    ? baselineResult.value.verdictZh
-    : baselineResult.value.verdictEn
-)
+const canonicalUrl = computed(() => {
+  const prefix = currentLocale.value === 'en' ? '' : `/${currentLocale.value}`
+  return `${config.public.siteUrl}${prefix}/compare/${fromCity.value.slug}-vs-${toCity.value.slug}/`
+})
 
 useSeoMeta({
-  title: pageTitle,
-  description: pageDesc,
-  ogTitle: pageTitle,
-  ogDescription: pageDesc
+  title: () => seo.value.title,
+  description: () => seo.value.description,
+  ogTitle: () => `${seo.value.title} | CityNetPay`,
+  ogDescription: () => seo.value.description
 })
 
 useHead(() => ({
-  link: [
-    {
-      rel: 'canonical',
-      href: `${config.public.siteUrl}${isZh.value ? '/zh' : ''}/compare/${fromCity.value.slug}-vs-${toCity.value.slug}/`
-    }
-  ],
+  link: [{ rel: 'canonical', href: canonicalUrl.value }],
   script: [
     {
       type: 'application/ld+json',
@@ -85,11 +83,8 @@ useHead(() => ({
         '@type': 'FAQPage',
         mainEntity: faqs.value.map(f => ({
           '@type': 'Question',
-          name: isZh.value ? f.qZh : f.qEn,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: isZh.value ? f.aZh : f.aEn
-          }
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a }
         }))
       })
     },
@@ -98,8 +93,8 @@ useHead(() => ({
       innerHTML: JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'WebApplication',
-        name: pageTitle.value,
-        url: `${config.public.siteUrl}/compare/${fromCity.value.slug}-vs-${toCity.value.slug}`,
+        name: seo.value.title,
+        url: canonicalUrl.value,
         applicationCategory: 'FinanceApplication',
         operatingSystem: 'All',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
@@ -117,27 +112,19 @@ useHead(() => ({
         <NuxtLink :to="localePath('/')" class="hover:text-emerald-600">CityNetPay</NuxtLink>
         <span>/</span>
         <NuxtLink :to="localePath(`/city/${fromCity.slug}`)" class="hover:text-emerald-600">
-          {{ isZh ? fromCity.nameZh : fromCity.nameEn }}
+          {{ getCityName(fromCity, currentLocale) }}
         </NuxtLink>
         <span>vs</span>
         <NuxtLink :to="localePath(`/city/${toCity.slug}`)" class="hover:text-emerald-600">
-          {{ isZh ? toCity.nameZh : toCity.nameEn }}
+          {{ getCityName(toCity, currentLocale) }}
         </NuxtLink>
       </nav>
 
       <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white">
-        {{
-          isZh
-            ? `${fromCity.nameZh} vs ${toCity.nameZh}：真实税后薪资与搬迁购买力对比`
-            : `${fromCity.nameEn} vs ${toCity.nameEn}: After-Tax Salary & Purchasing Power`
-        }}
+        {{ seo.h1 }}
       </h1>
       <p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-3xl">
-        {{
-          isZh
-            ? `基于 2026 官方税档与公开生活成本基准，实时测算${fromCity.nameZh}（${fromCity.currency}）与${toCity.nameZh}（${toCity.currency}）的税后到手、房租开销、每月净结余与等效 Offer 年薪。`
-            : `Compare 2026 net take-home pay, mandatory social contributions, housing costs, and break-even equivalent salary between ${fromCity.nameEn} (${fromCity.currency}) and ${toCity.nameEn} (${toCity.currency}).`
-        }}
+        {{ seo.subtitle }}
       </p>
     </div>
 
@@ -148,10 +135,13 @@ useHead(() => ({
       :navigate-on-city-change="true"
     />
 
+    <!-- AdSense-Friendly 5-Tier Salary Quick-Reference Table -->
+    <CompareSalaryTiersTable :from-city="fromCity" :to-city="toCity" />
+
     <!-- Reserved CLS-safe AdSlot #2 (Phase 2) -->
     <CommonAdSlot slot-id="compare-mid" min-height="250px" />
 
-    <!-- Pair-specific FAQs -->
+    <!-- Localized Pair-specific FAQs -->
     <section class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 sm:p-8 space-y-6">
       <h2 class="text-xl font-bold text-zinc-900 dark:text-white">
         {{ $t('compare.faqTitle') }}
@@ -159,10 +149,10 @@ useHead(() => ({
       <div class="divide-y divide-zinc-100 dark:divide-zinc-800">
         <div v-for="(faq, idx) in faqs" :key="idx" class="py-4 first:pt-0 last:pb-0 space-y-1.5">
           <h3 class="font-semibold text-zinc-900 dark:text-white text-base">
-            {{ isZh ? faq.qZh : faq.qEn }}
+            {{ faq.q }}
           </h3>
           <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-            {{ isZh ? faq.aZh : faq.aEn }}
+            {{ faq.a }}
           </p>
         </div>
       </div>
@@ -180,7 +170,7 @@ useHead(() => ({
           :to="localePath(`/compare/${item.from}-vs-${item.to}`)"
           class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-3 hover:border-emerald-500 transition-colors text-sm font-medium text-zinc-800 dark:text-zinc-200"
         >
-          {{ isZh ? `${item.fromObj.nameZh} vs ${item.toObj.nameZh}` : `${item.fromObj.nameEn} vs ${item.toObj.nameEn}` }}
+          {{ getCityName(item.fromObj, currentLocale) }} vs {{ getCityName(item.toObj, currentLocale) }}
         </NuxtLink>
       </div>
     </section>

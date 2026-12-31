@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Build-time generator for CityNetPay SEO & AI Agent static discovery files:
- * - public/sitemap.xml (with en & zh hreflang alternates)
+ * - public/sitemap.xml (7 high-RPM languages with full hreflang alternates & trailing slashes)
  * - public/robots.txt
  * - public/llms.txt
  * - public/llms-full.txt
@@ -12,6 +12,7 @@ import { resolve } from 'path'
 
 const SITE_URL = (process.env.NUXT_PUBLIC_SITE_URL || 'https://citynetpay.com').replace(/\/$/, '')
 const API_URL = (process.env.NUXT_PUBLIC_WORKER_API_URL || 'https://api.citynetpay.com').replace(/\/$/, '')
+const LOCALES = ['en', 'ja', 'de', 'fr', 'es', 'ko', 'zh']
 
 const cities = JSON.parse(readFileSync(resolve(process.cwd(), 'shared/data/cities.json'), 'utf-8'))
 const pairs = JSON.parse(readFileSync(resolve(process.cwd(), 'shared/data/city-pairs.json'), 'utf-8'))
@@ -28,19 +29,25 @@ Sitemap: ${SITE_URL}/sitemap.xml
 `
 writeFileSync(resolve(process.cwd(), 'public/robots.txt'), robots, 'utf-8')
 
-// 2. sitemap.xml (trailing slashes match Cloudflare Pages canonical 308 behavior)
+// 2. sitemap.xml (7 high-RPM locales with trailing slashes matching Cloudflare Pages)
 const withSlash = (p) => (p.endsWith('/') ? p : `${p}/`)
 const urlEntries = []
+
 const addLocalizedUrl = (path, priority, changefreq) => {
   const norm = withSlash(path)
-  const enUrl = `${SITE_URL}${norm}`
-  const zhUrl = `${SITE_URL}/zh${norm}`
-  for (const loc of [enUrl, zhUrl]) {
+  const urlsByLocale = LOCALES.map(loc => ({
+    loc,
+    href: loc === 'en' ? `${SITE_URL}${norm}` : `${SITE_URL}/${loc}${norm}`
+  }))
+  const alternates = [
+    ...urlsByLocale.map(u => `    <xhtml:link rel="alternate" hreflang="${u.loc}" href="${u.href}" />`),
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${urlsByLocale[0].href}" />`
+  ].join('\n')
+
+  for (const item of urlsByLocale) {
     urlEntries.push(`  <url>
-    <loc>${loc}</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="${enUrl}" />
-    <xhtml:link rel="alternate" hreflang="zh" href="${zhUrl}" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${enUrl}" />
+    <loc>${item.href}</loc>
+${alternates}
     <lastmod>${today}</lastmod>
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
@@ -70,11 +77,11 @@ writeFileSync(resolve(process.cwd(), 'public/sitemap.xml'), sitemap, 'utf-8')
 // 3. llms.txt
 const llmsTxt = `# CityNetPay
 
-> Deterministic after-tax salary, mandatory social security, and relocation purchasing power comparison across 24 global cities and 13 tax jurisdictions (2026 official tax tables).
+> Deterministic after-tax salary, mandatory social security, and relocation purchasing power comparison across ${cities.length} global cities and 25 tax jurisdictions in 7 languages (2026 official tax tables).
 
 ## Key Capabilities
-- Exact progressive income tax, state/municipal taxes, and social security caps (IRS, HMRC, IRAS, NTA Japan incl. 10% resident tax lag, CRA Canada, BMF Germany, Belastingdienst NL incl. 30% ruling, Swiss FTA, Spain Beckham Law, UAE 0% tax, ATO Australia, China STA, Hong Kong IRD 15% cap).
-- Official open cost-of-living baselines (World Bank ICP, OECD, Eurostat, US BEA) paired with custom rent overrides.
+- Exact progressive income tax, state/municipal taxes, and social security caps (US 7 states incl. CA/NYC/TX/FL/WA/MA/IL, Canada ON/BC, UK £100k taper, Germany §32a, France IR+CSG, Ireland IT+USC+PRSI, Netherlands 30% ruling, Portugal IFICI 20%, Spain Beckham Law, Switzerland Zurich, UAE 0% tax, Singapore IRAS, Japan NTA incl. 10% resident tax lag, Korea NTS, Australia ATO, China STA, Hong Kong IRD 15% cap).
+- Official open cost-of-living baselines (World Bank ICP, OECD, Eurostat, US BEA) paired with live rent overrides.
 - Binary-search break-even equivalent gross salary calculation between any two supported cities.
 
 ## AI Agent & API Endpoints
@@ -85,24 +92,25 @@ const llmsTxt = `# CityNetPay
 - REST Compare Endpoint: POST ${API_URL}/api/v1/compare
 - Full Reference Index: ${SITE_URL}/llms-full.txt
 
-## Web Pages
+## Web Pages (7 Languages: en, ja, de, fr, es, ko, zh)
 - Home & Interactive Comparator: ${SITE_URL}/
-- Methodology & Official Sources: ${SITE_URL}/methodology
-- Example Comparison: ${SITE_URL}/compare/san-francisco-vs-tokyo
-- Example Comparison: ${SITE_URL}/compare/london-vs-dubai
-- Example Comparison: ${SITE_URL}/compare/shanghai-vs-singapore
+- Methodology & Official Sources: ${SITE_URL}/methodology/
+- Example Comparison: ${SITE_URL}/compare/san-francisco-vs-tokyo/
+- Example Comparison: ${SITE_URL}/compare/london-vs-dubai/
+- Example Comparison: ${SITE_URL}/compare/new-york-vs-miami/
+- Example Comparison: ${SITE_URL}/compare/paris-vs-zurich/
 `
 writeFileSync(resolve(process.cwd(), 'public/llms.txt'), llmsTxt, 'utf-8')
 
 // 4. llms-full.txt
 const cityLines = cities.map(
-  c => `- \`${c.slug}\` (${c.nameEn} / ${c.nameZh}, ${c.countryCode}): currency=${c.currency}, jurisdiction=${c.jurisdictionId}, colIndexVsNyc=${c.colIndexVsNyc}, defaultSalary=${c.defaultReferenceSalaryLocal}, url=${SITE_URL}/city/${c.slug}`
+  c => `- \`${c.slug}\` (${c.nameEn} / ${c.nameZh}, ${c.countryCode}): currency=${c.currency}, jurisdiction=${c.jurisdictionId}, colIndexVsNyc=${c.colIndexVsNyc}, defaultSalary=${c.defaultReferenceSalaryLocal}, url=${SITE_URL}/city/${c.slug}/`
 ).join('\n')
 
 const pairLines = pairs.map(p => {
   const f = cityMap.get(p.from)
   const t = cityMap.get(p.to)
-  return `- ${f?.nameEn} vs ${t?.nameEn}: ${SITE_URL}/compare/${p.from}-vs-${p.to}`
+  return `- ${f?.nameEn} vs ${t?.nameEn}: ${SITE_URL}/compare/${p.from}-vs-${p.to}/`
 }).join('\n')
 
 const llmsFull = `${llmsTxt}
@@ -111,32 +119,12 @@ const llmsFull = `${llmsTxt}
 - Updated: ${fx.updatedAt}
 - Source: ${fx.source}
 
-## All 24 Supported Cities
+## All ${cities.length} Supported Cities
 ${cityLines}
 
-## 60 Featured Relocation Comparison Pages
+## ${pairs.length} Featured Relocation Comparison Pages
 ${pairLines}
-
-## Example MCP Call (JSON-RPC 2.0)
-\`\`\`json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "tools/call",
-  "params": {
-    "name": "compare_city_offers",
-    "arguments": {
-      "from_city": "san-francisco",
-      "from_gross": 165000,
-      "to_city": "tokyo",
-      "to_gross": 12000000,
-      "household": "single",
-      "housing": "1br-center"
-    }
-  }
-}
-\`\`\`
 `
 writeFileSync(resolve(process.cwd(), 'public/llms-full.txt'), llmsFull, 'utf-8')
 
-console.log(`[generate-static-meta] Generated robots.txt, sitemap.xml (${urlEntries.length} URLs), llms.txt, llms-full.txt`)
+console.log(`[generate-static-meta] Generated robots.txt, sitemap.xml (${urlEntries.length} URLs across ${LOCALES.length} locales), llms.txt, llms-full.txt`)

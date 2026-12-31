@@ -2,23 +2,34 @@ import { defineNuxtConfig } from 'nuxt/config'
 import { existsSync, readFileSync, writeFileSync } from 'fs'
 import { resolve } from 'path'
 
+const ACTIVE_LOCALES = ['en', 'ja', 'de', 'fr', 'es', 'ko', 'zh']
+
 function getPrerenderRoutes(): string[] {
-  const baseRoutes = ['/', '/about', '/methodology', '/privacy', '/terms', '/contact', '/zh', '/zh/about', '/zh/methodology']
+  const baseRoutes = ['/', '/about', '/methodology', '/privacy', '/terms', '/contact']
+  for (const loc of ACTIVE_LOCALES) {
+    if (loc !== 'en') {
+      baseRoutes.push(`/${loc}`, `/${loc}/about`, `/${loc}/methodology`)
+    }
+  }
   try {
     const pairsPath = resolve(process.cwd(), 'shared/data/city-pairs.json')
     const citiesPath = resolve(process.cwd(), 'shared/data/cities.json')
     if (existsSync(pairsPath)) {
       const pairs = JSON.parse(readFileSync(pairsPath, 'utf-8')) as Array<{ from: string; to: string }>
       for (const p of pairs) {
-        baseRoutes.push(`/compare/${p.from}-vs-${p.to}`)
-        baseRoutes.push(`/zh/compare/${p.from}-vs-${p.to}`)
+        for (const loc of ACTIVE_LOCALES) {
+          const prefix = loc === 'en' ? '' : `/${loc}`
+          baseRoutes.push(`${prefix}/compare/${p.from}-vs-${p.to}`)
+        }
       }
     }
     if (existsSync(citiesPath)) {
       const cities = JSON.parse(readFileSync(citiesPath, 'utf-8')) as Array<{ slug: string }>
       for (const c of cities) {
-        baseRoutes.push(`/city/${c.slug}`)
-        baseRoutes.push(`/zh/city/${c.slug}`)
+        for (const loc of ACTIVE_LOCALES) {
+          const prefix = loc === 'en' ? '' : `/${loc}`
+          baseRoutes.push(`${prefix}/city/${c.slug}`)
+        }
       }
     }
   } catch (e) {
@@ -136,13 +147,12 @@ export default defineNuxtConfig({
     baseUrl: 'https://citynetpay.com',
     locales: [
       { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
-      { code: 'zh', language: 'zh-CN', name: '中文', file: 'zh.json' },
       { code: 'ja', language: 'ja-JP', name: '日本語', file: 'ja.json' },
-      { code: 'ko', language: 'ko-KR', name: '한국어', file: 'ko.json' },
+      { code: 'de', language: 'de-DE', name: 'Deutsch', file: 'de.json' },
       { code: 'fr', language: 'fr-FR', name: 'Français', file: 'fr.json' },
       { code: 'es', language: 'es-ES', name: 'Español', file: 'es.json' },
-      { code: 'it', language: 'it-IT', name: 'Italiano', file: 'it.json' },
-      { code: 'ru', language: 'ru-RU', name: 'Русский', file: 'ru.json' }
+      { code: 'ko', language: 'ko-KR', name: '한국어', file: 'ko.json' },
+      { code: 'zh', language: 'zh-CN', name: '中文', file: 'zh.json' }
     ],
     defaultLocale: 'en',
     strategy: 'prefix_except_default',

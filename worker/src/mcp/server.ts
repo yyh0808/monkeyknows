@@ -26,7 +26,7 @@ const MCP_TOOLS = [
   {
     name: 'list_supported_cities',
     description:
-      'List all 24 global cities supported by CityNetPay with their currency, tax jurisdiction, and cost-of-living index (NYC = 100).',
+      'List all 30 global cities supported by CityNetPay with their currency, tax jurisdiction, and cost-of-living index (NYC = 100).',
     inputSchema: {
       type: 'object',
       properties: {

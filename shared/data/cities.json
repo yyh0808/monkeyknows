@@ -838,5 +838,215 @@
     ],
     "dataSourceTag": "World Bank ICP + IRD HK 2026",
     "lastVerified": "2026-12"
+  },
+  {
+    "slug": "miami",
+    "nameEn": "Miami",
+    "nameZh": "迈阿密",
+    "countryCode": "US",
+    "countryNameEn": "United States",
+    "countryNameZh": "美国",
+    "jurisdictionId": "us-fl",
+    "currency": "USD",
+    "currencySymbol": "$",
+    "region": "north-america",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 2650,
+      "rent1brSuburb": 2050,
+      "rent3brFamily": 4400,
+      "groceriesSingle": 490,
+      "diningAndLifestyle": 540,
+      "transitPass": 390,
+      "utilitiesAndInternet": 240,
+      "childcareOrSchooling": 1750,
+      "healthInsuranceExtra": 320
+    },
+    "colIndexVsNyc": 81,
+    "defaultReferenceSalaryLocal": 140000,
+    "highlightsEn": [
+      "0% Florida state income tax makes NYC-to-Miami and SF-to-Miami massive immediate take-home upgrades.",
+      "South Florida rents and auto/hurricane insurance have risen sharply—customize rent for Brickell vs suburbs."
+    ],
+    "highlightsZh": [
+      "佛罗里达州免征州个人所得税，从纽约或旧金山迁往迈阿密税后立省 10%+。",
+      "南佛州核心区房租与车险/保险近年涨幅明显，建议按实际社区微调滑块。"
+    ],
+    "dataSourceTag": "US BEA RPP + IRS 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "boston",
+    "nameEn": "Boston",
+    "nameZh": "波士顿",
+    "countryCode": "US",
+    "countryNameEn": "United States",
+    "countryNameZh": "美国",
+    "jurisdictionId": "us-ma",
+    "currency": "USD",
+    "currencySymbol": "$",
+    "region": "north-america",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 3100,
+      "rent1brSuburb": 2400,
+      "rent3brFamily": 4900,
+      "groceriesSingle": 520,
+      "diningAndLifestyle": 510,
+      "transitPass": 90,
+      "utilitiesAndInternet": 265,
+      "childcareOrSchooling": 2450,
+      "healthInsuranceExtra": 310
+    },
+    "colIndexVsNyc": 88,
+    "defaultReferenceSalaryLocal": 150000,
+    "highlightsEn": [
+      "Flat 5% Massachusetts state income tax is substantially lower than California or NYC at high salaries.",
+      "MBTA transit keeps commuting affordable, though winter heating and childcare are among the highest in the US."
+    ],
+    "highlightsZh": [
+      "麻省实行 5% 单一州税率，高薪段税负显著低于加州和纽约市。",
+      "公共交通便捷，但冬季取暖与育儿托育支出居全美前列。"
+    ],
+    "dataSourceTag": "US BEA RPP + IRS/MA DOR 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "chicago",
+    "nameEn": "Chicago",
+    "nameZh": "芝加哥",
+    "countryCode": "US",
+    "countryNameEn": "United States",
+    "countryNameZh": "美国",
+    "jurisdictionId": "us-il",
+    "currency": "USD",
+    "currencySymbol": "$",
+    "region": "north-america",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 2250,
+      "rent1brSuburb": 1650,
+      "rent3brFamily": 3600,
+      "groceriesSingle": 460,
+      "diningAndLifestyle": 470,
+      "transitPass": 75,
+      "utilitiesAndInternet": 225,
+      "childcareOrSchooling": 1850,
+      "healthInsuranceExtra": 300
+    },
+    "colIndexVsNyc": 74,
+    "defaultReferenceSalaryLocal": 135000,
+    "highlightsEn": [
+      "Flat 4.95% Illinois state tax with zero city wage tax and roughly 40% lower rents than Manhattan.",
+      "Strong transit (CTA $75/mo) lets residents skip car ownership while enjoying big-city amenities."
+    ],
+    "highlightsZh": [
+      "伊利诺伊州实行 4.95% 单一州税且无市级工资税，核心房租比曼哈顿低约 40%。",
+      "轨道交通 CTA 月票仅 $75，无需养车即可兼得大都市生活与高结余。"
+    ],
+    "dataSourceTag": "US BEA RPP + IRS/IL DOR 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "paris",
+    "nameEn": "Paris",
+    "nameZh": "巴黎",
+    "countryCode": "FR",
+    "countryNameEn": "France",
+    "countryNameZh": "法国",
+    "jurisdictionId": "fr",
+    "currency": "EUR",
+    "currencySymbol": "€",
+    "region": "europe",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 1750,
+      "rent1brSuburb": 1200,
+      "rent3brFamily": 3100,
+      "groceriesSingle": 390,
+      "diningAndLifestyle": 430,
+      "transitPass": 88,
+      "utilitiesAndInternet": 230,
+      "childcareOrSchooling": 650,
+      "healthInsuranceExtra": 50
+    },
+    "colIndexVsNyc": 70,
+    "defaultReferenceSalaryLocal": 75000,
+    "highlightsEn": [
+      "Mandatory social contributions (~21%–23%) fund comprehensive French healthcare and public childcare subsidies.",
+      "Navigo transit pass (€88/mo, often 50% employer-reimbursed) keeps Paris commuting very affordable."
+    ],
+    "highlightsZh": [
+      "约 21%~23% 雇员社保缴费覆盖完善公共医保与托育补贴。",
+      "Navigo 交通月票约 €88（雇主通常报销 50%），通勤极省。"
+    ],
+    "dataSourceTag": "Eurostat HICP + DGFiP France 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "dublin",
+    "nameEn": "Dublin",
+    "nameZh": "都柏林",
+    "countryCode": "IE",
+    "countryNameEn": "Ireland",
+    "countryNameZh": "爱尔兰",
+    "jurisdictionId": "ie",
+    "currency": "EUR",
+    "currencySymbol": "€",
+    "region": "europe",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 2300,
+      "rent1brSuburb": 1850,
+      "rent3brFamily": 3600,
+      "groceriesSingle": 380,
+      "diningAndLifestyle": 420,
+      "transitPass": 115,
+      "utilitiesAndInternet": 240,
+      "childcareOrSchooling": 1250,
+      "healthInsuranceExtra": 130
+    },
+    "colIndexVsNyc": 78,
+    "defaultReferenceSalaryLocal": 92000,
+    "highlightsEn": [
+      "Europe's major English-speaking tech hub; marginal tax hits 52.1% (Income Tax + USC + PRSI) above €70k.",
+      "Tight housing supply makes Dublin rent one of the highest in the Eurozone."
+    ],
+    "highlightsZh": [
+      "欧洲核心英语科技总部聚集地，年薪超过 €7 万后边际税负达 52.1%（个税+USC+PRSI）。",
+      "住房供给紧张，房租位居欧元区前列。"
+    ],
+    "dataSourceTag": "Eurostat HICP + Revenue Ireland 2026",
+    "lastVerified": "2026-12"
+  },
+  {
+    "slug": "lisbon",
+    "nameEn": "Lisbon",
+    "nameZh": "里斯本",
+    "countryCode": "PT",
+    "countryNameEn": "Portugal",
+    "countryNameZh": "葡萄牙",
+    "jurisdictionId": "pt",
+    "currency": "EUR",
+    "currencySymbol": "€",
+    "region": "europe",
+    "monthlyCostsLocal": {
+      "rent1brCenter": 1450,
+      "rent1brSuburb": 1000,
+      "rent3brFamily": 2450,
+      "groceriesSingle": 290,
+      "diningAndLifestyle": 300,
+      "transitPass": 40,
+      "utilitiesAndInternet": 165,
+      "childcareOrSchooling": 550,
+      "healthInsuranceExtra": 65
+    },
+    "colIndexVsNyc": 53,
+    "defaultReferenceSalaryLocal": 55000,
+    "highlightsEn": [
+      "Standard progressive IRS is steep above €45k, but qualifying newcomers can toggle the 20% flat IFICI (NHR 2.0) regime.",
+      "Low grocery, dining, and €40 transit costs offer strong European lifestyle value."
+    ],
+    "highlightsZh": [
+      "标准累进 IRS 在 €4.5 万以上税率较陡，但符合条件的科技/研发新移民可切换 20% 固定税率的 IFICI（NHR 2.0）。",
+      "饮食与 €40 公交月票极省，欧洲生活性价比突出。"
+    ],
+    "dataSourceTag": "Eurostat HICP + AT Portugal 2026",
+    "lastVerified": "2026-12"
   }
 ]

@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import type { ComparisonResult } from '#shared/types/compare'
 import { formatMoney } from '#shared/engine/compare'
+import { getCityName } from '#shared/i18n/catalog'
 
 const props = defineProps<{
   result: ComparisonResult
 }>()
 
 const { locale } = useI18n()
-const isZh = computed(() => locale.value === 'zh')
-const fromName = computed(() => isZh.value ? props.result.from.city.nameZh : props.result.from.city.nameEn)
-const toName = computed(() => isZh.value ? props.result.to.city.nameZh : props.result.to.city.nameEn)
+const fromName = computed(() => getCityName(props.result.from.city, locale.value))
+const toName = computed(() => getCityName(props.result.to.city, locale.value))
 
 const allWarnings = computed(() => [
   ...props.result.from.tax.warnings.map(w => ({ city: fromName.value, text: w })),
@@ -46,14 +46,14 @@ const allWarnings = computed(() => [
         <div class="flex items-center justify-between gap-2 mb-4">
           <div>
             <h3 class="font-semibold text-base text-zinc-900 dark:text-white">
-              {{ isZh ? snap.city.nameZh : snap.city.nameEn }} · {{ $t('compare.taxDetailsTitle') }}
+              {{ getCityName(snap.city, locale) }} · {{ $t('compare.taxDetailsTitle') }}
             </h3>
             <p class="text-xs text-zinc-500 mt-0.5">
               {{ snap.tax.sourceName }} ({{ snap.tax.taxYear }})
             </p>
           </div>
           <span class="px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
-            {{ (snap.tax.effectiveTaxRate * 100).toFixed(1) }}% eff.
+            {{ (snap.tax.effectiveTaxRate * 100).toFixed(1) }}% {{ $t('compare.effShort') }}
           </span>
         </div>
 
@@ -74,7 +74,7 @@ const allWarnings = computed(() => [
             </dd>
           </div>
           <div class="py-3 flex justify-between font-semibold">
-            <dt class="text-zinc-900 dark:text-white">Net Annual / Monthly</dt>
+            <dt class="text-zinc-900 dark:text-white">{{ $t('compare.netAnnualMonthly') }}</dt>
             <dd class="font-mono text-emerald-600 dark:text-emerald-400 text-right">
               <div>{{ formatMoney(snap.tax.netAnnual, snap.city.currency) }}/yr</div>
               <div class="text-xs text-zinc-500">
@@ -95,27 +95,27 @@ const allWarnings = computed(() => [
               <span class="font-mono">{{ formatMoney(snap.expenses.rent, snap.city.currency) }}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-zinc-500">Groceries</span>
+              <span class="text-zinc-500">{{ $t('compare.groceries') }}</span>
               <span class="font-mono">{{ formatMoney(snap.expenses.groceries, snap.city.currency) }}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-zinc-500">Dining &amp; Life</span>
+              <span class="text-zinc-500">{{ $t('compare.diningLife') }}</span>
               <span class="font-mono">{{ formatMoney(snap.expenses.diningAndLifestyle, snap.city.currency) }}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-zinc-500">Transit</span>
+              <span class="text-zinc-500">{{ $t('compare.transit') }}</span>
               <span class="font-mono">{{ formatMoney(snap.expenses.transit, snap.city.currency) }}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-zinc-500">Utilities &amp; Net</span>
+              <span class="text-zinc-500">{{ $t('compare.utilities') }}</span>
               <span class="font-mono">{{ formatMoney(snap.expenses.utilities, snap.city.currency) }}</span>
             </div>
             <div v-if="snap.expenses.healthInsurance > 0" class="flex justify-between">
-              <span class="text-zinc-500">Health Ins.</span>
+              <span class="text-zinc-500">{{ $t('compare.healthIns') }}</span>
               <span class="font-mono">{{ formatMoney(snap.expenses.healthInsurance, snap.city.currency) }}</span>
             </div>
             <div v-if="snap.expenses.childcare > 0" class="flex justify-between col-span-2 text-amber-600 dark:text-amber-400">
-              <span>Childcare / Schooling</span>
+              <span>{{ $t('compare.childcare') }}</span>
               <span class="font-mono">{{ formatMoney(snap.expenses.childcare, snap.city.currency) }}</span>
             </div>
           </div>

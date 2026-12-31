@@ -6,11 +6,18 @@ import {
   parseCityPairSlug,
   buildCompareVisualUrl
 } from '#shared/engine/compare'
+import {
+  SUPPORTED_LOCALES,
+  buildLocalizedPairFaqs,
+  buildLocalizedVerdict,
+  getCityName,
+  getSalaryTierAmounts
+} from '#shared/i18n/catalog'
 
 describe('CityNetPay Dual-City Purchasing Power Engine', () => {
-  it('contains 24 verified global cities and 60 P0 city pairs', () => {
-    expect(CITIES.length).toBe(24)
-    expect(CITY_PAIRS.length).toBe(60)
+  it('contains 30 verified global cities and 100 P0 city pairs', () => {
+    expect(CITIES.length).toBe(30)
+    expect(CITY_PAIRS.length).toBe(100)
   })
 
   it('every P0 city pair resolves to two distinct valid cities and produces finite results', () => {
@@ -96,5 +103,39 @@ describe('CityNetPay Dual-City Purchasing Power Engine', () => {
     expect(url).toBe(
       'https://citynetpay.com/compare/san-francisco-vs-tokyo?fromSalary=160000&toSalary=12000000&household=family&housing=3br-family'
     )
+  })
+
+  it('produces localized city names, verdicts, FAQs, and 5 salary tiers across all 7 active locales', () => {
+    expect(SUPPORTED_LOCALES).toEqual(['en', 'ja', 'de', 'fr', 'es', 'ko', 'zh'])
+    const res = compareCities({
+      fromCitySlug: 'san-francisco',
+      toCitySlug: 'tokyo',
+      fromGrossAnnualLocal: 165000
+    })
+
+    for (const locale of SUPPORTED_LOCALES) {
+      for (const city of CITIES) {
+        expect(getCityName(city, locale).length).toBeGreaterThan(0)
+      }
+      const verdict = buildLocalizedVerdict(res, locale)
+      expect(verdict.length).toBeGreaterThan(25)
+
+      const faqs = buildLocalizedPairFaqs(res.from, res.to, res.equivalent, locale)
+      expect(faqs.length).toBe(4)
+      for (const faq of faqs) {
+        expect(faq.q.length).toBeGreaterThan(8)
+        expect(faq.a.length).toBeGreaterThan(20)
+      }
+    }
+
+    expect(getCityName(res.to.city, 'ja')).toBe('東京')
+    expect(getCityName(res.to.city, 'de')).toBe('Tokio')
+    expect(getCityName(res.to.city, 'ko')).toBe('도쿄')
+
+    for (const city of CITIES) {
+      const tiers = getSalaryTierAmounts(city.defaultReferenceSalaryLocal)
+      expect(tiers.length).toBe(5)
+      expect(tiers[0]).toBeLessThan(tiers[4])
+    }
   })
 })

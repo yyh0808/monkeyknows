@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import type { ComparisonResult } from '#shared/types/compare'
 import { formatMoney } from '#shared/engine/compare'
+import { getCityName } from '#shared/i18n/catalog'
 
 const props = defineProps<{
   result: ComparisonResult
 }>()
 
 const { locale } = useI18n()
-const isZh = computed(() => locale.value === 'zh')
 
-const fromName = computed(() => isZh.value ? props.result.from.city.nameZh : props.result.from.city.nameEn)
-const toName = computed(() => isZh.value ? props.result.to.city.nameZh : props.result.to.city.nameEn)
+const fromName = computed(() => getCityName(props.result.from.city, locale.value))
+const toName = computed(() => getCityName(props.result.to.city, locale.value))
 
 // Normalize monthly gross -> tax, social, rent, other living, savings in USD for stacked bar
 function buildBarSegments(snap: ComparisonResult['from']) {
@@ -105,7 +105,7 @@ const chartPoints = computed(() => {
           <div class="flex justify-between text-sm mb-1.5">
             <span class="font-semibold text-zinc-900 dark:text-white">{{ fromName }}</span>
             <span class="font-mono text-zinc-600 dark:text-zinc-400">
-              {{ formatMoney(fromBar.grossMonthlyUsd, 'USD') }}/mo gross
+              {{ formatMoney(fromBar.grossMonthlyUsd, 'USD') }}/mo {{ $t('compare.grossShort') }}
             </span>
           </div>
           <div class="h-9 w-full rounded-lg bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
@@ -124,11 +124,11 @@ const chartPoints = computed(() => {
             </div>
           </div>
           <div class="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-600 dark:text-zinc-400 font-mono">
-            <span>Tax: {{ formatMoney(fromBar.segments[0].valueUsd, 'USD') }}</span>
-            <span>Rent: {{ formatMoney(fromBar.segments[1].valueUsd, 'USD') }}</span>
-            <span>Living: {{ formatMoney(fromBar.segments[2].valueUsd, 'USD') }}</span>
+            <span>{{ $t('compare.taxShort') }}: {{ formatMoney(fromBar.segments[0].valueUsd, 'USD') }}</span>
+            <span>{{ $t('compare.rent') }}: {{ formatMoney(fromBar.segments[1].valueUsd, 'USD') }}</span>
+            <span>{{ $t('compare.livingShort') }}: {{ formatMoney(fromBar.segments[2].valueUsd, 'USD') }}</span>
             <span :class="result.from.monthlySavingsUsd >= 0 ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-rose-500 font-semibold'">
-              Save: {{ formatMoney(result.from.monthlySavingsUsd, 'USD') }}
+              {{ $t('compare.saveShort') }}: {{ formatMoney(result.from.monthlySavingsUsd, 'USD') }}
             </span>
           </div>
         </div>
@@ -138,7 +138,7 @@ const chartPoints = computed(() => {
           <div class="flex justify-between text-sm mb-1.5">
             <span class="font-semibold text-zinc-900 dark:text-white">{{ toName }}</span>
             <span class="font-mono text-zinc-600 dark:text-zinc-400">
-              {{ formatMoney(toBar.grossMonthlyUsd, 'USD') }}/mo gross
+              {{ formatMoney(toBar.grossMonthlyUsd, 'USD') }}/mo {{ $t('compare.grossShort') }}
             </span>
           </div>
           <div class="h-9 w-full rounded-lg bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
@@ -157,11 +157,11 @@ const chartPoints = computed(() => {
             </div>
           </div>
           <div class="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-600 dark:text-zinc-400 font-mono">
-            <span>Tax: {{ formatMoney(toBar.segments[0].valueUsd, 'USD') }}</span>
-            <span>Rent: {{ formatMoney(toBar.segments[1].valueUsd, 'USD') }}</span>
-            <span>Living: {{ formatMoney(toBar.segments[2].valueUsd, 'USD') }}</span>
+            <span>{{ $t('compare.taxShort') }}: {{ formatMoney(toBar.segments[0].valueUsd, 'USD') }}</span>
+            <span>{{ $t('compare.rent') }}: {{ formatMoney(toBar.segments[1].valueUsd, 'USD') }}</span>
+            <span>{{ $t('compare.livingShort') }}: {{ formatMoney(toBar.segments[2].valueUsd, 'USD') }}</span>
             <span :class="result.to.monthlySavingsUsd >= 0 ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-rose-500 font-semibold'">
-              Save: {{ formatMoney(result.to.monthlySavingsUsd, 'USD') }}
+              {{ $t('compare.saveShort') }}: {{ formatMoney(result.to.monthlySavingsUsd, 'USD') }}
             </span>
           </div>
         </div>

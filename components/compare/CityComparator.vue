@@ -6,6 +6,7 @@ import {
   getCityBySlug
 } from '#shared/engine/compare'
 import { EXPAT_REGIME_SUPPORTED } from '#shared/tax/registry'
+import { buildLocalizedVerdict, getCityName, getCountryName, normalizeLocale } from '#shared/i18n/catalog'
 import type { HouseholdType, HousingType } from '#shared/types/compare'
 
 const props = withDefaults(defineProps<{
@@ -24,7 +25,7 @@ const localePath = useLocalePath()
 const { locale } = useI18n()
 const { downloadVerdictCard } = useShareCard()
 
-const isZh = computed(() => locale.value === 'zh')
+const currentLocale = computed(() => normalizeLocale(locale.value))
 
 // Core reactive state
 const fromSlug = ref(props.initialFromSlug)
@@ -209,15 +210,15 @@ const copyShareLink = async () => {
 }
 
 const handleDownloadCard = () => {
-  downloadVerdictCard(result.value, isZh.value ? 'zh' : 'en')
+  downloadVerdictCard(result.value, currentLocale.value)
 }
+
+const localizedVerdict = computed(() => buildLocalizedVerdict(result.value, currentLocale.value))
 
 const cityOptions = computed(() =>
   CITIES.map(c => ({
     value: c.slug,
-    label: isZh.value
-      ? `${c.nameZh} (${c.countryNameZh} · ${c.currency})`
-      : `${c.nameEn} (${c.countryCode} · ${c.currency})`
+    label: `${getCityName(c, currentLocale.value)} (${getCountryName(c, currentLocale.value)} · ${c.currency})`
   }))
 )
 
@@ -265,7 +266,7 @@ defineExpose({ result })
           <!-- Optional Expat Tax Regime Toggle -->
           <label v-if="fromExpatConfig" class="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
             <input v-model="fromExpatRegime" type="checkbox" class="rounded border-zinc-400 text-emerald-600 focus:ring-emerald-500">
-            <span>{{ isZh ? fromExpatConfig.labelZh : fromExpatConfig.labelEn }}</span>
+            <span>{{ fromExpatConfig[currentLocale] || fromExpatConfig.en }}</span>
           </label>
 
           <!-- Custom Rent Slider -->
@@ -353,7 +354,7 @@ defineExpose({ result })
 
           <label v-if="toExpatConfig" class="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
             <input v-model="toExpatRegime" type="checkbox" class="rounded border-zinc-400 text-emerald-600 focus:ring-emerald-500">
-            <span>{{ isZh ? toExpatConfig.labelZh : toExpatConfig.labelEn }}</span>
+            <span>{{ toExpatConfig[currentLocale] || toExpatConfig.en }}</span>
           </label>
 
           <!-- Custom Rent Slider -->
@@ -455,7 +456,7 @@ defineExpose({ result })
             {{ $t('compare.verdictTitle') }}
           </div>
           <p class="text-base sm:text-lg font-semibold text-zinc-900 dark:text-white leading-snug">
-            {{ isZh ? result.verdictZh : result.verdictEn }}
+            {{ localizedVerdict }}
           </p>
         </div>
 
@@ -492,7 +493,7 @@ defineExpose({ result })
             {{ result.monthlySavingsDiffUsd >= 0 ? '+' : '' }}{{ formatMoney(result.monthlySavingsDiffUsd, 'USD') }}/mo
           </div>
           <div class="text-xs text-zinc-500 mt-1">
-            {{ isZh ? toCity.nameZh : toCity.nameEn }} vs {{ isZh ? fromCity.nameZh : fromCity.nameEn }}
+            {{ getCityName(toCity, currentLocale) }} vs {{ getCityName(fromCity, currentLocale) }}
           </div>
         </div>
 
@@ -515,7 +516,7 @@ defineExpose({ result })
             {{ formatMoney(result.equivalent.requiredGrossLocal, toCity.currency) }}
           </div>
           <div class="text-xs text-zinc-500 mt-1">
-            ≈ {{ formatMoney(result.equivalent.requiredGrossUsd, 'USD') }}/yr ({{ isZh ? toCity.nameZh : toCity.nameEn }})
+            ≈ {{ formatMoney(result.equivalent.requiredGrossUsd, 'USD') }}/yr ({{ getCityName(toCity, currentLocale) }})
           </div>
         </div>
       </div>

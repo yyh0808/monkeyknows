@@ -15,12 +15,12 @@ describe('Zero-KV Worker REST API & Remote MCP Server', () => {
     expect(data.kvUsage).toBe('zero')
   })
 
-  it('GET /api/v1/cities returns 24 cities with free CDN cache headers', async () => {
+  it('GET /api/v1/cities returns 30 cities with free CDN cache headers', async () => {
     const res = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/cities'), env)
     expect(res.status).toBe(200)
     expect(res.headers.get('Cache-Control')).toContain('s-maxage=86400')
     const data = await res.json() as any
-    expect(data.total).toBe(24)
+    expect(data.total).toBe(30)
   })
 
   it('POST /api/v1/compare returns deterministic savings diff and visualUrl backlink', async () => {
@@ -108,5 +108,28 @@ describe('Zero-KV Worker REST API & Remote MCP Server', () => {
     }), env)
     const eqJson = await eqRes.json() as any
     expect(eqJson.result.structuredContent.equivalentGrossLocal).toBeGreaterThan(50000)
+
+    // 5. Newly added European & US cities work end-to-end via MCP
+    const newPairRes = await worker.fetch(new Request('https://api.citynetpay.com/mcp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 5,
+        method: 'tools/call',
+        params: {
+          name: 'compare_city_offers',
+          arguments: {
+            from_city: 'new-york',
+            from_gross: 160000,
+            to_city: 'miami',
+            to_gross: 145000
+          }
+        }
+      })
+    }), env)
+    const newPairJson = await newPairRes.json() as any
+    expect(newPairJson.result.isError).toBeUndefined()
+    expect(newPairJson.result.structuredContent.visualUrl).toContain('https://citynetpay.com/compare/new-york-vs-miami')
   })
 })

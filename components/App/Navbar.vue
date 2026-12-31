@@ -11,8 +11,13 @@ const isDark = computed({
 })
 
 const languageItems = computed(() => [[
-  { label: 'English', click: () => setLocale('en') },
-  { label: '中文', click: () => setLocale('zh') }
+  { label: 'English (EN)', click: () => setLocale('en') },
+  { label: '日本語 (JA)', click: () => setLocale('ja') },
+  { label: 'Deutsch (DE)', click: () => setLocale('de') },
+  { label: 'Français (FR)', click: () => setLocale('fr') },
+  { label: 'Español (ES)', click: () => setLocale('es') },
+  { label: '한국어 (KO)', click: () => setLocale('ko') },
+  { label: '中文 (ZH)', click: () => setLocale('zh') }
 ]])
 </script>
 

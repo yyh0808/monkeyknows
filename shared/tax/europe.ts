@@ -360,6 +360,208 @@ function calculateSpainTax(input: TaxCalculationInput): TaxBreakdown {
   }
 }
 
+// France 2025/2026 (Paris, EUR): Cotisations Sociales + CSG/CRDS + Impôt sur le Revenu
+function calculateFranceTax(input: TaxCalculationInput): TaxBreakdown {
+  const gross = clampNonNegative(input.grossAnnualLocal)
+  const married = input.filingStatus === 'married'
+  const lineItems: TaxLineItem[] = []
+  const warnings: string[] = []
+
+  // Employee social contributions (~21.5% on typical private-sector salary, slightly tapered at high ceilings)
+  const baseSocial = computeCappedContribution(gross, 0.125, 188400) // Pension/AGIRC-ARRCO & social caps
+  const csgCrds = round2(gross * 0.9825 * 0.097) // 9.2% CSG + 0.5% CRDS on 98.25% gross
+  const socialSecurity = round2(baseSocial + csgCrds)
+
+  // Net imposable: gross - deductible social (~18.6% effective deductible) - 10% standard expense deduction (capped €14,171)
+  const deductibleSocial = round2(baseSocial + gross * 0.9825 * 0.068)
+  const netBeforeStd = Math.max(0, gross - deductibleSocial)
+  const stdDeduction = Math.min(14171, Math.max(495, netBeforeStd * 0.10))
+  const taxableTotal = Math.max(0, netBeforeStd - stdDeduction)
+
+  // Quotient familial: 1 part single, 2 parts married
+  const parts = married ? 2 : 1
+  const perPart = taxableTotal / parts
+
+  const FR_BRACKETS: TaxBracket[] = [
+    { upTo: 11497, rate: 0 },
+    { upTo: 29315, rate: 0.11 },
+    { upTo: 83823, rate: 0.30 },
+    { upTo: 180294, rate: 0.41 },
+    { upTo: null, rate: 0.45 }
+  ]
+  const partRes = computeProgressiveTax(perPart, FR_BRACKETS)
+  const incomeTax = round2(partRes.tax * parts)
+
+  lineItems.push({ key: 'fr_ir', label: 'Income Tax (Impôt sur le Revenu)', amount: incomeTax })
+  lineItems.push({ key: 'fr_social', label: 'Social Contributions & CSG/CRDS', amount: socialSecurity })
+  warnings.push('France deducts ~21%–23% employee social security & CSG/CRDS before income tax, funding comprehensive public healthcare (Sécurité Sociale) and pension benefits.')
+
+  const totalTax = round2(incomeTax + socialSecurity)
+  const netAnnual = round2(Math.max(0, gross - totalTax))
+
+  return {
+    jurisdictionId: 'fr',
+    currency: 'EUR',
+    taxYear: 2026,
+    grossAnnual: gross,
+    incomeTax,
+    localOrStateTax: 0,
+    socialSecurity,
+    totalTax,
+    netAnnual,
+    netMonthly: round2(netAnnual / 12),
+    effectiveTaxRate: gross > 0 ? round2((totalTax / gross) * 10000) / 10000 : 0,
+    marginalTaxRate: partRes.marginalRate,
+    lineItems,
+    warnings,
+    sourceName: 'DGFiP France (Barème IR) 2025/2026',
+    sourceUrl: 'https://www.impots.gouv.fr'
+  }
+}
+
+// Ireland 2025/2026 (Dublin, EUR): Income Tax (20%/40%) + USC + PRSI (4.1%)
+function calculateIrelandTax(input: TaxCalculationInput): TaxBreakdown {
+  const gross = clampNonNegative(input.grossAnnualLocal)
+  const married = input.filingStatus === 'married'
+  const lineItems: TaxLineItem[] = []
+  const warnings: string[] = []
+
+  // Standard rate cutoff: €44,000 single (€53,000 married single-earner)
+  const cutoff = married ? 53000 : 44000
+  const rawIncomeTax = round2(Math.min(gross, cutoff) * 0.20 + Math.max(0, gross - cutoff) * 0.40)
+  // Personal (€2,000 / €4,000) + Employee PAYE credit (€2,000)
+  const credits = married ? 6000 : 4000
+  const incomeTax = round2(Math.max(0, rawIncomeTax - credits))
+
+  // Universal Social Charge (USC 2025/2026)
+  const USC_BRACKETS: TaxBracket[] = [
+    { upTo: 12012, rate: 0.005 },
+    { upTo: 27382, rate: 0.02 },
+    { upTo: 70044, rate: 0.03 },
+    { upTo: null, rate: 0.08 }
+  ]
+  const usc = gross > 13000 ? computeProgressiveTax(gross, USC_BRACKETS).tax : 0
+
+  // Employee Class A PRSI (4.1% above €18,304/yr)
+  const prsi = gross > 18304 ? round2(gross * 0.041) : 0
+  const socialSecurity = round2(usc + prsi)
+
+  lineItems.push({ key: 'ie_income', label: 'Irish Income Tax (20% / 40% after credits)', amount: incomeTax })
+  lineItems.push({ key: 'ie_usc', label: 'Universal Social Charge (USC)', amount: usc })
+  lineItems.push({ key: 'ie_prsi', label: 'PRSI Social Insurance (4.1%)', amount: prsi })
+  warnings.push('Ireland hits the 52.1% combined marginal band (40% IT + 8% USC + 4.1% PRSI) quickly above €70,044, and Dublin rents remain among Europe\'s tightest.')
+
+  const totalTax = round2(incomeTax + socialSecurity)
+  const netAnnual = round2(Math.max(0, gross - totalTax))
+
+  return {
+    jurisdictionId: 'ie',
+    currency: 'EUR',
+    taxYear: 2026,
+    grossAnnual: gross,
+    incomeTax,
+    localOrStateTax: 0,
+    socialSecurity,
+    totalTax,
+    netAnnual,
+    netMonthly: round2(netAnnual / 12),
+    effectiveTaxRate: gross > 0 ? round2((totalTax / gross) * 10000) / 10000 : 0,
+    marginalTaxRate: gross > 70044 ? 0.521 : gross > cutoff ? 0.471 : 0.261,
+    lineItems,
+    warnings,
+    sourceName: 'Revenue Ireland 2025/2026',
+    sourceUrl: 'https://www.revenue.ie/en/personal-tax-credits-reliefs-and-exemptions/tax-relief-charts/index.aspx'
+  }
+}
+
+// Portugal 2025/2026 (Lisbon, EUR): Progressive IRS + 11% Social Security + IFICI/NHR 20% Expat Option
+function calculatePortugalTax(input: TaxCalculationInput): TaxBreakdown {
+  const gross = clampNonNegative(input.grossAnnualLocal)
+  const lineItems: TaxLineItem[] = []
+  const warnings: string[] = []
+
+  // Employee Social Security: flat 11% uncapped
+  const socialSecurity = round2(gross * 0.11)
+
+  if (input.expatTaxRegime) {
+    // IFICI (NHR 2.0) flat 20% on qualifying high-value tech/research income
+    const incomeTax = round2(gross * 0.20)
+    const totalTax = round2(incomeTax + socialSecurity)
+    const netAnnual = round2(Math.max(0, gross - totalTax))
+    lineItems.push({ key: 'pt_ifici', label: 'Portugal IFICI / NHR 2.0 Flat Tax (20%)', amount: incomeTax })
+    lineItems.push({ key: 'pt_social', label: 'Social Security (Segurança Social 11%)', amount: socialSecurity })
+    warnings.push('IFICI (NHR 2.0) flat 20% rate applied for qualifying scientific/tech/R&D roles (valid up to 10 years for new tax residents).')
+
+    return {
+      jurisdictionId: 'pt',
+      currency: 'EUR',
+      taxYear: 2026,
+      grossAnnual: gross,
+      incomeTax,
+      localOrStateTax: 0,
+      socialSecurity,
+      totalTax,
+      netAnnual,
+      netMonthly: round2(netAnnual / 12),
+      effectiveTaxRate: gross > 0 ? round2((totalTax / gross) * 10000) / 10000 : 0,
+      marginalTaxRate: 0.31,
+      lineItems,
+      warnings,
+      sourceName: 'Autoridade Tributária Portugal (IRS) 2025/2026',
+      sourceUrl: 'https://info.portaldasfinancas.gov.pt'
+    }
+  }
+
+  const specificDeduction = Math.max(4350.24, socialSecurity)
+  const taxable = Math.max(0, gross - specificDeduction)
+
+  const PT_BRACKETS: TaxBracket[] = [
+    { upTo: 8059, rate: 0.13 },
+    { upTo: 12160, rate: 0.165 },
+    { upTo: 17233, rate: 0.22 },
+    { upTo: 22306, rate: 0.25 },
+    { upTo: 28400, rate: 0.32 },
+    { upTo: 41629, rate: 0.355 },
+    { upTo: 44987, rate: 0.435 },
+    { upTo: 83696, rate: 0.45 },
+    { upTo: null, rate: 0.48 }
+  ]
+
+  const res = computeProgressiveTax(taxable, PT_BRACKETS)
+  const solidarity = taxable > 250000
+    ? round2((250000 - 80000) * 0.025 + (taxable - 250000) * 0.05)
+    : taxable > 80000
+      ? round2((taxable - 80000) * 0.025)
+      : 0
+  const incomeTax = round2(res.tax + solidarity)
+
+  lineItems.push({ key: 'pt_irs', label: 'Portuguese IRS Income Tax', amount: incomeTax })
+  lineItems.push({ key: 'pt_social', label: 'Social Security (Segurança Social 11%)', amount: socialSecurity })
+  warnings.push('Standard Portuguese IRS reaches 45%–48% quickly above €45k; qualifying tech/research newcomers may toggle the 20% IFICI (NHR 2.0) Expat Regime.')
+
+  const totalTax = round2(incomeTax + socialSecurity)
+  const netAnnual = round2(Math.max(0, gross - totalTax))
+
+  return {
+    jurisdictionId: 'pt',
+    currency: 'EUR',
+    taxYear: 2026,
+    grossAnnual: gross,
+    incomeTax,
+    localOrStateTax: 0,
+    socialSecurity,
+    totalTax,
+    netAnnual,
+    netMonthly: round2(netAnnual / 12),
+    effectiveTaxRate: gross > 0 ? round2((totalTax / gross) * 10000) / 10000 : 0,
+    marginalTaxRate: round2(res.marginalRate + 0.11),
+    lineItems,
+    warnings,
+    sourceName: 'Autoridade Tributária Portugal (IRS) 2025/2026',
+    sourceUrl: 'https://info.portaldasfinancas.gov.pt'
+  }
+}
+
 export function calculateEuropeTax(input: TaxCalculationInput): TaxBreakdown {
   switch (input.jurisdictionId) {
     case 'uk': return calculateUkTax(input)
@@ -368,6 +570,9 @@ export function calculateEuropeTax(input: TaxCalculationInput): TaxBreakdown {
     case 'ch-zh': return calculateZurichTax(input)
     case 'es-md':
     case 'es-ct': return calculateSpainTax(input)
+    case 'fr': return calculateFranceTax(input)
+    case 'ie': return calculateIrelandTax(input)
+    case 'pt': return calculatePortugalTax(input)
     default: throw new Error(`Unsupported European jurisdiction: ${input.jurisdictionId}`)
   }
 }

@@ -7,12 +7,13 @@ import {
   getCityBySlug
 } from '#shared/engine/compare'
 import { EXPAT_REGIME_SUPPORTED } from '#shared/tax/registry'
+import { buildCitySeo, getCityName, normalizeLocale } from '#shared/i18n/catalog'
 
 const route = useRoute()
 const localePath = useLocalePath()
 const { locale } = useI18n()
 const config = useRuntimeConfig()
-const isZh = computed(() => locale.value === 'zh')
+const currentLocale = computed(() => normalizeLocale(locale.value))
 
 const city = computed(() => getCityBySlug(String(route.params.slug || '')))
 
@@ -25,6 +26,8 @@ const expatRegime = ref(city.value.jurisdictionId === 'sg')
 const filingStatus = ref<'single' | 'married'>('single')
 
 const expatConfig = computed(() => EXPAT_REGIME_SUPPORTED[city.value!.jurisdictionId])
+const localizedCityName = computed(() => getCityName(city.value!, currentLocale.value))
+const seo = computed(() => buildCitySeo(city.value!, currentLocale.value))
 
 const snapshot = computed(() =>
   buildCitySnapshot(city.value!, Number(grossSalary.value) || 0, DEFAULT_LIFESTYLE, {
@@ -43,30 +46,28 @@ const relatedPairs = computed(() =>
     }))
 )
 
+const canonicalUrl = computed(() => {
+  const prefix = currentLocale.value === 'en' ? '' : `/${currentLocale.value}`
+  return `${config.public.siteUrl}${prefix}/city/${city.value!.slug}/`
+})
+
 useSeoMeta({
-  title: () => isZh.value
-    ? `${city.value!.nameZh}税后工资计算器与生活成本 (2026)`
-    : `${city.value!.nameEn} After-Tax Salary Calculator & Cost of Living (2026)`,
-  description: () => isZh.value
-    ? `2026 年${city.value!.nameZh}精确税后实得工资计算器，包含完整税档、社保封顶与月度房租生活成本基准。`
-    : `Calculate exact 2026 net take-home pay, income tax, social security, and monthly cost of living in ${city.value!.nameEn} (${city.value!.currency}).`
+  title: () => seo.value.title,
+  description: () => seo.value.description,
+  ogTitle: () => `${seo.value.title} | CityNetPay`,
+  ogDescription: () => seo.value.description
 })
 
 useHead(() => ({
-  link: [
-    {
-      rel: 'canonical',
-      href: `${config.public.siteUrl}${isZh.value ? '/zh' : ''}/city/${city.value!.slug}/`
-    }
-  ],
+  link: [{ rel: 'canonical', href: canonicalUrl.value }],
   script: [
     {
       type: 'application/ld+json',
       innerHTML: JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'WebApplication',
-        name: `${city.value!.nameEn} After-Tax Salary Calculator`,
-        url: `${config.public.siteUrl}/city/${city.value!.slug}/`,
+        name: seo.value.title,
+        url: canonicalUrl.value,
         applicationCategory: 'FinanceApplication',
         operatingSystem: 'All',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
@@ -82,10 +83,10 @@ useHead(() => ({
       <nav class="flex items-center gap-2 text-xs text-zinc-500">
         <NuxtLink :to="localePath('/')" class="hover:text-emerald-600">CityNetPay</NuxtLink>
         <span>/</span>
-        <span>{{ isZh ? city.nameZh : city.nameEn }}</span>
+        <span>{{ localizedCityName }}</span>
       </nav>
       <h1 class="text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white">
-        {{ isZh ? `${city.nameZh} · ${$t('city.taxCalculator')}` : `${city.nameEn} ${$t('city.taxCalculator')}` }}
+        {{ localizedCityName }} · {{ $t('city.taxCalculator') }}
       </h1>
       <p class="text-sm text-zinc-600 dark:text-zinc-400">
         {{ snapshot.tax.sourceName }} · {{ city.dataSourceTag }}
@@ -135,7 +136,7 @@ useHead(() => ({
 
           <label v-if="expatConfig" class="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
             <input v-model="expatRegime" type="checkbox" class="rounded border-zinc-400 text-emerald-600">
-            <span>{{ isZh ? expatConfig.labelZh : expatConfig.labelEn }}</span>
+            <span>{{ expatConfig[currentLocale] || expatConfig.en }}</span>
           </label>
         </div>
       </div>
@@ -154,14 +155,14 @@ useHead(() => ({
           <div class="text-xl font-mono font-bold text-amber-600 dark:text-amber-400 mt-1">
             {{ (snapshot.tax.effectiveTaxRate * 100).toFixed(1) }}%
           </div>
-          <div class="text-xs text-zinc-400 font-mono">Marginal {{ (snapshot.tax.marginalTaxRate * 100).toFixed(1) }}%</div>
+          <div class="text-xs text-zinc-400 font-mono">{{ $t('compare.marginalTax') }} {{ (snapshot.tax.marginalTaxRate * 100).toFixed(1) }}%</div>
         </div>
         <div>
           <div class="text-xs text-zinc-500">{{ $t('compare.livingCost') }}</div>
           <div class="text-xl font-mono font-bold text-zinc-900 dark:text-white mt-1">
             {{ formatMoney(snapshot.expenses.totalMonthlyLocal, city.currency) }}
           </div>
-          <div class="text-xs text-zinc-400 font-mono">1BR City Center</div>
+          <div class="text-xs text-zinc-400 font-mono">{{ $t('compare.housingCenter') }}</div>
         </div>
         <div>
           <div class="text-xs text-zinc-500">{{ $t('compare.monthlySavings') }}</div>
@@ -171,7 +172,7 @@ useHead(() => ({
           >
             {{ formatMoney(snapshot.monthlySavingsUsd, 'USD') }}
           </div>
-          <div class="text-xs text-zinc-400 font-mono">{{ (snapshot.savingsRate * 100).toFixed(0) }}% rate</div>
+          <div class="text-xs text-zinc-400 font-mono">{{ (snapshot.savingsRate * 100).toFixed(0) }}%</div>
         </div>
       </div>
 
@@ -187,12 +188,15 @@ useHead(() => ({
       </dl>
     </div>
 
+    <!-- 5-Tier Take-Home Pay Quick-Reference Table -->
+    <CompareSalaryTiersTable :from-city="city" />
+
     <!-- Highlights & Living Costs -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 space-y-3">
         <h2 class="font-semibold text-zinc-900 dark:text-white">{{ $t('city.highlights') }}</h2>
         <ul class="space-y-2 text-sm text-zinc-600 dark:text-zinc-400 list-disc pl-5">
-          <li v-for="(h, i) in (isZh ? city.highlightsZh : city.highlightsEn)" :key="i">{{ h }}</li>
+          <li v-for="(h, i) in (currentLocale === 'zh' ? city.highlightsZh : city.highlightsEn)" :key="i">{{ h }}</li>
           <li v-for="(w, i) in snapshot.tax.warnings" :key="`w-${i}`" class="text-amber-700 dark:text-amber-300">{{ w }}</li>
         </ul>
       </div>
@@ -200,12 +204,12 @@ useHead(() => ({
       <div class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 space-y-3">
         <h2 class="font-semibold text-zinc-900 dark:text-white">{{ $t('city.livingCosts') }}</h2>
         <dl class="space-y-2 text-sm">
-          <div class="flex justify-between"><dt class="text-zinc-500">1BR City Center Rent</dt><dd class="font-mono">{{ formatMoney(city.monthlyCostsLocal.rent1brCenter, city.currency) }}</dd></div>
-          <div class="flex justify-between"><dt class="text-zinc-500">1BR Suburb Rent</dt><dd class="font-mono">{{ formatMoney(city.monthlyCostsLocal.rent1brSuburb, city.currency) }}</dd></div>
-          <div class="flex justify-between"><dt class="text-zinc-500">3BR Family Rent</dt><dd class="font-mono">{{ formatMoney(city.monthlyCostsLocal.rent3brFamily, city.currency) }}</dd></div>
-          <div class="flex justify-between"><dt class="text-zinc-500">Groceries (Single)</dt><dd class="font-mono">{{ formatMoney(city.monthlyCostsLocal.groceriesSingle, city.currency) }}</dd></div>
-          <div class="flex justify-between"><dt class="text-zinc-500">Dining &amp; Lifestyle</dt><dd class="font-mono">{{ formatMoney(city.monthlyCostsLocal.diningAndLifestyle, city.currency) }}</dd></div>
-          <div class="flex justify-between"><dt class="text-zinc-500">Transit &amp; Utilities</dt><dd class="font-mono">{{ formatMoney(city.monthlyCostsLocal.transitPass + city.monthlyCostsLocal.utilitiesAndInternet, city.currency) }}</dd></div>
+          <div class="flex justify-between"><dt class="text-zinc-500">{{ $t('city.rent1brCenter') }}</dt><dd class="font-mono">{{ formatMoney(city.monthlyCostsLocal.rent1brCenter, city.currency) }}</dd></div>
+          <div class="flex justify-between"><dt class="text-zinc-500">{{ $t('city.rent1brSuburb') }}</dt><dd class="font-mono">{{ formatMoney(city.monthlyCostsLocal.rent1brSuburb, city.currency) }}</dd></div>
+          <div class="flex justify-between"><dt class="text-zinc-500">{{ $t('city.rent3brFamily') }}</dt><dd class="font-mono">{{ formatMoney(city.monthlyCostsLocal.rent3brFamily, city.currency) }}</dd></div>
+          <div class="flex justify-between"><dt class="text-zinc-500">{{ $t('city.groceriesSingle') }}</dt><dd class="font-mono">{{ formatMoney(city.monthlyCostsLocal.groceriesSingle, city.currency) }}</dd></div>
+          <div class="flex justify-between"><dt class="text-zinc-500">{{ $t('compare.diningLife') }}</dt><dd class="font-mono">{{ formatMoney(city.monthlyCostsLocal.diningAndLifestyle, city.currency) }}</dd></div>
+          <div class="flex justify-between"><dt class="text-zinc-500">{{ $t('city.transitUtilities') }}</dt><dd class="font-mono">{{ formatMoney(city.monthlyCostsLocal.transitPass + city.monthlyCostsLocal.utilitiesAndInternet, city.currency) }}</dd></div>
         </dl>
       </div>
     </div>
@@ -213,7 +217,7 @@ useHead(() => ({
     <!-- Popular Comparisons -->
     <section v-if="relatedPairs.length > 0" class="space-y-4">
       <h2 class="text-xl font-bold text-zinc-900 dark:text-white">
-        {{ isZh ? `与${city.nameZh}相关的热门对比路线` : `Popular Comparisons with ${city.nameEn}` }}
+        {{ $t('city.compareFrom', { city: localizedCityName }) }}
       </h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
         <NuxtLink
@@ -222,7 +226,7 @@ useHead(() => ({
           :to="localePath(`/compare/${item.from}-vs-${item.to}`)"
           class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-3 hover:border-emerald-500 transition-colors text-sm font-medium"
         >
-          {{ isZh ? `${item.fromObj.nameZh} vs ${item.toObj.nameZh}` : `${item.fromObj.nameEn} vs ${item.toObj.nameEn}` }}
+          {{ getCityName(item.fromObj, currentLocale) }} vs {{ getCityName(item.toObj, currentLocale) }}
         </NuxtLink>
       </div>
     </section>

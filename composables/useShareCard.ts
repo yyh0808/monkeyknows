@@ -1,12 +1,9 @@
 import type { ComparisonResult } from '#shared/types/compare'
 import { formatMoney } from '#shared/engine/compare'
+import { getCityName, type SupportedLocale } from '#shared/i18n/catalog'
 
-/**
- * Pure client-side HTML5 Canvas generator for a crisp 1200x630 Offer Verdict Card PNG.
- * Zero server cost, optimized for Reddit, Blind, X, and Xiaohongshu sharing.
- */
 export function useShareCard() {
-  const downloadVerdictCard = (result: ComparisonResult, lang: 'en' | 'zh' = 'en') => {
+  const downloadVerdictCard = (result: ComparisonResult, lang: SupportedLocale = 'en') => {
     if (!import.meta.client) return
 
     const width = 1200
@@ -18,8 +15,8 @@ export function useShareCard() {
     if (!ctx) return
 
     const isZh = lang === 'zh'
-    const fromName = isZh ? result.from.city.nameZh : result.from.city.nameEn
-    const toName = isZh ? result.to.city.nameZh : result.to.city.nameEn
+    const fromName = getCityName(result.from.city, lang)
+    const toName = getCityName(result.to.city, lang)
 
     // Background gradient
     const bg = ctx.createLinearGradient(0, 0, width, height)
@@ -93,7 +90,7 @@ export function useShareCard() {
 
       ctx.fillStyle = '#ffffff'
       ctx.font = 'bold 30px system-ui, -apple-system, sans-serif'
-      ctx.fillText(isZh ? snap.city.nameZh : snap.city.nameEn, x + 28, 336)
+      ctx.fillText(getCityName(snap.city, lang), x + 28, 336)
 
       const rows: Array<[string, string, string]> = [
         [isZh ? '税前年薪' : 'Gross Annual', formatMoney(snap.tax.grossAnnual, snap.city.currency), '#e4e4e7'],

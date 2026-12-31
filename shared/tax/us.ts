@@ -121,6 +121,30 @@ export function calculateUsTax(input: TaxCalculationInput): TaxBreakdown {
     warnings.push('Washington has 0% state wage income tax, though WA Cares (0.58%) and a 7% tax on capital gains over $270k apply.')
   } else if (input.jurisdictionId === 'us-tx') {
     warnings.push('Texas has 0% state personal income tax, though property taxes (~1.6%–2.2% for homeowners) are higher than the US average.')
+  } else if (input.jurisdictionId === 'us-fl') {
+    warnings.push('Florida has 0% state personal income tax, though hurricane/homeowners and auto insurance costs in South Florida are above the US average.')
+  } else if (input.jurisdictionId === 'us-ma') {
+    // Massachusetts: 5% flat income tax + 4% Fair Share surtax above $1,083,150 + PFML (~0.46% capped at SS cap)
+    const maExemption = married ? 8800 : 4400
+    const maTaxable = Math.max(0, gross - maExemption)
+    const maBase = round2(maTaxable * 0.05)
+    const maSurtax = maTaxable > 1083150 ? round2((maTaxable - 1083150) * 0.04) : 0
+    stateLocalTax = round2(maBase + maSurtax)
+    stateMarginal = maTaxable > 1083150 ? 0.09 : 0.05
+    const maPfml = computeCappedContribution(gross, 0.0046, 176100)
+    socialSecurity = round2(socialSecurity + maPfml)
+    lineItems.push({ key: 'us_ma_state', label: 'Massachusetts State Tax (5% flat)', amount: stateLocalTax })
+    lineItems.push({ key: 'us_ma_pfml', label: 'Massachusetts PFML', amount: maPfml })
+    sourceName = 'IRS & Massachusetts DOR 2025/2026'
+  } else if (input.jurisdictionId === 'us-il') {
+    // Illinois: 4.95% flat state income tax (personal exemption $2,775 / $5,550)
+    const ilExemption = married ? 5550 : 2775
+    const ilTaxable = Math.max(0, gross - ilExemption)
+    stateLocalTax = round2(ilTaxable * 0.0495)
+    stateMarginal = 0.0495
+    lineItems.push({ key: 'us_il_state', label: 'Illinois State Tax (4.95% flat)', amount: stateLocalTax })
+    warnings.push('Illinois applies a flat 4.95% state income tax with no local Chicago wage tax, though Cook County sales and property taxes are elevated.')
+    sourceName = 'IRS & Illinois DOR 2025/2026'
   }
 
   const totalTax = round2(fedRes.tax + stateLocalTax + socialSecurity)

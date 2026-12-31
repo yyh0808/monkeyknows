@@ -1,25 +1,24 @@
 <script setup lang="ts">
 import { CITIES, CITY_PAIRS, getCityBySlug } from '#shared/engine/compare'
+import { getCityName, getCountryName, normalizeLocale } from '#shared/i18n/catalog'
 
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 const localePath = useLocalePath()
 const config = useRuntimeConfig()
-const isZh = computed(() => locale.value === 'zh')
+const currentLocale = computed(() => normalizeLocale(locale.value))
 
 useSeoMeta({
-  title: () => isZh.value
-    ? '全球双城税后实得薪资与搬迁购买力对比 (2026)'
-    : 'Global After-Tax Salary & Relocation Purchasing Power Calculator (2026)',
-  description: () => isZh.value
-    ? '精确计算全球 24 座热门城市的真实个税、社保、房租与生活成本，对比跨城/跨国 Offer 每月真实结余与等效税前年薪。'
-    : 'Compare exact after-tax take-home pay, mandatory social security, rent, and monthly disposable savings across 24 global cities using 2026 official tax tables.'
+  title: () => t('home.title'),
+  description: () => t('home.subtitle'),
+  ogTitle: () => `${t('home.title')} | CityNetPay`,
+  ogDescription: () => t('home.subtitle')
 })
 
 useHead(() => ({
   link: [
     {
       rel: 'canonical',
-      href: `${config.public.siteUrl}${isZh.value ? '/zh/' : '/'}`
+      href: `${config.public.siteUrl}${currentLocale.value === 'en' ? '/' : `/${currentLocale.value}/`}`
     }
   ],
   script: [
@@ -30,7 +29,7 @@ useHead(() => ({
         '@type': 'WebSite',
         name: 'CityNetPay',
         url: `${config.public.siteUrl}/`,
-        description: 'Deterministic after-tax salary and relocation purchasing power comparison across 24 global cities.'
+        description: 'Deterministic after-tax salary and relocation purchasing power comparison across 30 global cities.'
       })
     },
     {
@@ -103,7 +102,7 @@ const groupedPairs = computed(() =>
       </div>
     </section>
 
-    <!-- 60 Popular City Pair Corridors -->
+    <!-- 100 Popular City Pair Corridors -->
     <section class="space-y-8">
       <div>
         <h2 class="text-2xl font-bold text-zinc-900 dark:text-white">{{ $t('home.popularRoutes') }}</h2>
@@ -123,7 +122,7 @@ const groupedPairs = computed(() =>
               class="group rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-3 hover:border-emerald-500 dark:hover:border-emerald-500 transition-colors flex items-center justify-between gap-2"
             >
               <span class="text-sm font-medium text-zinc-800 dark:text-zinc-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 truncate">
-                {{ isZh ? `${item.fromCity.nameZh} vs ${item.toCity.nameZh}` : `${item.fromCity.nameEn} vs ${item.toCity.nameEn}` }}
+                {{ getCityName(item.fromCity, currentLocale) }} vs {{ getCityName(item.toCity, currentLocale) }}
               </span>
               <span class="text-[11px] font-mono text-zinc-400 flex-shrink-0">
                 {{ item.fromCity.currency }}/{{ item.toCity.currency }}
@@ -134,7 +133,7 @@ const groupedPairs = computed(() =>
       </div>
     </section>
 
-    <!-- All 24 Cities Directory -->
+    <!-- All 30 Cities Directory -->
     <section id="cities" class="space-y-6">
       <div>
         <h2 class="text-2xl font-bold text-zinc-900 dark:text-white">{{ $t('home.browseCities') }}</h2>
@@ -149,10 +148,10 @@ const groupedPairs = computed(() =>
           class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 hover:border-emerald-500 transition-colors"
         >
           <div class="font-semibold text-sm text-zinc-900 dark:text-white">
-            {{ isZh ? city.nameZh : city.nameEn }}
+            {{ getCityName(city, currentLocale) }}
           </div>
           <div class="text-xs text-zinc-500 mt-0.5">
-            {{ isZh ? city.countryNameZh : city.countryNameEn }} · {{ city.currency }}
+            {{ getCountryName(city, currentLocale) }} · {{ city.currency }}
           </div>
           <div class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 mt-2">
             COL {{ city.colIndexVsNyc }}
