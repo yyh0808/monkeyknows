@@ -20,11 +20,9 @@ useHead({
 
     <div class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 sm:p-8 space-y-6 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
       <section class="space-y-2">
-        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">1. Operator &amp; Scope</h2>
+        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">1. Scope &amp; Acceptance</h2>
         <p>
-          CityNetPay (<span class="font-mono">citynetpay.com</span> and <span class="font-mono">api.citynetpay.com</span>) is operated by
-          <strong>{{ config.public.companyName }}</strong><template v-if="config.public.companyNumber"> (UK Company No. <span class="font-mono">{{ config.public.companyNumber }}</span>)</template>,
-          registered in {{ config.public.companyAddress }}. By accessing this website, API, MCP server, or purchasing any digital report or subscription, you agree to these Terms.
+          These Terms govern your use of <strong>CityNetPay</strong> (<span class="font-mono">citynetpay.com</span> and <span class="font-mono">api.citynetpay.com</span>), including all web calculators, REST/MCP APIs, embeddable widgets, and paid digital reports or subscriptions. By accessing the service or completing a purchase, you agree to these Terms.
         </p>
       </section>
 

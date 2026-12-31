@@ -20,10 +20,9 @@ useHead({
 
     <div class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 sm:p-8 space-y-6 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
       <section class="space-y-2">
-        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">1. Data Controller &amp; Client-Side Calculation Privacy</h2>
+        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">1. Scope &amp; Client-Side Calculation Privacy</h2>
         <p>
-          <strong>{{ config.public.companyName }}</strong><template v-if="config.public.companyNumber"> (UK Company No. <span class="font-mono">{{ config.public.companyNumber }}</span>)</template>,
-          registered in {{ config.public.companyAddress }}, is the Data Controller under the <strong>UK General Data Protection Regulation (UK GDPR)</strong> and the <strong>Data Protection Act 2018</strong>.
+          This Privacy Policy explains how <strong>CityNetPay</strong> (<span class="font-mono">citynetpay.com</span>) handles personal data in accordance with the <strong>UK General Data Protection Regulation (UK GDPR)</strong>, the <strong>Data Protection Act 2018</strong>, and the Privacy and Electronic Communications Regulations (PECR).
         </p>
         <p>
           All interactive salary, tax, and rent inputs entered on CityNetPay run locally inside your browser. We do not store, sell, or log your personal salary figures on our servers during free web calculator usage.

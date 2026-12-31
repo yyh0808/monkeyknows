@@ -1,6 +1,5 @@
 <script setup lang="ts">
 const localePath = useLocalePath()
-const config = useRuntimeConfig()
 </script>
 
 <template>
@@ -56,9 +55,7 @@ const config = useRuntimeConfig()
       </div>
 
       <div class="pt-6 border-t border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-zinc-500">
-        <p>
-          © {{ new Date().getFullYear() }} {{ config.public.companyName }}<template v-if="config.public.companyNumber"> (UK Co. No. {{ config.public.companyNumber }})</template>. {{ $t('footer.rights') }}
-        </p>
+        <p>© {{ new Date().getFullYear() }} CityNetPay (citynetpay.com). {{ $t('footer.rights') }}</p>
         <p>Not FCA / tax / immigration advice · Sources: IRS, HMRC, BMF, DGFiP, IRAS, NTA, World Bank ICP, OECD</p>
       </div>
     </div>
