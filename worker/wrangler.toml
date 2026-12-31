@@ -27,8 +27,14 @@ SENDER_EMAIL = "hello@citynetpay.com"
 SENDER_NAME = "CityNetPay"
 CONTACT_EMAIL = "contact@citynetpay.com"
 
-# Phase 2: FastAPI PDF Report generator via VPC Service Binding (only invoked on paid PDF export)
+# Phase 2: FastAPI PDF Report generator on Homelab (192.168.10.65:8080) via retained CF Tunnel + VPC Service
+# Keep existing dev-wiki-tunnel & VPC Service (019b1145-2031-7613-afc3-d1008380da8c) — DO NOT delete tunnel!
+# Uncomment [[vpc_services]] when migrating 192.168.10.65 webserver to CityNetPay Phase 2 PDF reports.
 WEBSERVER_API_URL = "http://192.168.10.65:8080"
+# [[vpc_services]]
+# binding = "VPC_SERVICE"
+# service_id = "019b1145-2031-7613-afc3-d1008380da8c"
+# remote = true
 
 # Secrets (add via wrangler secret put when enabling Phase 2 features):
 # - JWT_SECRET

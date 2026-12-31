@@ -1,4 +1,4 @@
-import type { User, UserPR } from './sqliteDb'
+import type { User, UserPR } from './authTypes'
 
 interface D1Result<T = unknown> {
     results?: T[]

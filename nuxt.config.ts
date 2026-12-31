@@ -104,9 +104,6 @@ export default defineNuxtConfig({
     prerender: {
       crawlLinks: false,
       routes: getPrerenderRoutes()
-    },
-    externals: {
-      external: ['better-sqlite3']
     }
   },
   routeRules: {

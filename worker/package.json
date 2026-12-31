@@ -1,6 +1,9 @@
 {
   "name": "citynetpay-worker",
   "version": "2.0.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "description": "Zero-KV Cloudflare Worker for CityNetPay REST API & Remote MCP Server",
   "main": "src/index.ts",
   "scripts": {
