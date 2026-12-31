@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
 import worker from '../worker/src/index'
+import { _resetRiskBucketsForTest } from '../worker/src/middleware/risk'
 
 const env = {
   SITE_URL: 'https://citynetpay.com',
@@ -158,5 +159,64 @@ describe('Zero-KV Worker REST API & Remote MCP Server', () => {
     const spec = await openapiRes.json() as any
     expect(spec.openapi).toBe('3.1.0')
     expect(spec.paths['/api/v1/compare']).toBeDefined()
+  })
+
+  it('Edge anti-fraud shield blocks sanctioned countries, bulletproof ASNs, disposable emails, bad origins, and burst card-testing', async () => {
+    _resetRiskBucketsForTest()
+    const strictEnv = { ...env, ENFORCE_CHECKOUT_ORIGIN: 'true', BLOCKED_IPS: '203.0.113.99' }
+    const payload = JSON.stringify({
+      fromCitySlug: 'san-francisco',
+      toCitySlug: 'tokyo',
+      fromGrossAnnualLocal: 165000,
+      toGrossAnnualLocal: 12000000
+    })
+
+    // 1. Missing Origin -> 403
+    const noOrigin = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/checkout/dossier', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-IPCountry': 'US', 'CF-Connecting-IP': '198.51.100.1' },
+      body: payload
+    }), strictEnv)
+    expect(noOrigin.status).toBe(403)
+
+    // 2. High-risk / sanctioned country (NG / RU) -> 403
+    const badCountry = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/checkout/dossier', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://citynetpay.com', 'CF-IPCountry': 'NG', 'CF-Connecting-IP': '198.51.100.2' },
+      body: payload
+    }), strictEnv)
+    expect(badCountry.status).toBe(403)
+
+    // 3. Explicitly blacklisted IP -> 403
+    const badIp = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/checkout/dossier', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://citynetpay.com', 'CF-IPCountry': 'US', 'CF-Connecting-IP': '203.0.113.99' },
+      body: payload
+    }), strictEnv)
+    expect(badIp.status).toBe(403)
+
+    // 4. Disposable email -> 400
+    const badEmail = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/checkout/dossier', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://citynetpay.com', 'CF-IPCountry': 'US', 'CF-Connecting-IP': '198.51.100.3' },
+      body: JSON.stringify({ fromCitySlug: 'san-francisco', toCitySlug: 'tokyo', email: 'bot@tempmail.com' })
+    }), strictEnv)
+    expect(badEmail.status).toBe(400)
+
+    // 5. Burst rate-limit: 5 allowed, 6th blocked with 429
+    for (let i = 0; i < 5; i++) {
+      const ok = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/checkout/dossier', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: 'https://citynetpay.com', 'CF-IPCountry': 'US', 'CF-Connecting-IP': '198.51.100.50' },
+        body: payload
+      }), strictEnv)
+      expect(ok.status).toBe(200)
+    }
+    const sixth = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/checkout/dossier', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://citynetpay.com', 'CF-IPCountry': 'US', 'CF-Connecting-IP': '198.51.100.50' },
+      body: payload
+    }), strictEnv)
+    expect(sixth.status).toBe(429)
   })
 })

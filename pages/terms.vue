@@ -34,14 +34,21 @@ useHead({
       </section>
 
       <section class="space-y-2">
-        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">3. API &amp; MCP Fair Use</h2>
+        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">3. Digital PDF Reports &amp; Refund Policy</h2>
+        <p>
+          The Executive Relocation &amp; Offer Negotiation PDF Dossier ($9.90 USD one-time purchase) is an instantly delivered, customized digital product generated immediately upon payment verification. Because full digital access is unlocked immediately, all sales are final and non-refundable once unlocked, except in the event of verified duplicate billing or technical non-delivery (contact <a href="mailto:contact@citynetpay.com" class="text-emerald-600 hover:underline">contact@citynetpay.com</a> within 7 days for technical support).
+        </p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">4. API &amp; MCP Fair Use</h2>
         <p>
           Public REST API and remote MCP endpoints are subject to fair-use rate limiting to ensure service availability for all users and AI agents. Automated abuse or scraping that degrades service stability is prohibited.
         </p>
       </section>
 
       <section class="space-y-2">
-        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">4. Contact</h2>
+        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">5. Contact</h2>
         <p>
           Questions regarding these terms may be directed to
           <a href="mailto:contact@citynetpay.com" class="text-emerald-600 hover:underline">contact@citynetpay.com</a>.

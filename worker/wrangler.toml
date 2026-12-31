@@ -26,6 +26,10 @@ ALLOWED_ORIGINS = "http://localhost:3000,https://citynetpay.com,https://www.city
 SENDER_EMAIL = "hello@citynetpay.com"
 SENDER_NAME = "CityNetPay"
 CONTACT_EMAIL = "contact@citynetpay.com"
+# Edge anti-fraud & card-testing shield (0 KV):
+# Blocks raw script POSTs without https://citynetpay.com origin, plus default OFAC/high-fraud countries & datacenter ASNs.
+# To append custom blocks without redeploying, add BLOCKED_IPS / EXTRA_BLOCKED_COUNTRIES / EXTRA_BLOCKED_ASNS in CF Dashboard.
+ENFORCE_CHECKOUT_ORIGIN = "true"
 
 # Phase 2: FastAPI PDF Report generator on Homelab (192.168.10.65:8080) via retained CF Tunnel + VPC Service
 # Keep existing dev-wiki-tunnel & VPC Service (019b1145-2031-7613-afc3-d1008380da8c) — DO NOT delete tunnel!
