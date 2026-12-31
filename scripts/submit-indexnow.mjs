@@ -13,6 +13,7 @@ const KEY_LOCATION = `${SITE_URL}/${KEY}.txt`
 
 const cities = JSON.parse(readFileSync(resolve(process.cwd(), 'shared/data/cities.json'), 'utf-8'))
 const pairs = JSON.parse(readFileSync(resolve(process.cwd(), 'shared/data/city-pairs.json'), 'utf-8'))
+const roles = JSON.parse(readFileSync(resolve(process.cwd(), 'shared/data/role-benchmarks.json'), 'utf-8')).roles || []
 const guideSlugs = [
   'best-cities-for-tech-savings-2026',
   'us-zero-income-tax-states-2026',
@@ -37,9 +38,11 @@ const pushAllLocales = (path) => {
 }
 
 pushAllLocales('/')
+pushAllLocales('/roles/')
 pushAllLocales('/guides/')
 pushAllLocales('/methodology/')
 pushAllLocales('/about/')
+for (const r of roles) pushAllLocales(`/role/${r.slug}/`)
 for (const slug of guideSlugs) pushAllLocales(`/guides/${slug}/`)
 for (const c of cities) pushAllLocales(`/city/${c.slug}/`)
 for (const p of pairs) pushAllLocales(`/compare/${p.from}-vs-${p.to}/`)

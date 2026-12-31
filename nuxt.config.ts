@@ -17,13 +17,13 @@ const GUIDE_SLUGS = [
 ]
 
 function getPrerenderRoutes(): string[] {
-  const baseRoutes = ['/', '/about', '/methodology', '/privacy', '/terms', '/contact', '/guides']
+  const baseRoutes = ['/', '/about', '/methodology', '/privacy', '/terms', '/contact', '/guides', '/roles']
   for (const g of GUIDE_SLUGS) {
     baseRoutes.push(`/guides/${g}`)
   }
   for (const loc of ACTIVE_LOCALES) {
     if (loc !== 'en') {
-      baseRoutes.push(`/${loc}`, `/${loc}/about`, `/${loc}/methodology`, `/${loc}/guides`)
+      baseRoutes.push(`/${loc}`, `/${loc}/about`, `/${loc}/methodology`, `/${loc}/guides`, `/${loc}/roles`)
       for (const g of GUIDE_SLUGS) {
         baseRoutes.push(`/${loc}/guides/${g}`)
       }
@@ -32,6 +32,16 @@ function getPrerenderRoutes(): string[] {
   try {
     const pairsPath = resolve(process.cwd(), 'shared/data/city-pairs.json')
     const citiesPath = resolve(process.cwd(), 'shared/data/cities.json')
+    const rolesPath = resolve(process.cwd(), 'shared/data/role-benchmarks.json')
+    if (existsSync(rolesPath)) {
+      const rolesDoc = JSON.parse(readFileSync(rolesPath, 'utf-8')) as { roles: Array<{ slug: string }> }
+      for (const r of rolesDoc.roles || []) {
+        for (const loc of ACTIVE_LOCALES) {
+          const prefix = loc === 'en' ? '' : `/${loc}`
+          baseRoutes.push(`${prefix}/role/${r.slug}`)
+        }
+      }
+    }
     if (existsSync(pairsPath)) {
       const pairs = JSON.parse(readFileSync(pairsPath, 'utf-8')) as Array<{ from: string; to: string }>
       for (const p of pairs) {
@@ -179,41 +189,55 @@ export default defineNuxtConfig({
             '/city/*',
             '/guides',
             '/guides/*',
+            '/roles',
+            '/role/*',
             '/ja',
             '/ja/about',
             '/ja/methodology',
             '/ja/guides',
             '/ja/guides/*',
+            '/ja/roles',
+            '/ja/role/*',
             '/ja/city/*',
             '/de',
             '/de/about',
             '/de/methodology',
             '/de/guides',
             '/de/guides/*',
+            '/de/roles',
+            '/de/role/*',
             '/de/city/*',
             '/fr',
             '/fr/about',
             '/fr/methodology',
             '/fr/guides',
             '/fr/guides/*',
+            '/fr/roles',
+            '/fr/role/*',
             '/fr/city/*',
             '/es',
             '/es/about',
             '/es/methodology',
             '/es/guides',
             '/es/guides/*',
+            '/es/roles',
+            '/es/role/*',
             '/es/city/*',
             '/ko',
             '/ko/about',
             '/ko/methodology',
             '/ko/guides',
             '/ko/guides/*',
+            '/ko/roles',
+            '/ko/role/*',
             '/ko/city/*',
             '/zh',
             '/zh/about',
             '/zh/methodology',
             '/zh/guides',
             '/zh/guides/*',
+            '/zh/roles',
+            '/zh/role/*',
             '/zh/city/*'
           ]
         }

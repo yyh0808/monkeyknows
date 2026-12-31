@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { CITIES, CITY_PAIRS, getCityBySlug } from '#shared/engine/compare'
+import { ROLES, getRoleName } from '#shared/engine/roles'
 import { RELOCATION_GUIDES } from '#shared/data/guides'
 import { getCityName, getCountryName, normalizeLocale } from '#shared/i18n/catalog'
 
@@ -134,6 +135,35 @@ const groupedPairs = computed(() =>
             </NuxtLink>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- 2026 Salaries by Job Role (20 Professions x 30 Cities) -->
+    <section class="space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold text-zinc-900 dark:text-white">2026 Salaries by Job Role (30 Global Cities)</h2>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
+            Compare P25, median, P75, and P90 after-tax savings across 20 high-demand professions.
+          </p>
+        </div>
+        <NuxtLink :to="localePath('/roles')" class="text-sm font-medium text-emerald-600 hover:underline">
+          View all 20 roles →
+        </NuxtLink>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+        <NuxtLink
+          v-for="role in ROLES.slice(0, 10)"
+          :key="role.slug"
+          :to="localePath(`/role/${role.slug}`)"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-3 hover:border-emerald-500 transition-colors"
+        >
+          <div class="text-[10px] font-mono uppercase text-zinc-400">{{ role.category }}</div>
+          <div class="font-semibold text-xs sm:text-sm text-zinc-900 dark:text-white mt-0.5 leading-snug">
+            {{ getRoleName(role, currentLocale) }}
+          </div>
+        </NuxtLink>
       </div>
     </section>
 

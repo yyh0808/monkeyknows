@@ -14,6 +14,7 @@ import {
   getSalaryTierAmounts
 } from '#shared/i18n/catalog'
 import { RELOCATION_GUIDES } from '#shared/data/guides'
+import { ROLES, getFxVolatilityMetric, rankCitiesForRole } from '#shared/engine/roles'
 
 describe('CityNetPay Dual-City Purchasing Power Engine', () => {
   it('contains 30 verified global cities and 100 P0 city pairs', () => {
@@ -153,5 +154,17 @@ describe('CityNetPay Dual-City Purchasing Power Engine', () => {
         expect(t.rows.length).toBeGreaterThanOrEqual(5)
       }
     }
+  })
+
+  it('20 job roles x 30 cities (600 benchmarks) and 52-week ECB FX volatility metrics load cleanly', () => {
+    expect(ROLES.length).toBe(20)
+    const aiRankings = rankCitiesForRole('ai-ml-engineer', 'p50')
+    expect(aiRankings.length).toBe(30)
+    expect(aiRankings[0]!.monthlySavingsUsd).toBeGreaterThan(aiRankings[29]!.monthlySavingsUsd)
+
+    const jpy = getFxVolatilityMetric('JPY')
+    expect(jpy).toBeDefined()
+    expect(jpy!.tradingDays).toBeGreaterThan(200)
+    expect(jpy!.high52w).toBeGreaterThanOrEqual(jpy!.low52w)
   })
 })

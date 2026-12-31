@@ -31,6 +31,8 @@ const GUIDE_SLUGS = [
 const cities = JSON.parse(readFileSync(resolve(process.cwd(), 'shared/data/cities.json'), 'utf-8'))
 const pairs = JSON.parse(readFileSync(resolve(process.cwd(), 'shared/data/city-pairs.json'), 'utf-8'))
 const fx = JSON.parse(readFileSync(resolve(process.cwd(), 'shared/data/fx-rates.json'), 'utf-8'))
+const rolesDoc = JSON.parse(readFileSync(resolve(process.cwd(), 'shared/data/role-benchmarks.json'), 'utf-8'))
+const roles = rolesDoc.roles || []
 const today = new Date().toISOString().slice(0, 10)
 
 const cityMap = new Map(cities.map(c => [c.slug, c]))
@@ -81,6 +83,10 @@ ${alternates}
 }
 
 addLocalizedUrl('/', '1.0', 'weekly')
+addLocalizedUrl('/roles', '0.9', 'weekly')
+for (const r of roles) {
+  addLocalizedUrl(`/role/${r.slug}`, '0.85', 'monthly')
+}
 addLocalizedUrl('/guides', '0.85', 'weekly')
 for (const slug of GUIDE_SLUGS) {
   addLocalizedUrl(`/guides/${slug}`, '0.85', 'monthly')
@@ -132,7 +138,7 @@ const llmsTxt = `# CityNetPay
 - Remote MCP Server (Streamable HTTP JSON-RPC 2.0): ${API_URL}/mcp
 - MCP Discovery Manifest: ${SITE_URL}/.well-known/mcp.json
 - OpenAPI 3.1 Spec: ${API_URL}/openapi.json
-- MCP Tools: \`list_supported_cities\`, \`calculate_after_tax_salary\`, \`compare_city_offers\`, \`find_equivalent_salary\`
+- MCP Tools: \`list_supported_cities\`, \`calculate_after_tax_salary\`, \`compare_city_offers\`, \`find_equivalent_salary\`, \`get_role_salary_benchmark\`
 - REST API Catalog: GET ${API_URL}/api/v1/cities
 - REST Tax Endpoint: POST ${API_URL}/api/v1/tax
 - REST Compare Endpoint: POST ${API_URL}/api/v1/compare

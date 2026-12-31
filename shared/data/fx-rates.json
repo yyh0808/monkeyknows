@@ -1,19 +1,19 @@
 {
   "base": "USD",
   "updatedAt": "2026-12-30",
-  "source": "ECB / Frankfurter Open FX Reference Rates",
+  "source": "European Central Bank (ECB) via Frankfurter API + CBUAE AED Peg (Synced via Raspberry Pi MongoDB rs0)",
   "rates": {
-    "USD": 1,
-    "CAD": 1.40,
-    "GBP": 0.79,
-    "EUR": 0.94,
-    "CHF": 0.88,
+    "USD": 1.0,
     "AED": 3.6725,
-    "SGD": 1.34,
-    "JPY": 154.0,
-    "KRW": 1390.0,
-    "AUD": 1.54,
-    "CNY": 7.25,
-    "HKD": 7.78
+    "EUR": 0.94366,
+    "GBP": 0.78747,
+    "CAD": 1.4441,
+    "CHF": 0.86911,
+    "SGD": 1.3023,
+    "JPY": 162.53,
+    "KRW": 1333.4,
+    "AUD": 1.5448,
+    "CNY": 6.6621,
+    "HKD": 7.8416
   }
 }

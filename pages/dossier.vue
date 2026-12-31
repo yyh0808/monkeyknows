@@ -5,6 +5,7 @@ import {
   formatMoney,
   getCityBySlug
 } from '#shared/engine/compare'
+import { FX_VOLATILITY_META, getFxVolatilityMetric } from '#shared/engine/roles'
 import { buildLocalizedVerdict, getCityName, normalizeLocale, type SupportedLocale } from '#shared/i18n/catalog'
 import type { HouseholdType, HousingType } from '#shared/types/compare'
 
@@ -350,14 +351,31 @@ const negotiationTiers = computed(() => {
   })
 })
 
+const toFxMetric = computed(() => getFxVolatilityMetric(toCity.value.currency))
+
 const fxStressRows = computed(() => {
   const baseSavings = result.value.to.monthlySavingsUsd
   const fromSavings = result.value.from.monthlySavingsUsd
-  return [
-    { label: `${toCity.value.currency} weakens -10% vs USD`, mult: 0.9 },
-    { label: `Current ECB FX Snapshot (${result.value.fxDate})`, mult: 1.0 },
-    { label: `${toCity.value.currency} strengthens +10% vs USD`, mult: 1.1 }
-  ].map(s => {
+  const m = toFxMetric.value
+
+  // Real 52-week ECB historical FX stress multipliers when target currency floats vs USD; fallback to ±10% for USD/AED peg
+  const isFloating = Boolean(m && m.range52wPct >= 0.5 && m.latestRatePerUsd > 0)
+  const weakMult = isFloating ? m!.latestRatePerUsd / m!.high52w : 0.9
+  const strongMult = isFloating ? m!.latestRatePerUsd / m!.low52w : 1.1
+
+  const scenarios = isFloating
+    ? [
+        { label: `52W Weakest ${toCity.value.currency} (${m!.high52w} / USD)`, mult: weakMult },
+        { label: `Latest ECB Rate (${m!.latestRatePerUsd} / USD · ${m!.asOf})`, mult: 1.0 },
+        { label: `52W Strongest ${toCity.value.currency} (${m!.low52w} / USD · Vol ${m!.annualizedVolPct}%)`, mult: strongMult }
+      ]
+    : [
+        { label: `${toCity.value.currency} Stress -10% vs USD`, mult: 0.9 },
+        { label: `Current Reference Rate (${result.value.fxDate})`, mult: 1.0 },
+        { label: `${toCity.value.currency} Stress +10% vs USD`, mult: 1.1 }
+      ]
+
+  return scenarios.map(s => {
     const adjToMonthly = Math.round(baseSavings * s.mult)
     const diff = adjToMonthly - fromSavings
     return {

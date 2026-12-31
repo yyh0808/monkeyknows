@@ -42,6 +42,9 @@ const languageItems = computed(() => [[
         <NuxtLink :to="localePath('/#cities')">
           <UButton color="gray" variant="ghost" size="sm">{{ $t('nav.cities') }}</UButton>
         </NuxtLink>
+        <NuxtLink :to="localePath('/roles')">
+          <UButton color="gray" variant="ghost" size="sm">Roles</UButton>
+        </NuxtLink>
         <NuxtLink :to="localePath('/guides')">
           <UButton color="gray" variant="ghost" size="sm">Guides</UButton>
         </NuxtLink>

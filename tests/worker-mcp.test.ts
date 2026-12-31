@@ -63,7 +63,8 @@ describe('Zero-KV Worker REST API & Remote MCP Server', () => {
       'list_supported_cities',
       'calculate_after_tax_salary',
       'compare_city_offers',
-      'find_equivalent_salary'
+      'find_equivalent_salary',
+      'get_role_salary_benchmark'
     ])
 
     // 3. tools/call -> compare_city_offers
@@ -132,6 +133,28 @@ describe('Zero-KV Worker REST API & Remote MCP Server', () => {
     const newPairJson = await newPairRes.json() as any
     expect(newPairJson.result.isError).toBeUndefined()
     expect(newPairJson.result.structuredContent.visualUrl).toContain('https://citynetpay.com/compare/new-york-vs-miami')
+
+    // 6. Role salary benchmark tool (#5)
+    const roleRes = await worker.fetch(new Request('https://api.citynetpay.com/mcp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 6,
+        method: 'tools/call',
+        params: {
+          name: 'get_role_salary_benchmark',
+          arguments: {
+            role_slug: 'ai-ml-engineer',
+            level: 'p75'
+          }
+        }
+      })
+    }), env)
+    const roleJson = await roleRes.json() as any
+    expect(roleJson.result.isError).toBeUndefined()
+    expect(roleJson.result.structuredContent.rankings.length).toBe(10)
+    expect(roleJson.result.structuredContent.visualUrl).toContain('https://citynetpay.com/role/ai-ml-engineer/')
   })
 
   it('Stripe Dossier checkout handles unconfigured key gracefully and validates session_id format', async () => {

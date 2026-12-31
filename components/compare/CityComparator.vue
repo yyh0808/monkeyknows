@@ -6,6 +6,7 @@ import {
   getCityBySlug
 } from '#shared/engine/compare'
 import { EXPAT_REGIME_SUPPORTED } from '#shared/tax/registry'
+import { getFxVolatilityMetric } from '#shared/engine/roles'
 import { buildLocalizedVerdict, getCityName, getCountryName, normalizeLocale } from '#shared/i18n/catalog'
 import type { HouseholdType, HousingType } from '#shared/types/compare'
 
@@ -93,6 +94,12 @@ const DOSSIER_CTA: Record<string, string> = {
   zh: 'PDF 谈薪报告 ($9.90)'
 }
 const dossierCtaLabel = computed(() => DOSSIER_CTA[currentLocale.value] || DOSSIER_CTA.en)
+
+const toFxVol = computed(() => {
+  if (fromCity.value.currency === toCity.value.currency) return null
+  const m = getFxVolatilityMetric(toCity.value.currency)
+  return m && m.range52wPct >= 0.5 ? m : null
+})
 
 const embedCopied = ref(false)
 const copyEmbedCode = async () => {
@@ -478,8 +485,14 @@ defineExpose({ result })
           </label>
         </div>
 
-        <div class="text-xs text-zinc-500 font-mono">
-          {{ $t('compare.fxUpdated') }}: {{ result.fxDate }}
+        <div class="flex flex-wrap items-center gap-3 text-xs text-zinc-500 font-mono">
+          <span>{{ $t('compare.fxUpdated') }}: {{ result.fxDate }}</span>
+          <span
+            v-if="toFxVol"
+            class="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
+          >
+            {{ toFxVol.currency }} 52W: {{ toFxVol.low52w }}–{{ toFxVol.high52w }} (Vol {{ toFxVol.annualizedVolPct }}%)
+          </span>
         </div>
       </div>
     </div>

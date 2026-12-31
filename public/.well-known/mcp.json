@@ -17,6 +17,7 @@
     "list_supported_cities",
     "calculate_after_tax_salary",
     "compare_city_offers",
-    "find_equivalent_salary"
+    "find_equivalent_salary",
+    "get_role_salary_benchmark"
   ]
 }

@@ -10,6 +10,7 @@ import {
   formatMoney,
   getCityBySlug
 } from '../../../shared/engine/compare'
+import { ROLES, getRoleBySlug, rankCitiesForRole, type SeniorityLevel } from '../../../shared/engine/roles'
 import { calculateTax } from '../../../shared/tax/registry'
 import type { FilingStatus } from '../../../shared/types/tax'
 import type { HouseholdType, HousingType } from '../../../shared/types/compare'
@@ -83,6 +84,30 @@ const MCP_TOOLS = [
         to_city: { type: 'string', description: 'Target city slug' },
         household: { type: 'string', enum: ['single', 'couple', 'family'], default: 'single' },
         housing: { type: 'string', enum: ['1br-center', '1br-suburb', '3br-family'], default: '1br-center' }
+      }
+    }
+  },
+  {
+    name: 'get_role_salary_benchmark',
+    description:
+      'Retrieve 2026 P25/P50/P75/P90 salary benchmarks and real after-tax monthly USD net savings across 30 global cities for 20 major professions (e.g. software-engineer, ai-ml-engineer, product-manager, quantitative-researcher).',
+    inputSchema: {
+      type: 'object',
+      required: ['role_slug'],
+      properties: {
+        role_slug: {
+          type: 'string',
+          description: 'Role slug such as software-engineer, ai-ml-engineer, product-manager, data-scientist, quantitative-researcher, investment-banker'
+        },
+        level: {
+          type: 'string',
+          enum: ['p25', 'p50', 'p75', 'p90'],
+          default: 'p50'
+        },
+        city_slug: {
+          type: 'string',
+          description: 'Optional city slug filter to return a single city benchmark'
+        }
       }
     }
   }
@@ -236,6 +261,48 @@ function executeTool(name: string, args: Record<string, unknown>, siteUrl: strin
 
     return {
       content: [{ type: 'text', text: `${res.verdictEn}\nInteractive chart & rent sliders: ${visualUrl}\nPrintable 4-section Negotiation PDF Dossier ($9.90): ${dossierUrl}\n\n${JSON.stringify(payload, null, 2)}` }],
+      structuredContent: payload
+    }
+  }
+
+  if (name === 'get_role_salary_benchmark') {
+    const roleSlug = String(args.role_slug || 'software-engineer').toLowerCase()
+    const level = (['p25', 'p50', 'p75', 'p90'].includes(String(args.level)) ? String(args.level) : 'p50') as SeniorityLevel
+    const cityFilter = args.city_slug ? String(args.city_slug).toLowerCase() : null
+    const role = getRoleBySlug(roleSlug)
+    if (!role) {
+      throw new Error(`Unknown role_slug: ${roleSlug}. Available: ${ROLES.map(r => r.slug).join(', ')}`)
+    }
+    const ranked = rankCitiesForRole(role.slug, level)
+    const filtered = cityFilter ? ranked.filter(r => r.city.slug === cityFilter) : ranked.slice(0, 10)
+    const visualUrl = `${siteUrl.replace(/\/$/, '')}/role/${role.slug}/`
+    const payload = {
+      role: role.names.en,
+      roleSlug: role.slug,
+      level,
+      source: role.source,
+      visualUrl,
+      rankings: filtered.map(r => ({
+        rank: r.rank,
+        city: r.city.nameEn,
+        citySlug: r.city.slug,
+        currency: r.city.currency,
+        grossLocal: r.grossLocal,
+        grossUsd: r.grossUsd,
+        effectiveTaxRate: r.effectiveTaxRate,
+        netMonthlyUsd: r.netMonthlyUsd,
+        livingMonthlyUsd: r.livingMonthlyUsd,
+        monthlySavingsUsd: r.monthlySavingsUsd,
+        fiveYearSavingsUsd: r.fiveYearSavingsUsd
+      }))
+    }
+    const top = filtered[0]
+    const summary = top
+      ? `2026 ${role.names.en} (${level.toUpperCase()}) top savings hub: ${top.city.nameEn} (${formatMoney(top.grossLocal, top.city.currency)} gross, ${(top.effectiveTaxRate * 100).toFixed(1)}% tax, ${formatMoney(top.monthlySavingsUsd, 'USD')}/mo net savings). Full 30-city table: ${visualUrl}`
+      : `No city matched filter ${cityFilter}. Full 30-city table: ${visualUrl}`
+
+    return {
+      content: [{ type: 'text', text: `${summary}\n\n${JSON.stringify(payload, null, 2)}` }],
       structuredContent: payload
     }
   }
