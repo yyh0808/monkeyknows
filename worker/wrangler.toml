@@ -13,12 +13,12 @@ routes = [
 
 [[d1_databases]]
 binding = "DB"
-database_name = "citynetpay-db"
+database_name = "dev-wiki-auth"
 database_id = "997a0e51-dd32-4c14-88d9-e3619806a1d1"
 
-# Email Sending binding (optional, for contact form)
-[[send_email]]
-name = "SEND_EMAIL"
+# Email Sending binding (Phase 2: uncomment after enabling Email Routing on citynetpay.com)
+# [[send_email]]
+# name = "SEND_EMAIL"
 
 [vars]
 SITE_URL = "https://citynetpay.com"

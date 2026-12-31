@@ -8,13 +8,13 @@ pages_build_output_dir = "dist"
 # D1 Database binding (Phase 2: auth, saved scenarios, Stripe entitlements, API keys)
 [[d1_databases]]
 binding = "DB"
-database_name = "citynetpay-db"
+database_name = "dev-wiki-auth"
 database_id = "997a0e51-dd32-4c14-88d9-e3619806a1d1"
 
-# R2 Bucket (Phase 2: generated PDF reports)
-[[r2_buckets]]
-binding = "REPORTS_BUCKET"
-bucket_name = "citynetpay-reports"
+# R2 Bucket (Phase 2: uncomment after creating citynetpay-reports bucket for paid PDF exports)
+# [[r2_buckets]]
+# binding = "REPORTS_BUCKET"
+# bucket_name = "citynetpay-reports"
 
 # Runtime configuration (NO KV bindings on hot path)
 [vars]
