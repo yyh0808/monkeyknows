@@ -181,6 +181,7 @@ function executeTool(name: string, args: Record<string, unknown>, siteUrl: strin
       household,
       housing
     })
+    const dossierUrl = `${siteUrl.replace(/\/$/, '')}/dossier/?from=${encodeURIComponent(fromCity)}&to=${encodeURIComponent(toCity)}&fromSalary=${Math.round(res.from.tax.grossAnnual)}&toSalary=${Math.round(res.to.tax.grossAnnual)}&household=${household}&housing=${housing}`
 
     if (name === 'find_equivalent_salary') {
       const payload = {
@@ -229,11 +230,12 @@ function executeTool(name: string, args: Record<string, unknown>, siteUrl: strin
       },
       warnings: [...res.from.tax.warnings, ...res.to.tax.warnings],
       visualUrl,
+      dossierUrl,
       disclaimer: res.disclaimer
     }
 
     return {
-      content: [{ type: 'text', text: `${res.verdictEn}\nInteractive chart & rent sliders: ${visualUrl}\n\n${JSON.stringify(payload, null, 2)}` }],
+      content: [{ type: 'text', text: `${res.verdictEn}\nInteractive chart & rent sliders: ${visualUrl}\nPrintable 4-section Negotiation PDF Dossier ($9.90): ${dossierUrl}\n\n${JSON.stringify(payload, null, 2)}` }],
       structuredContent: payload
     }
   }

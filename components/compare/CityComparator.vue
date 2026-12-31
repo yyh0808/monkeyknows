@@ -94,6 +94,17 @@ const DOSSIER_CTA: Record<string, string> = {
 }
 const dossierCtaLabel = computed(() => DOSSIER_CTA[currentLocale.value] || DOSSIER_CTA.en)
 
+const embedCopied = ref(false)
+const copyEmbedCode = async () => {
+  if (typeof navigator === 'undefined') return
+  const iframeCode = `<iframe src="https://citynetpay.com/embed/compare?from=${fromCity.value.slug}&to=${toCity.value.slug}" width="100%" height="340" style="border:0;border-radius:16px;" loading="lazy" title="${fromCity.value.nameEn} vs ${toCity.value.nameEn} Salary Calculator"></iframe><p style="font-size:12px;">Powered by <a href="https://citynetpay.com/compare/${fromCity.value.slug}-vs-${toCity.value.slug}/" target="_blank" rel="noopener">CityNetPay</a></p>`
+  try {
+    await navigator.clipboard.writeText(iframeCode)
+    embedCopied.value = true
+    setTimeout(() => { embedCopied.value = false }, 2200)
+  } catch {}
+}
+
 const dossierUrl = computed(() => {
   const qs = new URLSearchParams({
     from: fromCity.value.slug,
@@ -513,6 +524,15 @@ defineExpose({ result })
             @click="copyShareLink"
           >
             {{ copied ? $t('compare.copied') : $t('compare.copyLink') }}
+          </UButton>
+          <UButton
+            color="gray"
+            variant="ghost"
+            size="sm"
+            :icon="embedCopied ? 'i-heroicons-check' : 'i-heroicons-code-bracket'"
+            @click="copyEmbedCode"
+          >
+            {{ embedCopied ? 'Embed Copied!' : 'Embed' }}
           </UButton>
         </div>
       </div>

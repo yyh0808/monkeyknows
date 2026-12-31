@@ -13,6 +13,8 @@
     "preview:pages": "npx wrangler pages dev dist",
     "deploy": "npm run build && npx wrangler pages deploy dist --project-name=citynetpay-web",
     "test": "vitest run",
+    "finops": "node scripts/finops-audit.mjs",
+    "indexnow": "node scripts/submit-indexnow.mjs",
     "test:watch": "vitest",
     "update:fx": "node scripts/update-fx.mjs",
     "generate:meta": "node scripts/generate-static-meta.mjs",
