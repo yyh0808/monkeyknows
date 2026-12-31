@@ -132,4 +132,25 @@ describe('Zero-KV Worker REST API & Remote MCP Server', () => {
     expect(newPairJson.result.isError).toBeUndefined()
     expect(newPairJson.result.structuredContent.visualUrl).toContain('https://citynetpay.com/compare/new-york-vs-miami')
   })
+
+  it('Stripe Dossier checkout handles unconfigured key gracefully and validates session_id format', async () => {
+    const res = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/checkout/dossier', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fromCitySlug: 'san-francisco',
+        toCitySlug: 'tokyo',
+        fromGrossAnnualLocal: 165000,
+        toGrossAnnualLocal: 12000000
+      })
+    }), env)
+    expect(res.status).toBe(200)
+    const data = await res.json() as any
+    expect(data.configured).toBe(false)
+    expect(data.priceUsd).toBe(9.9)
+    expect(data.previewUrl).toContain('https://citynetpay.com/dossier/')
+
+    const badVerify = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/checkout/verify?session_id=invalid'), env)
+    expect(badVerify.status).toBe(400)
+  })
 })

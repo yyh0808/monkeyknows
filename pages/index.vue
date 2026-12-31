@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { CITIES, CITY_PAIRS, getCityBySlug } from '#shared/engine/compare'
+import { RELOCATION_GUIDES } from '#shared/data/guides'
 import { getCityName, getCountryName, normalizeLocale } from '#shared/i18n/catalog'
 
 const { locale, t } = useI18n()
@@ -133,6 +134,43 @@ const groupedPairs = computed(() =>
             </NuxtLink>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- 2026 Data-Driven Relocation & Tax Playbooks -->
+    <section class="space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold text-zinc-900 dark:text-white">2026 Relocation &amp; Tax Guides</h2>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
+            Deep data breakdowns of tax traps, expat regimes, and 30-city real net savings rankings.
+          </p>
+        </div>
+        <NuxtLink :to="localePath('/guides')" class="text-sm font-medium text-emerald-600 hover:underline">
+          View all guides →
+        </NuxtLink>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <NuxtLink
+          v-for="guide in RELOCATION_GUIDES"
+          :key="guide.slug"
+          :to="localePath(`/guides/${guide.slug}`)"
+          class="group rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 hover:border-emerald-500 transition-colors flex flex-col justify-between gap-3"
+        >
+          <div class="space-y-2">
+            <span class="inline-block text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+              {{ guide.category }} · {{ guide.readingMinutes }}m
+            </span>
+            <h3 class="font-semibold text-sm sm:text-base text-zinc-900 dark:text-white group-hover:text-emerald-600 leading-snug">
+              {{ guide.titles[currentLocale] }}
+            </h3>
+            <p class="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-3 leading-relaxed">
+              {{ guide.executiveSummary[currentLocale] }}
+            </p>
+          </div>
+          <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Read data report →</span>
+        </NuxtLink>
       </div>
     </section>
 

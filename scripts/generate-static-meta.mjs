@@ -15,6 +15,13 @@ const SITE_URL = (process.env.NUXT_PUBLIC_SITE_URL || 'https://citynetpay.com').
 const API_URL = (process.env.NUXT_PUBLIC_WORKER_API_URL || 'https://api.citynetpay.com').replace(/\/$/, '')
 const ADSENSE_ID = (process.env.NUXT_PUBLIC_GOOGLE_ADSENSE_ID || process.env.GOOGLE_ADSENSE_ID || '').trim()
 const LOCALES = ['en', 'ja', 'de', 'fr', 'es', 'ko', 'zh']
+const GUIDE_SLUGS = [
+  'best-cities-for-tech-savings-2026',
+  'us-zero-income-tax-states-2026',
+  'europe-expat-tax-regimes-2026',
+  'uk-100k-tax-trap-and-relocation-2026',
+  'moving-to-japan-year-2-resident-tax-2026'
+]
 
 const cities = JSON.parse(readFileSync(resolve(process.cwd(), 'shared/data/cities.json'), 'utf-8'))
 const pairs = JSON.parse(readFileSync(resolve(process.cwd(), 'shared/data/city-pairs.json'), 'utf-8'))
@@ -69,6 +76,10 @@ ${alternates}
 }
 
 addLocalizedUrl('/', '1.0', 'weekly')
+addLocalizedUrl('/guides', '0.85', 'weekly')
+for (const slug of GUIDE_SLUGS) {
+  addLocalizedUrl(`/guides/${slug}`, '0.85', 'monthly')
+}
 addLocalizedUrl('/methodology', '0.7', 'monthly')
 addLocalizedUrl('/about', '0.6', 'monthly')
 
@@ -122,6 +133,7 @@ const llmsTxt = `# CityNetPay
 
 ## Web Pages (7 Languages: en, ja, de, fr, es, ko, zh)
 - Home & Interactive Comparator: ${SITE_URL}/
+- 2026 Relocation & Tax Guides: ${SITE_URL}/guides/
 - Methodology & Official Sources: ${SITE_URL}/methodology/
 - Example Comparison: ${SITE_URL}/compare/san-francisco-vs-tokyo/
 - Example Comparison: ${SITE_URL}/compare/london-vs-dubai/

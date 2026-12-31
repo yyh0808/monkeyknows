@@ -3,12 +3,25 @@ import { existsSync, readFileSync, writeFileSync } from 'fs'
 import { resolve } from 'path'
 
 const ACTIVE_LOCALES = ['en', 'ja', 'de', 'fr', 'es', 'ko', 'zh']
+const GUIDE_SLUGS = [
+  'best-cities-for-tech-savings-2026',
+  'us-zero-income-tax-states-2026',
+  'europe-expat-tax-regimes-2026',
+  'uk-100k-tax-trap-and-relocation-2026',
+  'moving-to-japan-year-2-resident-tax-2026'
+]
 
 function getPrerenderRoutes(): string[] {
-  const baseRoutes = ['/', '/about', '/methodology', '/privacy', '/terms', '/contact']
+  const baseRoutes = ['/', '/about', '/methodology', '/privacy', '/terms', '/contact', '/guides']
+  for (const g of GUIDE_SLUGS) {
+    baseRoutes.push(`/guides/${g}`)
+  }
   for (const loc of ACTIVE_LOCALES) {
     if (loc !== 'en') {
-      baseRoutes.push(`/${loc}`, `/${loc}/about`, `/${loc}/methodology`)
+      baseRoutes.push(`/${loc}`, `/${loc}/about`, `/${loc}/methodology`, `/${loc}/guides`)
+      for (const g of GUIDE_SLUGS) {
+        baseRoutes.push(`/${loc}/guides/${g}`)
+      }
     }
   }
   try {
@@ -157,29 +170,43 @@ export default defineNuxtConfig({
             '/contact',
             '/contact/*',
             '/city/*',
+            '/guides',
+            '/guides/*',
             '/ja',
             '/ja/about',
             '/ja/methodology',
+            '/ja/guides',
+            '/ja/guides/*',
             '/ja/city/*',
             '/de',
             '/de/about',
             '/de/methodology',
+            '/de/guides',
+            '/de/guides/*',
             '/de/city/*',
             '/fr',
             '/fr/about',
             '/fr/methodology',
+            '/fr/guides',
+            '/fr/guides/*',
             '/fr/city/*',
             '/es',
             '/es/about',
             '/es/methodology',
+            '/es/guides',
+            '/es/guides/*',
             '/es/city/*',
             '/ko',
             '/ko/about',
             '/ko/methodology',
+            '/ko/guides',
+            '/ko/guides/*',
             '/ko/city/*',
             '/zh',
             '/zh/about',
             '/zh/methodology',
+            '/zh/guides',
+            '/zh/guides/*',
             '/zh/city/*'
           ]
         }

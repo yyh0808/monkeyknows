@@ -13,6 +13,7 @@ import {
   getCityName,
   getSalaryTierAmounts
 } from '#shared/i18n/catalog'
+import { RELOCATION_GUIDES } from '#shared/data/guides'
 
 describe('CityNetPay Dual-City Purchasing Power Engine', () => {
   it('contains 30 verified global cities and 100 P0 city pairs', () => {
@@ -136,6 +137,21 @@ describe('CityNetPay Dual-City Purchasing Power Engine', () => {
       const tiers = getSalaryTierAmounts(city.defaultReferenceSalaryLocal)
       expect(tiers.length).toBe(5)
       expect(tiers[0]).toBeLessThan(tiers[4])
+    }
+  })
+
+  it('all 5 editorial relocation guides compute live tables and cover all 7 locales', () => {
+    expect(RELOCATION_GUIDES.length).toBe(5)
+    for (const guide of RELOCATION_GUIDES) {
+      for (const locale of SUPPORTED_LOCALES) {
+        expect(guide.titles[locale].length).toBeGreaterThan(15)
+        expect(guide.executiveSummary[locale].length).toBeGreaterThan(30)
+      }
+      const tables = guide.sections.filter(s => s.table).map(s => s.table!)
+      expect(tables.length).toBeGreaterThanOrEqual(1)
+      for (const t of tables) {
+        expect(t.rows.length).toBeGreaterThanOrEqual(6)
+      }
     }
   })
 })

@@ -2,6 +2,7 @@
  * CityNetPay Worker — Zero-KV Edge API & Remote MCP Server
  */
 import { handleCalculateTax, handleCompareCities, handleListCities } from './handlers/api'
+import { handleCreateDossierCheckout, handleVerifyDossierCheckout } from './handlers/checkout'
 import { handleMcpRequest } from './mcp/server'
 import { addCorsHeaders, handlePreflight, parseAllowedOrigins, type CorsConfig } from './middleware/cors'
 import type { Env } from './types'
@@ -58,6 +59,14 @@ async function routeRequest(
     return handleCompareCities(request, env)
   }
 
+  if (pathname === '/api/v1/checkout/dossier' && method === 'POST') {
+    return handleCreateDossierCheckout(request, env)
+  }
+
+  if (pathname === '/api/v1/checkout/verify' && method === 'GET') {
+    return handleVerifyDossierCheckout(request, env)
+  }
+
   if (pathname === '/mcp' && (method === 'POST' || method === 'GET')) {
     return handleMcpRequest(request, env)
   }
@@ -67,7 +76,15 @@ async function routeRequest(
       status: 'ok',
       service: 'citynetpay-worker',
       kvUsage: 'zero',
-      endpoints: ['/api/v1/cities', '/api/v1/tax', '/api/v1/compare', '/mcp'],
+      stripeConfigured: Boolean(env.STRIPE_SECRET_KEY),
+      endpoints: [
+        '/api/v1/cities',
+        '/api/v1/tax',
+        '/api/v1/compare',
+        '/api/v1/checkout/dossier',
+        '/api/v1/checkout/verify',
+        '/mcp'
+      ],
       timestamp: new Date().toISOString()
     })
   }

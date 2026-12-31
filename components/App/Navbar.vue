@@ -22,7 +22,7 @@ const languageItems = computed(() => [[
 </script>
 
 <template>
-  <header class="sticky top-0 z-40 border-b border-zinc-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-950/90 backdrop-blur">
+  <header class="sticky top-0 z-40 border-b border-zinc-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-950/90 backdrop-blur print:hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       <NuxtLink :to="localePath('/')" class="flex items-center gap-2.5 font-bold text-lg tracking-tight text-zinc-900 dark:text-white">
         <img
@@ -41,6 +41,9 @@ const languageItems = computed(() => [[
         </NuxtLink>
         <NuxtLink :to="localePath('/#cities')">
           <UButton color="gray" variant="ghost" size="sm">{{ $t('nav.cities') }}</UButton>
+        </NuxtLink>
+        <NuxtLink :to="localePath('/guides')">
+          <UButton color="gray" variant="ghost" size="sm">Guides</UButton>
         </NuxtLink>
         <NuxtLink :to="localePath('/methodology')">
           <UButton color="gray" variant="ghost" size="sm">{{ $t('nav.methodology') }}</UButton>

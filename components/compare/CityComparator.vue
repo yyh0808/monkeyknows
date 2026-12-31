@@ -83,6 +83,20 @@ watch(() => [props.initialFromSlug, props.initialToSlug], ([nf, nt]) => {
   }
 })
 
+const dossierUrl = computed(() => {
+  const qs = new URLSearchParams({
+    from: fromCity.value.slug,
+    to: toCity.value.slug,
+    fromSalary: String(Math.round(Number(fromSalary.value) || 0)),
+    toSalary: String(Math.round(Number(toSalary.value) || 0)),
+    household: household.value,
+    housing: housing.value,
+    fromExpat: fromExpatRegime.value ? '1' : '0',
+    toExpat: toExpatRegime.value ? '1' : '0'
+  })
+  return `${localePath('/dossier')}?${qs.toString()}`
+})
+
 // Reset defaults when user selects a different city in dropdown
 const onSelectFromCity = (newSlug: string) => {
   if (newSlug === toSlug.value) {
@@ -470,6 +484,16 @@ defineExpose({ result })
           >
             {{ $t('compare.downloadCard') }}
           </UButton>
+          <NuxtLink :to="dossierUrl">
+            <UButton
+              color="primary"
+              variant="soft"
+              size="sm"
+              icon="i-heroicons-document-text"
+            >
+              PDF Dossier ($9.90)
+            </UButton>
+          </NuxtLink>
           <UButton
             color="gray"
             variant="outline"
@@ -521,9 +545,6 @@ defineExpose({ result })
         </div>
       </div>
     </div>
-
-    <!-- Reserved CLS-safe AdSlot #1 (Phase 2) -->
-    <CommonAdSlot slot-id="compare-top" min-height="120px" />
 
     <!-- Charts -->
     <CompareChartsSection :result="result" />

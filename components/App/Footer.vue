@@ -3,7 +3,7 @@ const localePath = useLocalePath()
 </script>
 
 <template>
-  <footer class="border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 mt-16">
+  <footer class="border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 mt-16 print:hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
         <div>
@@ -36,6 +36,7 @@ const localePath = useLocalePath()
         <div>
           <h3 class="font-semibold text-sm text-zinc-900 dark:text-white mb-3">{{ $t('footer.resources') }}</h3>
           <ul class="space-y-2 text-xs text-zinc-600 dark:text-zinc-400">
+            <li><NuxtLink :to="localePath('/guides')" class="hover:text-emerald-600">2026 Relocation Guides</NuxtLink></li>
             <li><NuxtLink :to="localePath('/methodology')" class="hover:text-emerald-600">{{ $t('footer.methodology') }}</NuxtLink></li>
             <li><NuxtLink :to="localePath('/about')" class="hover:text-emerald-600">{{ $t('footer.about') }}</NuxtLink></li>
             <li><a href="/llms.txt" target="_blank" class="hover:text-emerald-600">{{ $t('footer.llmsTxt') }}</a></li>
