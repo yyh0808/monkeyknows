@@ -30,4 +30,12 @@ __pycache__/
 webserver/venv/
 *.db
 
+# Ensure static brand/SEO assets in public/ are not silently skipped by global gitignore
+!public/
+!public/**
+public/sitemap.xml
+public/llms.txt
+public/llms-full.txt
+
+
 
