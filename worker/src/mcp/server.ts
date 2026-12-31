@@ -115,19 +115,23 @@ const MCP_TOOLS = [
   {
     name: 'get_company_h1b_salary',
     description:
-      'Retrieve official US DOL OFLC FY2024–FY2026 H-1B & PERM certified base salary data for Top 100 US employers (e.g. google, meta-platforms, nvidia, apple, microsoft, amazon-com-services, goldman-sachs-and) and simulate exact 2026 after-tax net savings across 8 US office hubs.',
+      'Retrieve official US DOL OFLC FY2024–FY2026 H-1B & PERM certified base salary data for Top 2,500 US employers (e.g. openai-opco, anthropic, stripe, databricks, google, meta-platforms, nvidia, apple, microsoft, amazon-com-services, goldman-sachs-and), optionally grade a candidate offer against official P25/Median/P75 bands, and simulate exact 2026 after-tax net savings across 8 US office hubs.',
     inputSchema: {
       type: 'object',
       required: ['company_query'],
       properties: {
         company_query: {
           type: 'string',
-          description: 'Company slug or name keyword (e.g. google, nvidia, meta, apple, microsoft, amazon, goldman)'
+          description: 'Company slug or name keyword (e.g. openai, anthropic, stripe, databricks, google, nvidia, meta, apple, microsoft, amazon, goldman)'
         },
         band: {
           type: 'string',
           enum: ['p25', 'median', 'p75'],
           default: 'median'
+        },
+        offer_usd: {
+          type: 'number',
+          description: 'Optional annual base salary offer in USD to grade against official DOL P25 / Median / P75 bands'
         }
       }
     }
@@ -331,12 +335,44 @@ function executeTool(name: string, args: Record<string, unknown>, siteUrl: strin
   if (name === 'get_company_h1b_salary') {
     const q = String(args.company_query || '').trim().toLowerCase()
     const band = (['p25', 'median', 'p75'].includes(String(args.band)) ? String(args.band) : 'median') as SalaryBandKey
+    const offerUsd = typeof args.offer_usd === 'number' && Number.isFinite(args.offer_usd) && args.offer_usd > 0
+      ? Math.round(args.offer_usd)
+      : undefined
     const company = getCompanyBySlug(q) || COMPANIES.find(c => c.slug.includes(q) || c.name.toLowerCase().includes(q))
     if (!company) {
-      throw new Error(`No matching company found for "${q}". Try google, nvidia, meta-platforms, apple, microsoft, amazon-com-services, tesla, salesforce.`)
+      throw new Error(`No matching company found for "${q}" across 2,500 US DOL employers. Try openai, anthropic, stripe, databricks, google, nvidia, meta-platforms, apple, microsoft, amazon-com-services.`)
     }
-    const hubs = simulateCompanyAcrossUsHubs(company, band)
+    const hubs = simulateCompanyAcrossUsHubs(company, offerUsd ?? band)
     const visualUrl = `${siteUrl.replace(/\/$/, '')}/company/${company.slug}/`
+    const targetOffer = offerUsd ?? company.medianUsd
+    const counterTarget = Math.max(targetOffer, company.p75Usd)
+    const dossierUrl = `${siteUrl.replace(/\/$/, '')}/dossier/?from=san-francisco&fromSalary=${targetOffer}&to=austin&toSalary=${counterTarget}`
+
+    let offerGrade: {
+      offerUsd: number
+      tier: string
+      deltaVsMedianUsd: number
+      deltaVsP75Usd: number
+      fiveYearGapToP75Usd: number
+    } | undefined
+
+    if (offerUsd) {
+      const tier = offerUsd >= company.p75Usd
+        ? 'Strong (At or Above Official DOL P75)'
+        : offerUsd >= company.medianUsd
+          ? 'Market-Competitive (Between DOL Median & P75)'
+          : offerUsd >= company.p25Usd
+            ? 'Below Median (Between DOL P25 & Median — Room to Counter)'
+            : 'Underpaid Alert (Below Official DOL P25)'
+      offerGrade = {
+        offerUsd,
+        tier,
+        deltaVsMedianUsd: offerUsd - company.medianUsd,
+        deltaVsP75Usd: offerUsd - company.p75Usd,
+        fiveYearGapToP75Usd: Math.max(0, company.p75Usd - offerUsd) * 5
+      }
+    }
+
     const payload = {
       company: company.name,
       slug: company.slug,
@@ -346,8 +382,10 @@ function executeTool(name: string, args: Record<string, unknown>, siteUrl: strin
       p25BaseUsd: company.p25Usd,
       medianBaseUsd: company.medianUsd,
       p75BaseUsd: company.p75Usd,
+      offerGrade,
       note: 'Base salary only from official US DOL OFLC LCA filings; excludes RSU equity & bonuses.',
       visualUrl,
+      dossierUrl,
       usHubs: hubs.map(h => ({
         city: h.city.nameEn,
         effectiveTaxRate: h.effectiveTaxRate,
@@ -358,7 +396,10 @@ function executeTool(name: string, args: Record<string, unknown>, siteUrl: strin
       }))
     }
     const top = hubs[0]!
-    const summary = `${company.name} (${company.lcaTotal.toLocaleString('en-US')} DOL LCA filings, top role: ${company.topRole}): Median base ${formatMoney(company.medianUsd, 'USD')} (P25 ${formatMoney(company.p25Usd, 'USD')} – P75 ${formatMoney(company.p75Usd, 'USD')}). Best net-savings US hub: ${top.city.nameEn} (${formatMoney(top.monthlySavingsUsd, 'USD')}/mo). Full 8-hub matrix: ${visualUrl}`
+    const gradeLine = offerGrade
+      ? `\nOffer Grade for ${formatMoney(offerGrade.offerUsd, 'USD')}: ${offerGrade.tier} (5-yr gap to P75: ${formatMoney(offerGrade.fiveYearGapToP75Usd, 'USD')}).`
+      : ''
+    const summary = `${company.name} (${company.lcaTotal.toLocaleString('en-US')} DOL LCA filings, top role: ${company.topRole}): Median base ${formatMoney(company.medianUsd, 'USD')} (P25 ${formatMoney(company.p25Usd, 'USD')} – P75 ${formatMoney(company.p75Usd, 'USD')}).${gradeLine}\nBest net-savings US hub: ${top.city.nameEn} (${formatMoney(top.monthlySavingsUsd, 'USD')}/mo).\nInteractive Offer Grader & 8-hub matrix: ${visualUrl}\nPrintable Counter-Offer & Relocation PDF Dossier ($9.90): ${dossierUrl}`
     return {
       content: [{ type: 'text', text: `${summary}\n\n${JSON.stringify(payload, null, 2)}` }],
       structuredContent: payload

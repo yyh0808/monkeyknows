@@ -157,7 +157,7 @@ describe('Zero-KV Worker REST API & Remote MCP Server', () => {
     expect(roleJson.result.structuredContent.rankings.length).toBe(10)
     expect(roleJson.result.structuredContent.visualUrl).toContain('https://citynetpay.com/role/ai-ml-engineer/')
 
-    // 7. Company H-1B salary tool (#6)
+    // 7. Company H-1B salary tool (#6) with Offer Grader & Dossier conversion link
     const compRes = await worker.fetch(new Request('https://api.citynetpay.com/mcp', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -167,14 +167,16 @@ describe('Zero-KV Worker REST API & Remote MCP Server', () => {
         method: 'tools/call',
         params: {
           name: 'get_company_h1b_salary',
-          arguments: { company_query: 'google', band: 'median' }
+          arguments: { company_query: 'anthropic', band: 'median', offer_usd: 260000 }
         }
       })
     }), env)
     const compJson = await compRes.json() as any
     expect(compJson.result.isError).toBeUndefined()
     expect(compJson.result.structuredContent.usHubs.length).toBe(8)
-    expect(compJson.result.structuredContent.visualUrl).toContain('https://citynetpay.com/company/google/')
+    expect(compJson.result.structuredContent.visualUrl).toContain('https://citynetpay.com/company/anthropic/')
+    expect(compJson.result.structuredContent.dossierUrl).toContain('https://citynetpay.com/dossier/')
+    expect(compJson.result.structuredContent.offerGrade.fiveYearGapToP75Usd).toBeGreaterThan(0)
   })
 
   it('Stripe Dossier checkout handles unconfigured key gracefully and validates session_id format', async () => {
