@@ -15,6 +15,7 @@ import {
 } from '#shared/i18n/catalog'
 import { RELOCATION_GUIDES } from '#shared/data/guides'
 import { ROLES, getFxVolatilityMetric, rankCitiesForRole } from '#shared/engine/roles'
+import { COMPANIES, getCompanyBySlug, simulateCompanyAcrossUsHubs } from '#shared/engine/companies'
 
 describe('CityNetPay Dual-City Purchasing Power Engine', () => {
   it('contains 30 verified global cities and 100 P0 city pairs', () => {
@@ -166,5 +167,12 @@ describe('CityNetPay Dual-City Purchasing Power Engine', () => {
     expect(jpy).toBeDefined()
     expect(jpy!.tradingDays).toBeGreaterThan(200)
     expect(jpy!.high52w).toBeGreaterThanOrEqual(jpy!.low52w)
+
+    expect(COMPANIES.length).toBe(100)
+    const google = getCompanyBySlug('google')
+    expect(google).toBeDefined()
+    const hubs = simulateCompanyAcrossUsHubs(google!, 'median')
+    expect(hubs.length).toBe(8)
+    expect(hubs[0]!.monthlySavingsUsd).toBeGreaterThan(hubs[7]!.monthlySavingsUsd)
   })
 })

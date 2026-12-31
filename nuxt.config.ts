@@ -17,7 +17,7 @@ const GUIDE_SLUGS = [
 ]
 
 function getPrerenderRoutes(): string[] {
-  const baseRoutes = ['/', '/about', '/methodology', '/privacy', '/terms', '/contact', '/guides', '/roles']
+  const baseRoutes = ['/', '/about', '/methodology', '/privacy', '/terms', '/contact', '/guides', '/roles', '/companies']
   for (const g of GUIDE_SLUGS) {
     baseRoutes.push(`/guides/${g}`)
   }
@@ -33,6 +33,13 @@ function getPrerenderRoutes(): string[] {
     const pairsPath = resolve(process.cwd(), 'shared/data/city-pairs.json')
     const citiesPath = resolve(process.cwd(), 'shared/data/cities.json')
     const rolesPath = resolve(process.cwd(), 'shared/data/role-benchmarks.json')
+    const companiesPath = resolve(process.cwd(), 'shared/data/company-salaries.json')
+    if (existsSync(companiesPath)) {
+      const compDoc = JSON.parse(readFileSync(companiesPath, 'utf-8')) as { companies: Array<{ slug: string }> }
+      for (const comp of compDoc.companies || []) {
+        baseRoutes.push(`/company/${comp.slug}`)
+      }
+    }
     if (existsSync(rolesPath)) {
       const rolesDoc = JSON.parse(readFileSync(rolesPath, 'utf-8')) as { roles: Array<{ slug: string }> }
       for (const r of rolesDoc.roles || []) {
@@ -191,6 +198,8 @@ export default defineNuxtConfig({
             '/guides/*',
             '/roles',
             '/role/*',
+            '/companies',
+            '/company/*',
             '/ja',
             '/ja/about',
             '/ja/methodology',

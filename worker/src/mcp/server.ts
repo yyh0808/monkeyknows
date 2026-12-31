@@ -11,6 +11,7 @@ import {
   getCityBySlug
 } from '../../../shared/engine/compare'
 import { ROLES, getRoleBySlug, rankCitiesForRole, type SeniorityLevel } from '../../../shared/engine/roles'
+import { COMPANIES, getCompanyBySlug, simulateCompanyAcrossUsHubs, type SalaryBandKey } from '../../../shared/engine/companies'
 import { calculateTax } from '../../../shared/tax/registry'
 import type { FilingStatus } from '../../../shared/types/tax'
 import type { HouseholdType, HousingType } from '../../../shared/types/compare'
@@ -107,6 +108,26 @@ const MCP_TOOLS = [
         city_slug: {
           type: 'string',
           description: 'Optional city slug filter to return a single city benchmark'
+        }
+      }
+    }
+  },
+  {
+    name: 'get_company_h1b_salary',
+    description:
+      'Retrieve official US DOL OFLC FY2024–FY2026 H-1B & PERM certified base salary data for Top 100 US employers (e.g. google, meta-platforms, nvidia, apple, microsoft, amazon-com-services, goldman-sachs-and) and simulate exact 2026 after-tax net savings across 8 US office hubs.',
+    inputSchema: {
+      type: 'object',
+      required: ['company_query'],
+      properties: {
+        company_query: {
+          type: 'string',
+          description: 'Company slug or name keyword (e.g. google, nvidia, meta, apple, microsoft, amazon, goldman)'
+        },
+        band: {
+          type: 'string',
+          enum: ['p25', 'median', 'p75'],
+          default: 'median'
         }
       }
     }
@@ -301,6 +322,43 @@ function executeTool(name: string, args: Record<string, unknown>, siteUrl: strin
       ? `2026 ${role.names.en} (${level.toUpperCase()}) top savings hub: ${top.city.nameEn} (${formatMoney(top.grossLocal, top.city.currency)} gross, ${(top.effectiveTaxRate * 100).toFixed(1)}% tax, ${formatMoney(top.monthlySavingsUsd, 'USD')}/mo net savings). Full 30-city table: ${visualUrl}`
       : `No city matched filter ${cityFilter}. Full 30-city table: ${visualUrl}`
 
+    return {
+      content: [{ type: 'text', text: `${summary}\n\n${JSON.stringify(payload, null, 2)}` }],
+      structuredContent: payload
+    }
+  }
+
+  if (name === 'get_company_h1b_salary') {
+    const q = String(args.company_query || '').trim().toLowerCase()
+    const band = (['p25', 'median', 'p75'].includes(String(args.band)) ? String(args.band) : 'median') as SalaryBandKey
+    const company = getCompanyBySlug(q) || COMPANIES.find(c => c.slug.includes(q) || c.name.toLowerCase().includes(q))
+    if (!company) {
+      throw new Error(`No matching company found for "${q}". Try google, nvidia, meta-platforms, apple, microsoft, amazon-com-services, tesla, salesforce.`)
+    }
+    const hubs = simulateCompanyAcrossUsHubs(company, band)
+    const visualUrl = `${siteUrl.replace(/\/$/, '')}/company/${company.slug}/`
+    const payload = {
+      company: company.name,
+      slug: company.slug,
+      lcaCertifiedFy24To26: company.lcaTotal,
+      permCertified: company.permTotal,
+      topRole: company.topRole,
+      p25BaseUsd: company.p25Usd,
+      medianBaseUsd: company.medianUsd,
+      p75BaseUsd: company.p75Usd,
+      note: 'Base salary only from official US DOL OFLC LCA filings; excludes RSU equity & bonuses.',
+      visualUrl,
+      usHubs: hubs.map(h => ({
+        city: h.city.nameEn,
+        effectiveTaxRate: h.effectiveTaxRate,
+        stateTaxUsd: h.stateTaxUsd,
+        netMonthlyUsd: h.netMonthlyUsd,
+        monthlySavingsUsd: h.monthlySavingsUsd,
+        deltaVsHq5yUsd: h.deltaVsHq5yUsd
+      }))
+    }
+    const top = hubs[0]!
+    const summary = `${company.name} (${company.lcaTotal.toLocaleString('en-US')} DOL LCA filings, top role: ${company.topRole}): Median base ${formatMoney(company.medianUsd, 'USD')} (P25 ${formatMoney(company.p25Usd, 'USD')} – P75 ${formatMoney(company.p75Usd, 'USD')}). Best net-savings US hub: ${top.city.nameEn} (${formatMoney(top.monthlySavingsUsd, 'USD')}/mo). Full 8-hub matrix: ${visualUrl}`
     return {
       content: [{ type: 'text', text: `${summary}\n\n${JSON.stringify(payload, null, 2)}` }],
       structuredContent: payload

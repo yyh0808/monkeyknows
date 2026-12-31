@@ -18,6 +18,7 @@
     "calculate_after_tax_salary",
     "compare_city_offers",
     "find_equivalent_salary",
-    "get_role_salary_benchmark"
+    "get_role_salary_benchmark",
+    "get_company_h1b_salary"
   ]
 }

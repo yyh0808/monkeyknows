@@ -64,7 +64,8 @@ describe('Zero-KV Worker REST API & Remote MCP Server', () => {
       'calculate_after_tax_salary',
       'compare_city_offers',
       'find_equivalent_salary',
-      'get_role_salary_benchmark'
+      'get_role_salary_benchmark',
+      'get_company_h1b_salary'
     ])
 
     // 3. tools/call -> compare_city_offers
@@ -155,6 +156,25 @@ describe('Zero-KV Worker REST API & Remote MCP Server', () => {
     expect(roleJson.result.isError).toBeUndefined()
     expect(roleJson.result.structuredContent.rankings.length).toBe(10)
     expect(roleJson.result.structuredContent.visualUrl).toContain('https://citynetpay.com/role/ai-ml-engineer/')
+
+    // 7. Company H-1B salary tool (#6)
+    const compRes = await worker.fetch(new Request('https://api.citynetpay.com/mcp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 7,
+        method: 'tools/call',
+        params: {
+          name: 'get_company_h1b_salary',
+          arguments: { company_query: 'google', band: 'median' }
+        }
+      })
+    }), env)
+    const compJson = await compRes.json() as any
+    expect(compJson.result.isError).toBeUndefined()
+    expect(compJson.result.structuredContent.usHubs.length).toBe(8)
+    expect(compJson.result.structuredContent.visualUrl).toContain('https://citynetpay.com/company/google/')
   })
 
   it('Stripe Dossier checkout handles unconfigured key gracefully and validates session_id format', async () => {

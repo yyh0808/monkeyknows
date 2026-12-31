@@ -33,6 +33,8 @@ const pairs = JSON.parse(readFileSync(resolve(process.cwd(), 'shared/data/city-p
 const fx = JSON.parse(readFileSync(resolve(process.cwd(), 'shared/data/fx-rates.json'), 'utf-8'))
 const rolesDoc = JSON.parse(readFileSync(resolve(process.cwd(), 'shared/data/role-benchmarks.json'), 'utf-8'))
 const roles = rolesDoc.roles || []
+const companiesDoc = JSON.parse(readFileSync(resolve(process.cwd(), 'shared/data/company-salaries.json'), 'utf-8'))
+const companies = companiesDoc.companies || []
 const today = new Date().toISOString().slice(0, 10)
 
 const cityMap = new Map(cities.map(c => [c.slug, c]))
@@ -101,6 +103,21 @@ for (const c of cities) {
   addLocalizedUrl(`/city/${c.slug}`, '0.8', 'monthly')
 }
 
+// Top 100 US DOL H-1B Employer Salary Pages (English primary SEO route)
+const addEnOnlyUrl = (path, priority, changefreq) => {
+  const href = `${SITE_URL}${withSlash(path)}`
+  entriesByLocale.en.push(`  <url>
+    <loc>${href}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>${changefreq}</changefreq>
+    <priority>${priority}</priority>
+  </url>`)
+}
+addEnOnlyUrl('/companies', '0.9', 'weekly')
+for (const comp of companies) {
+  addEnOnlyUrl(`/company/${comp.slug}`, '0.85', 'monthly')
+}
+
 let totalUrls = 0
 for (const loc of LOCALES) {
   const list = entriesByLocale[loc]
@@ -138,7 +155,7 @@ const llmsTxt = `# CityNetPay
 - Remote MCP Server (Streamable HTTP JSON-RPC 2.0): ${API_URL}/mcp
 - MCP Discovery Manifest: ${SITE_URL}/.well-known/mcp.json
 - OpenAPI 3.1 Spec: ${API_URL}/openapi.json
-- MCP Tools: \`list_supported_cities\`, \`calculate_after_tax_salary\`, \`compare_city_offers\`, \`find_equivalent_salary\`, \`get_role_salary_benchmark\`
+- MCP Tools: \`list_supported_cities\`, \`calculate_after_tax_salary\`, \`compare_city_offers\`, \`find_equivalent_salary\`, \`get_role_salary_benchmark\`, \`get_company_h1b_salary\`
 - REST API Catalog: GET ${API_URL}/api/v1/cities
 - REST Tax Endpoint: POST ${API_URL}/api/v1/tax
 - REST Compare Endpoint: POST ${API_URL}/api/v1/compare
