@@ -282,6 +282,9 @@ export default defineNuxtConfig({
     public: {
       siteName: 'CityNetPay',
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://citynetpay.com',
+      companyName: process.env.NUXT_PUBLIC_COMPANY_NAME || 'CityNetPay (UK Registered Operator)',
+      companyNumber: process.env.NUXT_PUBLIC_COMPANY_NUMBER || '',
+      companyAddress: process.env.NUXT_PUBLIC_COMPANY_ADDRESS || 'United Kingdom',
       workerApiUrl: process.env.NUXT_PUBLIC_WORKER_API_URL || 'https://api.citynetpay.com',
       accessTokenExpires: process.env.ACCESS_TOKEN_EXPIRES || '900',
       refreshTokenExpires: process.env.REFRESH_TOKEN_EXPIRES || '604800',

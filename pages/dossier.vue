@@ -222,6 +222,8 @@ const selectedTier = ref<'single' | 'pass30d' | 'agency'>('pass30d')
 const verifying = ref(false)
 const checkoutLoading = ref(false)
 const checkoutError = ref('')
+const acceptedUkWaiver = ref(false)
+const waiverWarning = ref(false)
 const customerEmail = ref<string | null>(null)
 const stripeNotReadyNotice = ref(false)
 const agencyBrandName = ref('Your Agency')
@@ -388,6 +390,11 @@ const wealthHorizonRows = computed(() => {
 
 async function startStripeCheckout(tierOverride?: 'single' | 'pass30d' | 'agency') {
   const tier = tierOverride || selectedTier.value
+  if (tier !== 'agency' && !acceptedUkWaiver.value) {
+    waiverWarning.value = true
+    return
+  }
+  waiverWarning.value = false
   const priceValue = tier === 'agency' ? 49 : tier === 'pass30d' ? 19.9 : 9.9
   checkoutLoading.value = true
   checkoutError.value = ''
@@ -572,6 +579,27 @@ function printPdf() {
           </h2>
           <p class="text-sm text-zinc-600 dark:text-zinc-400">
             {{ tCopy.gateSub }}
+          </p>
+        </div>
+
+        <!-- Mandatory UK Consumer Contracts Regulations 2013 (Reg. 37) Digital Delivery Consent -->
+        <div
+          class="rounded-xl border p-3.5 text-xs leading-relaxed transition-colors"
+          :class="waiverWarning ? 'border-rose-400 bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-200' : 'border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/80 text-zinc-600 dark:text-zinc-400'"
+        >
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input
+              v-model="acceptedUkWaiver"
+              type="checkbox"
+              class="mt-0.5 rounded border-zinc-400 text-emerald-600"
+              @change="waiverWarning = false"
+            >
+            <span>
+              I agree to the <NuxtLink :to="localePath('/terms')" class="underline text-emerald-700 dark:text-emerald-400">Terms of Use</NuxtLink> &amp; <NuxtLink :to="localePath('/privacy')" class="underline text-emerald-700 dark:text-emerald-400">Privacy Policy</NuxtLink>, request <strong>immediate digital delivery</strong>, and acknowledge that I waive my statutory 14-day cancellation right under <strong>UK Consumer Contracts Regulations 2013 (Reg. 37)</strong> once the digital report is unlocked (statutory defect rights under Consumer Rights Act 2015 remain unaffected).
+            </span>
+          </label>
+          <p v-if="waiverWarning" class="mt-1.5 font-semibold text-rose-700 dark:text-rose-300">
+            Please tick the digital-delivery consent box above before proceeding to Stripe Checkout.
           </p>
         </div>
 

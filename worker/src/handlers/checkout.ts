@@ -118,8 +118,8 @@ export async function handleCreateDossierCheckout(request: Request, env: Env): P
     billing_address_collection: 'required',
     'custom_text[submit][message]':
       pricing.mode === 'subscription'
-        ? 'Cancel anytime via Stripe. Terms: https://citynetpay.com/terms/'
-        : 'Instant digital PDF delivery (https://citynetpay.com/terms/). By paying, you agree this digital product is non-refundable once unlocked.',
+        ? 'B2B monthly subscription — cancel anytime before renewal. Terms & UK GDPR: https://citynetpay.com/terms/'
+        : 'Immediate digital PDF delivery. By paying, you agree to https://citynetpay.com/terms/ and waive your UK 14-day cancellation right (CCR 2013 Reg. 37) once unlocked.',
     'line_items[0][quantity]': '1',
     'line_items[0][price_data][currency]': 'usd',
     'line_items[0][price_data][unit_amount]': String(pricing.cents),
