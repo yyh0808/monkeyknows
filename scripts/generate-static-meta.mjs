@@ -1,17 +1,19 @@
 #!/usr/bin/env node
 /**
- * Build-time generator for CityNetPay SEO & AI Agent static discovery files:
- * - public/sitemap.xml (7 high-RPM languages with full hreflang alternates & trailing slashes)
+ * Build-time generator for CityNetPay SEO, AdSense & AI Agent static discovery files:
+ * - public/sitemap.xml (lightweight Sitemap Index pointing to 7 per-locale sitemaps)
+ * - public/sitemap-{en,ja,de,fr,es,ko,zh}.xml (per-language sitemaps with full hreflang & trailing slashes)
  * - public/robots.txt
- * - public/llms.txt
- * - public/llms-full.txt
+ * - public/ads.txt (auto-generated whenever NUXT_PUBLIC_GOOGLE_ADSENSE_ID is configured)
+ * - public/llms.txt & public/llms-full.txt
  * Zero runtime compute, zero KV cost.
  */
-import { readFileSync, writeFileSync } from 'fs'
+import { readFileSync, writeFileSync, rmSync, existsSync } from 'fs'
 import { resolve } from 'path'
 
 const SITE_URL = (process.env.NUXT_PUBLIC_SITE_URL || 'https://citynetpay.com').replace(/\/$/, '')
 const API_URL = (process.env.NUXT_PUBLIC_WORKER_API_URL || 'https://api.citynetpay.com').replace(/\/$/, '')
+const ADSENSE_ID = (process.env.NUXT_PUBLIC_GOOGLE_ADSENSE_ID || process.env.GOOGLE_ADSENSE_ID || '').trim()
 const LOCALES = ['en', 'ja', 'de', 'fr', 'es', 'ko', 'zh']
 
 const cities = JSON.parse(readFileSync(resolve(process.cwd(), 'shared/data/cities.json'), 'utf-8'))
@@ -29,9 +31,20 @@ Sitemap: ${SITE_URL}/sitemap.xml
 `
 writeFileSync(resolve(process.cwd(), 'public/robots.txt'), robots, 'utf-8')
 
-// 2. sitemap.xml (7 high-RPM locales with trailing slashes matching Cloudflare Pages)
+// 2. Auto-generate ads.txt when AdSense publisher ID is set (e.g. ca-pub-1234567890123456)
+const adsTxtPath = resolve(process.cwd(), 'public/ads.txt')
+const pubMatch = ADSENSE_ID.match(/(pub-\d+)/)
+if (pubMatch) {
+  const adsTxt = `google.com, ${pubMatch[1]}, DIRECT, f08c47fec0942fa0\n`
+  writeFileSync(adsTxtPath, adsTxt, 'utf-8')
+} else if (existsSync(adsTxtPath)) {
+  rmSync(adsTxtPath)
+}
+
+// 3. Split Sitemap Index (sitemap.xml) + 7 lightweight per-locale sitemaps (sitemap-{loc}.xml)
+// Keeps every file ~135KB so Googlebot fetches reliably & gives per-locale GSC index diagnostics.
 const withSlash = (p) => (p.endsWith('/') ? p : `${p}/`)
-const urlEntries = []
+const entriesByLocale = Object.fromEntries(LOCALES.map(loc => [loc, []]))
 
 const addLocalizedUrl = (path, priority, changefreq) => {
   const norm = withSlash(path)
@@ -45,7 +58,7 @@ const addLocalizedUrl = (path, priority, changefreq) => {
   ].join('\n')
 
   for (const item of urlsByLocale) {
-    urlEntries.push(`  <url>
+    entriesByLocale[item.loc].push(`  <url>
     <loc>${item.href}</loc>
 ${alternates}
     <lastmod>${today}</lastmod>
@@ -66,15 +79,30 @@ for (const c of cities) {
   addLocalizedUrl(`/city/${c.slug}`, '0.8', 'monthly')
 }
 
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+let totalUrls = 0
+for (const loc of LOCALES) {
+  const list = entriesByLocale[loc]
+  totalUrls += list.length
+  const localeSitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${urlEntries.join('\n')}
+${list.join('\n')}
 </urlset>
 `
-writeFileSync(resolve(process.cwd(), 'public/sitemap.xml'), sitemap, 'utf-8')
+  writeFileSync(resolve(process.cwd(), `public/sitemap-${loc}.xml`), localeSitemap, 'utf-8')
+}
 
-// 3. llms.txt
+const sitemapIndex = `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${LOCALES.map(loc => `  <sitemap>
+    <loc>${SITE_URL}/sitemap-${loc}.xml</loc>
+    <lastmod>${today}</lastmod>
+  </sitemap>`).join('\n')}
+</sitemapindex>
+`
+writeFileSync(resolve(process.cwd(), 'public/sitemap.xml'), sitemapIndex, 'utf-8')
+
+// 4. llms.txt
 const llmsTxt = `# CityNetPay
 
 > Deterministic after-tax salary, mandatory social security, and relocation purchasing power comparison across ${cities.length} global cities and 25 tax jurisdictions in 7 languages (2026 official tax tables).
@@ -102,7 +130,7 @@ const llmsTxt = `# CityNetPay
 `
 writeFileSync(resolve(process.cwd(), 'public/llms.txt'), llmsTxt, 'utf-8')
 
-// 4. llms-full.txt
+// 5. llms-full.txt
 const cityLines = cities.map(
   c => `- \`${c.slug}\` (${c.nameEn} / ${c.nameZh}, ${c.countryCode}): currency=${c.currency}, jurisdiction=${c.jurisdictionId}, colIndexVsNyc=${c.colIndexVsNyc}, defaultSalary=${c.defaultReferenceSalaryLocal}, url=${SITE_URL}/city/${c.slug}/`
 ).join('\n')
@@ -127,4 +155,4 @@ ${pairLines}
 `
 writeFileSync(resolve(process.cwd(), 'public/llms-full.txt'), llmsFull, 'utf-8')
 
-console.log(`[generate-static-meta] Generated robots.txt, sitemap.xml (${urlEntries.length} URLs across ${LOCALES.length} locales), llms.txt, llms-full.txt`)
+console.log(`[generate-static-meta] Generated robots.txt, sitemap.xml index + ${LOCALES.length} locale sitemaps (${totalUrls} URLs total), llms.txt, llms-full.txt${pubMatch ? ', ads.txt' : ''}`)

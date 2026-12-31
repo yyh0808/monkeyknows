@@ -1,7 +1,13 @@
 <script setup lang="ts">
+const config = useRuntimeConfig()
+
 useSeoMeta({
   title: 'Contact CityNetPay',
   description: 'Report a tax bracket update, request a new city, or inquire about API & MCP partnerships at CityNetPay.'
+})
+
+useHead({
+  link: [{ rel: 'canonical', href: `${config.public.siteUrl}/contact/` }]
 })
 </script>
 

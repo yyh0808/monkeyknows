@@ -138,8 +138,11 @@ useHead(() => ({
     <!-- AdSense-Friendly 5-Tier Salary Quick-Reference Table -->
     <CompareSalaryTiersTable :from-city="fromCity" :to-city="toCity" />
 
-    <!-- Reserved CLS-safe AdSlot #2 (Phase 2) -->
-    <CommonAdSlot slot-id="compare-mid" min-height="250px" />
+    <!-- Reserved CLS-safe AdSlot (Middle) -->
+    <CommonAdSlot slot-key="compare-mid" min-height="250px" />
+
+    <!-- Contextual Cross-Border Relocation Affiliate Offers -->
+    <CompareRelocationOffers :from-city="fromCity" :to-city="toCity" />
 
     <!-- Localized Pair-specific FAQs -->
     <section class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 sm:p-8 space-y-6">
@@ -157,6 +160,9 @@ useHead(() => ({
         </div>
       </div>
     </section>
+
+    <!-- Reserved CLS-safe AdSlot (Bottom) -->
+    <CommonAdSlot slot-key="compare-bottom" min-height="250px" />
 
     <!-- Related Internal Links -->
     <section v-if="relatedPairs.length > 0" class="space-y-4">

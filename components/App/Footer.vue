@@ -55,7 +55,7 @@ const localePath = useLocalePath()
 
       <div class="pt-6 border-t border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-zinc-500">
         <p>© {{ new Date().getFullYear() }} CityNetPay (citynetpay.com). {{ $t('footer.rights') }}</p>
-        <p>Data Sources: IRS, HMRC, IRAS, NTA, CRA, ATO, BMF, World Bank ICP, OECD, US BEA</p>
+        <p>Sources: IRS, HMRC, BMF, DGFiP, Revenue IE, IRAS, NTA, NTS, CRA, ATO, STA, IRD, World Bank ICP, OECD</p>
       </div>
     </div>
   </footer>

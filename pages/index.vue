@@ -78,6 +78,9 @@ const groupedPairs = computed(() =>
       <CompareCityComparator initial-from-slug="san-francisco" initial-to-slug="tokyo" />
     </section>
 
+    <!-- Reserved CLS-safe AdSlot -->
+    <CommonAdSlot slot-key="home-mid" min-height="250px" />
+
     <!-- Value Props -->
     <section class="space-y-6">
       <h2 class="text-2xl font-bold text-zinc-900 dark:text-white text-center">

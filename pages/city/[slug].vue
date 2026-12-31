@@ -191,6 +191,12 @@ useHead(() => ({
     <!-- 5-Tier Take-Home Pay Quick-Reference Table -->
     <CompareSalaryTiersTable :from-city="city" />
 
+    <!-- Reserved CLS-safe AdSlot -->
+    <CommonAdSlot slot-key="city-mid" min-height="250px" />
+
+    <!-- Contextual Expat Relocation Offers -->
+    <CompareRelocationOffers :from-city="city" />
+
     <!-- Highlights & Living Costs -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 space-y-3">

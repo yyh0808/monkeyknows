@@ -1,7 +1,13 @@
 <script setup lang="ts">
+const config = useRuntimeConfig()
+
 useSeoMeta({
   title: 'Terms of Use & Financial Disclaimer',
   description: 'Terms of service and tax/financial calculation disclaimer for CityNetPay.'
+})
+
+useHead({
+  link: [{ rel: 'canonical', href: `${config.public.siteUrl}/terms/` }]
 })
 </script>
 
@@ -9,7 +15,7 @@ useSeoMeta({
   <div class="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
     <header class="space-y-2">
       <h1 class="text-3xl font-bold text-zinc-900 dark:text-white">Terms of Use &amp; Disclaimer</h1>
-      <p class="text-sm text-zinc-500">Last updated: December 30, 2026</p>
+      <p class="text-sm text-zinc-500">Last updated: December 31, 2026</p>
     </header>
 
     <div class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 sm:p-8 space-y-6 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
