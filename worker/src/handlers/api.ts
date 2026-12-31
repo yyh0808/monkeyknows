@@ -6,10 +6,10 @@ import {
   buildCompareVisualUrl,
   compareCities,
   getCityBySlug
-} from '#shared/engine/compare'
-import { calculateTax } from '#shared/tax/registry'
-import type { FilingStatus } from '#shared/types/tax'
-import type { HouseholdType, HousingType } from '#shared/types/compare'
+} from '../../../shared/engine/compare'
+import { calculateTax } from '../../../shared/tax/registry'
+import type { FilingStatus } from '../../../shared/types/tax'
+import type { HouseholdType, HousingType } from '../../../shared/types/compare'
 import type { Env } from '../types'
 
 const CACHE_HEADERS = {
