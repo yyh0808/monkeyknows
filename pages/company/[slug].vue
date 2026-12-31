@@ -19,20 +19,63 @@ if (!company.value) {
 }
 
 const band = ref<SalaryBandKey>('median')
+const userOfferUsd = ref<number>(Math.round((company.value.medianUsd * 0.92) / 1000) * 1000)
 const hubRows = computed(() => simulateCompanyAcrossUsHubs(company.value!, band.value))
 const selectedGross = computed(() => getCompanyBandSalary(company.value!, band.value))
 const primaryCity = computed(() => getCityBySlug(company.value!.primaryCitySlug) || hubRows.value[0]!.city)
 const bestTransferHub = computed(() => hubRows.value[0]!)
-const relatedCompanies = computed(() =>
-  COMPANIES.filter(c => c.slug !== company.value!.slug).slice(0, 8)
-)
+
+// Official DOL Offer Grader (high-intent conversion funnel into $9.90 / $19.90 Counter-Offer PDF Dossier)
+const offerGrade = computed(() => {
+  const offer = Number(userOfferUsd.value) || 0
+  const { p25Usd, medianUsd, p75Usd } = company.value!
+  const diffVsMedian = offer - medianUsd
+  const diffPct = medianUsd > 0 ? (diffVsMedian / medianUsd) * 100 : 0
+  if (offer < p25Usd) {
+    return {
+      tier: 'Below P25 (Underpaid)',
+      colorClass: 'text-rose-600 dark:text-rose-400',
+      summary: `Your ${formatMoney(offer, 'USD')} base is ${formatMoney(Math.abs(diffVsMedian), 'USD')}/yr (${Math.abs(diffPct).toFixed(1)}%) below ${company.value!.name}'s official DOL median (${formatMoney(medianUsd, 'USD')})—worth ${formatMoney(Math.abs(diffVsMedian) * 5, 'USD')} over 5 years. Strong counter-offer leverage!`,
+      recommendedAsk: p75Usd
+    }
+  }
+  if (offer < medianUsd) {
+    return {
+      tier: 'Below Official Median',
+      colorClass: 'text-amber-600 dark:text-amber-400',
+      summary: `Your ${formatMoney(offer, 'USD')} base sits ${formatMoney(Math.abs(diffVsMedian), 'USD')}/yr (${Math.abs(diffPct).toFixed(1)}%) under ${company.value!.name}'s official DOL median (${formatMoney(medianUsd, 'USD')}). Ask for at least ${formatMoney(medianUsd, 'USD')}–${formatMoney(p75Usd, 'USD')}.`,
+      recommendedAsk: Math.round(((medianUsd + p75Usd) / 2) / 1000) * 1000
+    }
+  }
+  if (offer < p75Usd) {
+    return {
+      tier: 'Competitive (P50–P75)',
+      colorClass: 'text-emerald-600 dark:text-emerald-400',
+      summary: `Your ${formatMoney(offer, 'USD')} base beats ${company.value!.name}'s official median by +${formatMoney(diffVsMedian, 'USD')}/yr. Target ${formatMoney(p75Usd, 'USD')} (P75) or optimize your office hub for lower state taxes.`,
+      recommendedAsk: p75Usd
+    }
+  }
+  return {
+    tier: 'Top Quartile (P75+)',
+    colorClass: 'text-emerald-600 dark:text-emerald-400',
+    summary: `Strong offer: ${formatMoney(offer, 'USD')} places you in the top 25% of ${company.value!.name}'s certified DOL base filings (+${formatMoney(diffVsMedian, 'USD')}/yr above median). Now optimize tax & relocation savings across US hubs.`,
+    recommendedAsk: offer
+  }
+})
+
+const relatedCompanies = computed(() => {
+  const idx = COMPANIES.findIndex(c => c.slug === company.value!.slug)
+  const start = Math.max(0, idx - 4)
+  return COMPANIES.slice(start, start + 10).filter(c => c.slug !== company.value!.slug).slice(0, 8)
+})
 
 const canonicalUrl = computed(() => `${config.public.siteUrl}/company/${company.value!.slug}/`)
 
 const dossierUrl = computed(() => {
   const fromSlug = primaryCity.value.slug
   const toSlug = bestTransferHub.value.city.slug === fromSlug ? 'austin' : bestTransferHub.value.city.slug
-  return `/dossier/?from=${fromSlug}&to=${toSlug}&fromSalary=${selectedGross.value}&toSalary=${selectedGross.value}`
+  const ask = Number(userOfferUsd.value) || selectedGross.value
+  return `/dossier/?from=${fromSlug}&to=${toSlug}&fromSalary=${ask}&toSalary=${offerGrade.value.recommendedAsk}`
 })
 
 const pageTitle = computed(() =>
@@ -125,6 +168,47 @@ useHead(() => ({
         </div>
       </div>
     </div>
+
+    <!-- Interactive Official DOL Offer Grader (High-Conversion Counter-Offer Funnel) -->
+    <section class="rounded-2xl border-2 border-emerald-500/40 bg-gradient-to-br from-emerald-50/60 via-white to-teal-50/30 dark:from-emerald-950/30 dark:via-zinc-900 dark:to-zinc-950 p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-semibold">
+            Free Official DOL Offer Grader
+          </div>
+          <h2 class="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white">
+            Holding a {{ company.name }} Offer? Check If You Are Underpaid
+          </h2>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label class="text-xs text-zinc-500 whitespace-nowrap">Your Base Offer (USD):</label>
+          <input
+            v-model.number="userOfferUsd"
+            type="number"
+            min="0"
+            step="5000"
+            class="w-36 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 font-mono text-sm font-bold text-zinc-900 dark:text-white"
+          >
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-white/90 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-sm font-bold" :class="offerGrade.colorClass">
+            Grade: {{ offerGrade.tier }}
+          </div>
+          <p class="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+            {{ offerGrade.summary }}
+          </p>
+        </div>
+        <NuxtLink :to="dossierUrl" class="flex-shrink-0">
+          <UButton color="emerald" size="sm" icon="i-heroicons-document-text">
+            Negotiate {{ formatMoney(offerGrade.recommendedAsk, 'USD') }} · PDF Dossier ($9.90 / $19.90)
+          </UButton>
+        </NuxtLink>
+      </div>
+    </section>
 
     <!-- Band Selector + Negotiation Dossier CTA -->
     <div class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">

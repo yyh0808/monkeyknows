@@ -48,7 +48,10 @@ for (const slug of guideSlugs) pushAllLocales(`/guides/${slug}/`)
 for (const c of cities) pushAllLocales(`/city/${c.slug}/`)
 for (const p of pairs) pushAllLocales(`/compare/${p.from}-vs-${p.to}/`)
 urlList.push(`${SITE_URL}/companies/`)
-for (const comp of companies) urlList.push(`${SITE_URL}/company/${comp.slug}/`)
+for (const comp of companies) {
+  const slug = Array.isArray(comp) ? comp[0] : comp.slug
+  if (slug) urlList.push(`${SITE_URL}/company/${slug}/`)
+}
 
 console.log(`[indexnow] Submitting ${urlList.length} URLs for ${HOST}...`)
 

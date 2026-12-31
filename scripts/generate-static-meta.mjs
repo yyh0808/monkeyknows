@@ -103,20 +103,31 @@ for (const c of cities) {
   addLocalizedUrl(`/city/${c.slug}`, '0.8', 'monthly')
 }
 
-// Top 100 US DOL H-1B Employer Salary Pages (English primary SEO route)
-const addEnOnlyUrl = (path, priority, changefreq) => {
-  const href = `${SITE_URL}${withSlash(path)}`
-  entriesByLocale.en.push(`  <url>
-    <loc>${href}</loc>
+// Dedicated sitemap-companies.xml for Top 2,500 US DOL H-1B Employer Salary Pages
+const companyEntries = [
+  `  <url>
+    <loc>${SITE_URL}/companies/</loc>
     <lastmod>${today}</lastmod>
-    <changefreq>${changefreq}</changefreq>
-    <priority>${priority}</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>`
+]
+for (const comp of companies) {
+  const slug = Array.isArray(comp) ? comp[0] : comp.slug
+  if (!slug) continue
+  companyEntries.push(`  <url>
+    <loc>${SITE_URL}/company/${slug}/</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>`)
 }
-addEnOnlyUrl('/companies', '0.9', 'weekly')
-for (const comp of companies) {
-  addEnOnlyUrl(`/company/${comp.slug}`, '0.85', 'monthly')
-}
+const companySitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${companyEntries.join('\n')}
+</urlset>
+`
+writeFileSync(resolve(process.cwd(), 'public/sitemap-companies.xml'), companySitemap, 'utf-8')
 
 let totalUrls = 0
 for (const loc of LOCALES) {
@@ -137,9 +148,14 @@ ${LOCALES.map(loc => `  <sitemap>
     <loc>${SITE_URL}/sitemap-${loc}.xml</loc>
     <lastmod>${today}</lastmod>
   </sitemap>`).join('\n')}
+  <sitemap>
+    <loc>${SITE_URL}/sitemap-companies.xml</loc>
+    <lastmod>${today}</lastmod>
+  </sitemap>
 </sitemapindex>
 `
 writeFileSync(resolve(process.cwd(), 'public/sitemap.xml'), sitemapIndex, 'utf-8')
+totalUrls += companyEntries.length
 
 // 4. llms.txt
 const llmsTxt = `# CityNetPay

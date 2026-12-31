@@ -35,9 +35,11 @@ function getPrerenderRoutes(): string[] {
     const rolesPath = resolve(process.cwd(), 'shared/data/role-benchmarks.json')
     const companiesPath = resolve(process.cwd(), 'shared/data/company-salaries.json')
     if (existsSync(companiesPath)) {
-      const compDoc = JSON.parse(readFileSync(companiesPath, 'utf-8')) as { companies: Array<{ slug: string }> }
-      for (const comp of compDoc.companies || []) {
-        baseRoutes.push(`/company/${comp.slug}`)
+      const compDoc = JSON.parse(readFileSync(companiesPath, 'utf-8')) as { companies: Array<string[] | { slug: string }> }
+      // Prerender Top 100 marquee brands statically; remaining 2,400 companies render via CDN-cached edge SSR (s-maxage=86400, 0 KV!)
+      for (const comp of (compDoc.companies || []).slice(0, 100)) {
+        const slug = Array.isArray(comp) ? comp[0] : comp.slug
+        if (slug) baseRoutes.push(`/company/${slug}`)
       }
     }
     if (existsSync(rolesPath)) {
@@ -199,7 +201,6 @@ export default defineNuxtConfig({
             '/roles',
             '/role/*',
             '/companies',
-            '/company/*',
             '/ja',
             '/ja/about',
             '/ja/methodology',
@@ -264,6 +265,7 @@ export default defineNuxtConfig({
     '/privacy': { prerender: true },
     '/terms': { prerender: true },
     '/contact': { prerender: true },
+    '/company/**': { headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' } },
     '/api/**': { cors: true }
   },
   compatibilityDate: '2025-07-15',

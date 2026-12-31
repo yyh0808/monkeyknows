@@ -169,11 +169,11 @@ async function runLiveAudit() {
     kvNamespaces = -1
   }
 
-  // Count sitemap URLs locally or from public/
+  // Count sitemap URLs across all 7 locales + sitemap-companies.xml
   let sitemapUrls = 0
-  const locales = ['en', 'ja', 'de', 'fr', 'es', 'ko', 'zh']
-  for (const loc of locales) {
-    const p = resolve(process.cwd(), `public/sitemap-${loc}.xml`)
+  const sitemapFiles = ['en', 'ja', 'de', 'fr', 'es', 'ko', 'zh', 'companies']
+  for (const name of sitemapFiles) {
+    const p = resolve(process.cwd(), `public/sitemap-${name}.xml`)
     if (existsSync(p)) {
       const matches = readFileSync(p, 'utf-8').match(/<loc>/g)
       sitemapUrls += matches ? matches.length : 0

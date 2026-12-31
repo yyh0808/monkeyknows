@@ -38,6 +38,35 @@ export interface CompanyUsHubSimulation {
   isPrimaryHub: boolean
 }
 
+type CompactCompanyTuple = [
+  string, string, string, string, string, string,
+  number, number, number, number, number, number,
+  string, number, number, number, number
+]
+
+function hydrateCompany(raw: CompactCompanyTuple | CompanyH1bProfile): CompanyH1bProfile {
+  if (!Array.isArray(raw)) return raw
+  return {
+    slug: raw[0],
+    name: raw[1],
+    legalName: raw[2],
+    hqState: raw[3],
+    topState: raw[4],
+    primaryCitySlug: raw[5],
+    lcaTotal: raw[6],
+    lcaFy2024: raw[7],
+    lcaFy2025: raw[8],
+    lcaFy2026: raw[9],
+    permTotal: raw[10],
+    distinctTitles: raw[11],
+    topRole: raw[12],
+    topRoleFilings: raw[13],
+    p25Usd: raw[14],
+    medianUsd: raw[15],
+    p75Usd: raw[16]
+  }
+}
+
 export const COMPANY_DATASET_META = {
   updatedAt: companyDataRaw.updatedAt,
   fiscalYears: companyDataRaw.fiscalYears,
@@ -46,7 +75,9 @@ export const COMPANY_DATASET_META = {
   featuredCount: companyDataRaw.featuredCount
 }
 
-export const COMPANIES: CompanyH1bProfile[] = companyDataRaw.companies as CompanyH1bProfile[]
+export const COMPANIES: CompanyH1bProfile[] = (companyDataRaw.companies as Array<CompactCompanyTuple | CompanyH1bProfile>).map(hydrateCompany)
+
+const COMPANY_BY_SLUG = new Map<string, CompanyH1bProfile>(COMPANIES.map(c => [c.slug, c]))
 
 export const US_HUB_SLUGS = [
   'san-francisco',
@@ -60,7 +91,7 @@ export const US_HUB_SLUGS = [
 ] as const
 
 export function getCompanyBySlug(slug: string): CompanyH1bProfile | undefined {
-  return COMPANIES.find(c => c.slug === slug)
+  return COMPANY_BY_SLUG.get(slug.toLowerCase())
 }
 
 export function getCompanyBandSalary(company: CompanyH1bProfile, band: SalaryBandKey): number {
@@ -71,9 +102,11 @@ export function getCompanyBandSalary(company: CompanyH1bProfile, band: SalaryBan
 
 export function simulateCompanyAcrossUsHubs(
   company: CompanyH1bProfile,
-  band: SalaryBandKey = 'median'
+  bandOrCustomGross: SalaryBandKey | number = 'median'
 ): CompanyUsHubSimulation[] {
-  const grossUsd = getCompanyBandSalary(company, band)
+  const grossUsd = typeof bandOrCustomGross === 'number'
+    ? Math.max(0, bandOrCustomGross)
+    : getCompanyBandSalary(company, bandOrCustomGross)
   const primaryCity = getCityBySlug(company.primaryCitySlug) || CITIES[0]!
   const primarySnap = buildCitySnapshot(primaryCity, grossUsd, DEFAULT_LIFESTYLE, { filingStatus: 'single' })
 
