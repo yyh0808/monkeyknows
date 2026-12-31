@@ -214,11 +214,20 @@ const fromExpat = ref(route.query.fromExpat === '1' || fromCity.value.jurisdicti
 const toExpat = ref(route.query.toExpat === '1' || toCity.value.jurisdictionId === 'sg')
 
 const isPaid = ref(false)
+const paidTier = ref<'single' | 'pass30d' | 'agency'>('single')
+const isUnlimited = ref(false)
+const isWhiteLabel = ref(false)
+const passExpiresAt = ref<string | null>(null)
+const selectedTier = ref<'single' | 'pass30d' | 'agency'>('pass30d')
 const verifying = ref(false)
 const checkoutLoading = ref(false)
 const checkoutError = ref('')
 const customerEmail = ref<string | null>(null)
 const stripeNotReadyNotice = ref(false)
+const agencyBrandName = ref('Your Agency')
+const whiteLabelSnippet = computed(() =>
+  `<iframe src="https://citynetpay.com/embed/compare?from=${fromCity.value.slug}&to=${toCity.value.slug}&whitelabel=1&brand=${encodeURIComponent(agencyBrandName.value || 'Compensation Calculator')}" width="100%" height="340" style="border:0;border-radius:16px;" loading="lazy"></iframe>`
+)
 
 function trackEvent(eventName: string, params: Record<string, unknown>) {
   if (typeof window === 'undefined') return
@@ -229,12 +238,18 @@ function trackEvent(eventName: string, params: Record<string, unknown>) {
 }
 
 onMounted(async () => {
-  const sessionId = typeof route.query.session_id === 'string' ? route.query.session_id : ''
+  const querySessionId = typeof route.query.session_id === 'string' ? route.query.session_id : ''
+  const savedPassId = typeof window !== 'undefined' ? (window.localStorage.getItem('cnp_unlimited_session_id') || '') : ''
+  const sessionId = querySessionId || savedPassId
   if (!sessionId) return
   verifying.value = true
   try {
     const res = await $fetch<{
       paid: boolean
+      tier?: 'single' | 'pass30d' | 'agency'
+      unlimited?: boolean
+      whiteLabel?: boolean
+      expiresAt?: string | null
       customerEmail?: string | null
       params?: Record<string, string>
     }>(`${config.public.workerApiUrl}/api/v1/checkout/verify`, {
@@ -242,29 +257,47 @@ onMounted(async () => {
     })
     if (res.paid) {
       isPaid.value = true
+      paidTier.value = res.tier || 'single'
+      isUnlimited.value = Boolean(res.unlimited)
+      isWhiteLabel.value = Boolean(res.whiteLabel)
+      passExpiresAt.value = res.expiresAt || null
       customerEmail.value = res.customerEmail || null
-      if (res.params?.fromCitySlug) fromSlug.value = res.params.fromCitySlug
-      if (res.params?.toCitySlug) toSlug.value = res.params.toCitySlug
-      if (res.params?.fromGross) fromSalary.value = Number(res.params.fromGross)
-      if (res.params?.toGross) toSalary.value = Number(res.params.toGross)
-      if (res.params?.household && ['single', 'couple', 'family'].includes(res.params.household)) {
-        household.value = res.params.household as HouseholdType
-      }
-      if (res.params?.housing && ['1br-center', '1br-suburb', '3br-family'].includes(res.params.housing)) {
-        housing.value = res.params.housing as HousingType
-      }
-      fromExpat.value = res.params?.fromExpat === '1'
-      toExpat.value = res.params?.toExpat === '1'
 
-      trackEvent('purchase', {
-        transaction_id: sessionId,
-        value: 9.9,
-        currency: 'USD',
-        item_name: `${fromSlug.value}-vs-${toSlug.value}`
-      })
+      if (res.unlimited && typeof window !== 'undefined') {
+        window.localStorage.setItem('cnp_unlimited_session_id', sessionId)
+      }
+      // Only overwrite route query city/salary inputs when arriving directly from a fresh Stripe checkout redirect
+      if (querySessionId) {
+        if (res.params?.fromCitySlug) fromSlug.value = res.params.fromCitySlug
+        if (res.params?.toCitySlug) toSlug.value = res.params.toCitySlug
+        if (res.params?.fromGross) fromSalary.value = Number(res.params.fromGross)
+        if (res.params?.toGross) toSalary.value = Number(res.params.toGross)
+        if (res.params?.household && ['single', 'couple', 'family'].includes(res.params.household)) {
+          household.value = res.params.household as HouseholdType
+        }
+        if (res.params?.housing && ['1br-center', '1br-suburb', '3br-family'].includes(res.params.housing)) {
+          housing.value = res.params.housing as HousingType
+        }
+        fromExpat.value = res.params?.fromExpat === '1'
+        toExpat.value = res.params?.toExpat === '1'
+      }
+
+      const purchaseValue = paidTier.value === 'agency' ? 49 : paidTier.value === 'pass30d' ? 19.9 : 9.9
+      if (querySessionId) {
+        trackEvent('purchase', {
+          transaction_id: sessionId,
+          value: purchaseValue,
+          currency: 'USD',
+          item_name: `${paidTier.value}:${fromSlug.value}-vs-${toSlug.value}`
+        })
+      }
+    } else if (!querySessionId && savedPassId && typeof window !== 'undefined') {
+      window.localStorage.removeItem('cnp_unlimited_session_id')
     }
   } catch {
-    checkoutError.value = 'Could not verify payment session. Please refresh or contact contact@citynetpay.com.'
+    if (querySessionId) {
+      checkoutError.value = 'Could not verify payment session. Please refresh or contact contact@citynetpay.com.'
+    }
   } finally {
     verifying.value = false
   }
@@ -353,13 +386,16 @@ const wealthHorizonRows = computed(() => {
   })
 })
 
-async function startStripeCheckout() {
+async function startStripeCheckout(tierOverride?: 'single' | 'pass30d' | 'agency') {
+  const tier = tierOverride || selectedTier.value
+  const priceValue = tier === 'agency' ? 49 : tier === 'pass30d' ? 19.9 : 9.9
   checkoutLoading.value = true
   checkoutError.value = ''
   stripeNotReadyNotice.value = false
   trackEvent('begin_checkout', {
-    value: 9.9,
+    value: priceValue,
     currency: 'USD',
+    tier,
     from_city: fromCity.value.slug,
     to_city: toCity.value.slug,
     locale: currentLocale.value
@@ -370,6 +406,7 @@ async function startStripeCheckout() {
       {
         method: 'POST',
         body: {
+          tier,
           fromCitySlug: fromCity.value.slug,
           toCitySlug: toCity.value.slug,
           fromGrossAnnualLocal: fromSalary.value,
@@ -435,11 +472,35 @@ function printPdf() {
       Verifying Stripe payment...
     </div>
 
-    <div v-if="isPaid" class="rounded-2xl border border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/30 p-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
-      <div class="text-sm text-emerald-900 dark:text-emerald-200">
-        <strong>{{ tCopy.unlockedBanner }}</strong>{{ customerEmail ? ` (${customerEmail})` : '' }}
+    <div v-if="isPaid" class="rounded-2xl border border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/30 p-4 space-y-4 print:hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="text-sm text-emerald-900 dark:text-emerald-200">
+          <strong>{{ tCopy.unlockedBanner }}</strong>
+          <span class="ml-2 px-2 py-0.5 rounded-full text-[11px] font-mono bg-emerald-600 text-white uppercase">{{ paidTier }}</span>
+          <span v-if="customerEmail" class="ml-1 text-xs opacity-80">({{ customerEmail }})</span>
+          <span v-if="passExpiresAt" class="ml-2 text-xs font-mono">Valid until {{ passExpiresAt.slice(0, 10) }}</span>
+        </div>
+        <UButton color="emerald" size="xs" icon="i-heroicons-printer" @click="printPdf">{{ tCopy.printCta }}</UButton>
       </div>
-      <UButton color="emerald" size="xs" icon="i-heroicons-printer" @click="printPdf">{{ tCopy.printCta }}</UButton>
+
+      <!-- Unlimited Pass / Agency Live Switcher (switch any of 30 cities & print unlimited PDFs) -->
+      <div v-if="isUnlimited" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-emerald-200 dark:border-emerald-800/60">
+        <select v-model="fromSlug" class="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs">
+          <option v-for="c in CITIES" :key="c.slug" :value="c.slug">{{ c.nameEn }} ({{ c.currency }})</option>
+        </select>
+        <input v-model.number="fromSalary" type="number" step="1000" class="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 font-mono text-xs">
+        <select v-model="toSlug" class="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs">
+          <option v-for="c in CITIES" :key="c.slug" :value="c.slug">{{ c.nameEn }} ({{ c.currency }})</option>
+        </select>
+        <input v-model.number="toSalary" type="number" step="1000" class="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 font-mono text-xs">
+      </div>
+
+      <!-- Agency White-Label Embed Code Generator -->
+      <div v-if="isWhiteLabel" class="pt-3 border-t border-emerald-200 dark:border-emerald-800/60 space-y-2">
+        <div class="text-xs font-semibold text-emerald-900 dark:text-emerald-200">Pro Agency White-Label Embed Code</div>
+        <input v-model="agencyBrandName" type="text" placeholder="Your Agency Name" class="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1 text-xs w-64">
+        <pre class="rounded-lg bg-zinc-950 text-emerald-300 p-2.5 text-[11px] overflow-x-auto font-mono">{{ whiteLabelSnippet }}</pre>
+      </div>
     </div>
 
     <div v-if="checkoutError" class="rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-950/30 p-4 text-sm text-rose-700 dark:text-rose-300 print:hidden">
@@ -499,35 +560,59 @@ function printPdf() {
       </div>
     </section>
 
-    <!-- High-Converting Paywall Gate + Blurred Preview (Shown Only When Not Paid) -->
+    <!-- High-Converting 3-Tier Paywall Gate + Blurred Preview (Shown Only When Not Paid) -->
     <template v-if="!isPaid">
-      <section class="rounded-2xl border-2 border-emerald-500/60 bg-gradient-to-br from-emerald-50/70 via-white to-teal-50/40 dark:from-emerald-950/30 dark:via-zinc-900 dark:to-zinc-950 p-6 sm:p-8 space-y-5 print:hidden">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <span class="inline-block text-[11px] font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">
-              {{ tCopy.oneTimeBadge }}
-            </span>
-            <h2 class="text-xl font-bold text-zinc-900 dark:text-white">
-              {{ tCopy.gateTitle }}
-            </h2>
-            <p class="text-sm text-zinc-600 dark:text-zinc-400">
-              {{ tCopy.gateSub }}
-            </p>
-          </div>
-
-          <UButton
-            color="emerald"
-            size="lg"
-            :loading="checkoutLoading"
-            icon="i-heroicons-credit-card"
-            class="flex-shrink-0"
-            @click="startStripeCheckout"
-          >
-            {{ tCopy.payCta }}
-          </UButton>
+      <section class="rounded-2xl border-2 border-emerald-500/60 bg-gradient-to-br from-emerald-50/70 via-white to-teal-50/40 dark:from-emerald-950/30 dark:via-zinc-900 dark:to-zinc-950 p-6 sm:p-8 space-y-6 print:hidden">
+        <div class="space-y-1">
+          <span class="inline-block text-[11px] font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">
+            {{ tCopy.oneTimeBadge }}
+          </span>
+          <h2 class="text-xl font-bold text-zinc-900 dark:text-white">
+            {{ tCopy.gateTitle }}
+          </h2>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400">
+            {{ tCopy.gateSub }}
+          </p>
         </div>
 
-        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-zinc-700 dark:text-zinc-300">
+        <!-- 3 Pricing Tiers: Single ($9.90) / 30-Day Unlimited Pass ($19.90) / Agency Pro ($49/mo) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="text-xs font-mono uppercase text-zinc-500">Single Report</div>
+              <div class="text-2xl font-mono font-bold text-zinc-900 dark:text-white">$9.90 <span class="text-xs font-normal text-zinc-500">one-time</span></div>
+              <p class="text-xs text-zinc-600 dark:text-zinc-400">Full 4-section PDF Dossier for {{ getCityName(fromCity, currentLocale) }} vs {{ getCityName(toCity, currentLocale) }}.</p>
+            </div>
+            <UButton color="gray" variant="solid" block :loading="checkoutLoading" @click="startStripeCheckout('single')">
+              Buy Single · $9.90
+            </UButton>
+          </div>
+
+          <div class="rounded-xl border-2 border-emerald-500 bg-white dark:bg-zinc-900 p-5 flex flex-col justify-between gap-4 shadow-sm relative">
+            <span class="absolute -top-2.5 right-4 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-mono font-semibold uppercase">Best Value</span>
+            <div class="space-y-2">
+              <div class="text-xs font-mono uppercase text-emerald-600 font-semibold">30-Day Multi-Offer Pass</div>
+              <div class="text-2xl font-mono font-bold text-zinc-900 dark:text-white">$19.90 <span class="text-xs font-normal text-zinc-500">one-time</span></div>
+              <p class="text-xs text-zinc-600 dark:text-zinc-400">Weighing 2–3 competing offers? Switch ANY of 30 cities &amp; export unlimited PDFs for 30 days.</p>
+            </div>
+            <UButton color="emerald" block :loading="checkoutLoading" @click="startStripeCheckout('pass30d')">
+              Get 30-Day Pass · $19.90
+            </UButton>
+          </div>
+
+          <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="text-xs font-mono uppercase text-indigo-600 dark:text-indigo-400 font-semibold">Pro Agency / Recruiter</div>
+              <div class="text-2xl font-mono font-bold text-zinc-900 dark:text-white">$49 <span class="text-xs font-normal text-zinc-500">/ month</span></div>
+              <p class="text-xs text-zinc-600 dark:text-zinc-400">Unlimited client PDF reports + White-Label Embed Widget with your agency branding. Cancel anytime.</p>
+            </div>
+            <UButton color="primary" variant="soft" block :loading="checkoutLoading" @click="startStripeCheckout('agency')">
+              Start Agency Pro · $49/mo
+            </UButton>
+          </div>
+        </div>
+
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-zinc-700 dark:text-zinc-300 pt-2">
           <li class="flex items-start gap-2">
             <UIcon name="i-heroicons-check-circle" class="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
             <span>{{ tCopy.f1 }}</span>

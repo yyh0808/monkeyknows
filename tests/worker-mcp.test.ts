@@ -151,6 +151,22 @@ describe('Zero-KV Worker REST API & Remote MCP Server', () => {
     expect(data.priceUsd).toBe(9.9)
     expect(data.previewUrl).toContain('https://citynetpay.com/dossier/')
 
+    const passRes = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/checkout/dossier', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tier: 'pass30d', fromCitySlug: 'london', toCitySlug: 'zurich' })
+    }), env)
+    expect(passRes.status).toBe(200)
+    expect((await passRes.json() as any).priceUsd).toBe(19.9)
+
+    const agencyRes = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/checkout/dossier', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tier: 'agency', fromCitySlug: 'london', toCitySlug: 'zurich' })
+    }), env)
+    expect(agencyRes.status).toBe(200)
+    expect((await agencyRes.json() as any).priceUsd).toBe(49)
+
     const badVerify = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/checkout/verify?session_id=invalid'), env)
     expect(badVerify.status).toBe(400)
 

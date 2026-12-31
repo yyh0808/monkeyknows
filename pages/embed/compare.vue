@@ -11,6 +11,8 @@ definePageMeta({
 })
 
 const route = useRoute()
+const isWhiteLabel = computed(() => route.query.whitelabel === '1')
+const customBrand = computed(() => String(route.query.brand || '').trim().slice(0, 40))
 
 useSeoMeta({
   title: 'Embeddable Salary & Relocation Widget',
@@ -127,7 +129,11 @@ const fullCompareUrl = computed(() =>
 
       <div class="flex items-center justify-between text-[11px] text-zinc-500 pt-1 border-t border-zinc-100">
         <span>30 Global Cities · 25 Tax Jurisdictions</span>
+        <span v-if="isWhiteLabel" class="font-mono font-semibold text-zinc-700">
+          {{ customBrand || '2026 Compensation Calculator' }}
+        </span>
         <a
+          v-else
           href="https://citynetpay.com/"
           target="_blank"
           rel="noopener"

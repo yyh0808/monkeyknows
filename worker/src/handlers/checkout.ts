@@ -1,13 +1,18 @@
 /**
- * Stateless Stripe Checkout (+ optional Coinbase Commerce Crypto Checkout) & Session Verification
- * for the $9.90 Relocation & Offer Negotiation PDF Dossier.
- * Protected by Zero-KV Edge Risk Blacklist Shield (Geo/Sanctions/ASN/Rate-Limit/AVS/ToS Consent).
+ * Stateless Multi-SKU Stripe Checkout & Session Verification for CityNetPay:
+ * - tier = 'single'  ($9.90 one-time): Single Dual-City Executive Relocation PDF Dossier
+ * - tier = 'pass30d' ($19.90 one-time): 30-Day Unlimited Multi-Offer Pass (compare & print all 30 cities)
+ * - tier = 'agency'  ($49.00/month subscription): B2B Recruiter / Relocation Agency White-Label Embed & Unlimited Dossiers
+ * Protected by Zero-KV Edge Risk Blacklist Shield (Geo/Sanctions/ASN/Rate-Limit/AVS/Non-Refundable Notice).
  */
 import { getCityBySlug } from '../../../shared/engine/compare'
 import { evaluateCheckoutRisk } from '../middleware/risk'
 import type { Env } from '../types'
 
+export type DossierTier = 'single' | 'pass30d' | 'agency'
+
 interface DossierCheckoutBody {
+  tier?: DossierTier
   fromCitySlug?: string
   toCitySlug?: string
   fromGrossAnnualLocal?: number
@@ -18,9 +23,16 @@ interface DossierCheckoutBody {
   toExpatRegime?: boolean
   locale?: string
   email?: string
+  brandName?: string
 }
 
-const DOSSIER_PRICE_CENTS = 990 // $9.90 USD one-time purchase
+const TIER_PRICING: Record<DossierTier, { cents: number; mode: 'payment' | 'subscription'; priceUsd: number }> = {
+  single: { cents: 990, mode: 'payment', priceUsd: 9.9 },
+  pass30d: { cents: 1990, mode: 'payment', priceUsd: 19.9 },
+  agency: { cents: 4900, mode: 'subscription', priceUsd: 49.0 }
+}
+
+const PASS_30D_SECONDS = 30 * 24 * 60 * 60
 
 export async function handleCreateDossierCheckout(request: Request, env: Env): Promise<Response> {
   let body: DossierCheckoutBody
@@ -38,6 +50,9 @@ export async function handleCreateDossierCheckout(request: Request, env: Env): P
       { status: risk.status || 403 }
     )
   }
+
+  const tier: DossierTier = (body.tier === 'pass30d' || body.tier === 'agency') ? body.tier : 'single'
+  const pricing = TIER_PRICING[tier]
 
   const fromSlug = String(body.fromCitySlug || 'san-francisco').toLowerCase()
   const toSlug = String(body.toCitySlug || 'tokyo').toLowerCase()
@@ -57,6 +72,7 @@ export async function handleCreateDossierCheckout(request: Request, env: Env): P
   const fromExpat = body.fromExpatRegime ? '1' : '0'
   const toExpat = body.toExpatRegime ? '1' : '0'
   const locale = String(body.locale || 'en').slice(0, 2).toLowerCase()
+  const brandName = String(body.brandName || '').trim().slice(0, 48)
 
   const siteUrl = (env.SITE_URL || 'https://citynetpay.com').replace(/\/$/, '')
   const previewParams = new URLSearchParams({
@@ -73,37 +89,44 @@ export async function handleCreateDossierCheckout(request: Request, env: Env): P
   if (!env.STRIPE_SECRET_KEY) {
     return Response.json({
       configured: false,
-      priceUsd: 9.9,
+      tier,
+      priceUsd: pricing.priceUsd,
       previewUrl: `${siteUrl}/dossier/?${previewParams.toString()}`,
       message: 'Stripe Checkout is not yet activated on this environment.'
     })
   }
 
-  // Expire checkout links after 30 minutes to limit stolen/leaked session abuse
+  const productName = tier === 'agency'
+    ? 'CityNetPay Pro Agency License (White-Label Widget & Unlimited PDFs)'
+    : tier === 'pass30d'
+      ? 'CityNetPay 30-Day Unlimited Multi-Offer Pass (All 30 Cities)'
+      : `Relocation & Offer Negotiation Dossier: ${fromCity.nameEn} vs ${toCity.nameEn}`
+
+  const productDesc = tier === 'agency'
+    ? 'Monthly B2B license for recruiters & relocation advisors: white-label embeddable calculator + unlimited executive PDF reports.'
+    : tier === 'pass30d'
+      ? 'Compare and export unlimited 4-section executive PDF negotiation dossiers across all 30 global cities for 30 days.'
+      : 'Instant digital 4-section printable PDF report (non-refundable once unlocked).'
+
   const expiresAt = Math.floor(Date.now() / 1000) + 1800
 
-  const form = new URLSearchParams({
-    mode: 'payment',
+  const formEntries: Record<string, string> = {
+    mode: pricing.mode,
     success_url: `${siteUrl}/dossier/?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${siteUrl}/dossier/?${previewParams.toString()}&canceled=1`,
     expires_at: String(expiresAt),
-    // Anti-chargeback & card-testing hardening:
-    // 1. Force billing address collection (triggers AVS verification on cards)
     billing_address_collection: 'required',
-    // 2. Explicit digital non-refundable notice right above the Pay button (works on all Stripe accounts, strong dispute evidence)
     'custom_text[submit][message]':
-      'Instant digital PDF delivery (https://citynetpay.com/terms/). By paying, you agree this digital report is non-refundable once unlocked.',
-    // 3. Clear bank statement descriptor so buyers recognize the charge (prevents friendly fraud)
-    'payment_intent_data[statement_descriptor_suffix]': 'CITYNETPAY',
-    'payment_intent_data[metadata][product]': 'relocation_dossier_v1',
-    'payment_intent_data[metadata][buyerCountry]': risk.country,
-    'payment_intent_data[metadata][buyerIpHash]': risk.ipHash,
+      pricing.mode === 'subscription'
+        ? 'Cancel anytime via Stripe. Terms: https://citynetpay.com/terms/'
+        : 'Instant digital PDF delivery (https://citynetpay.com/terms/). By paying, you agree this digital product is non-refundable once unlocked.',
     'line_items[0][quantity]': '1',
     'line_items[0][price_data][currency]': 'usd',
-    'line_items[0][price_data][unit_amount]': String(DOSSIER_PRICE_CENTS),
-    'line_items[0][price_data][product_data][name]': `Relocation & Offer Negotiation Dossier: ${fromCity.nameEn} vs ${toCity.nameEn}`,
-    'line_items[0][price_data][product_data][description]': 'Instant digital 4-section printable PDF report (non-refundable once unlocked).',
-    'metadata[product]': 'relocation_dossier_v1',
+    'line_items[0][price_data][unit_amount]': String(pricing.cents),
+    'line_items[0][price_data][product_data][name]': productName,
+    'line_items[0][price_data][product_data][description]': productDesc,
+    'metadata[product]': `relocation_${tier}_v1`,
+    'metadata[tier]': tier,
     'metadata[fromCitySlug]': fromCity.slug,
     'metadata[toCitySlug]': toCity.slug,
     'metadata[fromGross]': String(safeFromGross),
@@ -113,9 +136,22 @@ export async function handleCreateDossierCheckout(request: Request, env: Env): P
     'metadata[fromExpat]': fromExpat,
     'metadata[toExpat]': toExpat,
     'metadata[locale]': locale,
+    'metadata[brandName]': brandName,
     'metadata[buyerCountry]': risk.country,
     'metadata[buyerIpHash]': risk.ipHash
-  })
+  }
+
+  if (pricing.mode === 'subscription') {
+    formEntries['line_items[0][price_data][recurring][interval]'] = 'month'
+    formEntries['subscription_data[metadata][tier]'] = 'agency'
+    formEntries['subscription_data[metadata][buyerCountry]'] = risk.country
+    formEntries['subscription_data[metadata][buyerIpHash]'] = risk.ipHash
+  } else {
+    formEntries['payment_intent_data[statement_descriptor_suffix]'] = 'CITYNETPAY'
+    formEntries['payment_intent_data[metadata][tier]'] = tier
+    formEntries['payment_intent_data[metadata][buyerCountry]'] = risk.country
+    formEntries['payment_intent_data[metadata][buyerIpHash]'] = risk.ipHash
+  }
 
   const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {
     method: 'POST',
@@ -123,7 +159,7 @@ export async function handleCreateDossierCheckout(request: Request, env: Env): P
       Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,
       'Content-Type': 'application/x-www-form-urlencoded'
     },
-    body: form.toString()
+    body: new URLSearchParams(formEntries).toString()
   })
 
   const stripeData = await stripeRes.json() as { id?: string; url?: string; error?: { message?: string } }
@@ -136,6 +172,8 @@ export async function handleCreateDossierCheckout(request: Request, env: Env): P
 
   return Response.json({
     configured: true,
+    tier,
+    priceUsd: pricing.priceUsd,
     sessionId: stripeData.id,
     url: stripeData.url
   })
@@ -166,6 +204,7 @@ export async function handleVerifyDossierCheckout(request: Request, env: Env): P
 
   const session = await stripeRes.json() as {
     id: string
+    created?: number
     payment_status?: string
     amount_total?: number
     currency?: string
@@ -173,9 +212,20 @@ export async function handleVerifyDossierCheckout(request: Request, env: Env): P
     metadata?: Record<string, string>
   }
 
-  const paid = session.payment_status === 'paid'
+  const tier = (session.metadata?.tier === 'pass30d' || session.metadata?.tier === 'agency')
+    ? session.metadata.tier
+    : 'single'
+  const createdSec = session.created || Math.floor(Date.now() / 1000)
+  const expiresAtSec = tier === 'pass30d' ? createdSec + PASS_30D_SECONDS : null
+  const isExpired = expiresAtSec !== null && Math.floor(Date.now() / 1000) > expiresAtSec
+  const paid = session.payment_status === 'paid' && !isExpired
+
   return Response.json({
     paid,
+    tier,
+    unlimited: paid && (tier === 'pass30d' || tier === 'agency'),
+    whiteLabel: paid && tier === 'agency',
+    expiresAt: expiresAtSec ? new Date(expiresAtSec * 1000).toISOString() : null,
     sessionId: session.id,
     amountTotal: session.amount_total,
     currency: session.currency,
