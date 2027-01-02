@@ -103,7 +103,11 @@ useHead(() => ({
         name: pageTitle.value,
         description: pageDesc.value,
         url: canonicalUrl.value,
-        creator: { '@type': 'Organization', name: 'CityNetPay' }
+        license: 'https://creativecommons.org/licenses/by/4.0/',
+        isAccessibleForFree: true,
+        temporalCoverage: '2024/2026',
+        spatialCoverage: 'United States',
+        creator: { '@type': 'Organization', name: 'CityNetPay', url: 'https://citynetpay.com/' }
       })
     }
   ]

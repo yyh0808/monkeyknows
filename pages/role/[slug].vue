@@ -66,7 +66,10 @@ useHead(() => ({
         name: seo.value.title,
         description: seo.value.description,
         url: canonicalUrl.value,
-        creator: { '@type': 'Organization', name: 'CityNetPay' }
+        license: 'https://creativecommons.org/licenses/by/4.0/',
+        isAccessibleForFree: true,
+        temporalCoverage: '2026',
+        creator: { '@type': 'Organization', name: 'CityNetPay', url: 'https://citynetpay.com/' }
       })
     }
   ]
