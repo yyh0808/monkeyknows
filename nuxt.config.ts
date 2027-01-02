@@ -17,7 +17,11 @@ const GUIDE_SLUGS = [
 ]
 
 function getPrerenderRoutes(): string[] {
-  const baseRoutes = ['/', '/about', '/methodology', '/privacy', '/terms', '/contact', '/guides', '/roles', '/companies', '/compare-offers', '/us-salaries']
+  const baseRoutes = ['/', '/about', '/methodology', '/privacy', '/terms', '/contact', '/guides', '/roles', '/companies', '/compare-offers', '/us-salaries', '/sponsors', '/uk-sponsors']
+  const ukCities = ['london', 'manchester', 'birmingham', 'edinburgh', 'cambridge', 'oxford', 'bristol', 'leeds', 'glasgow', 'reading', 'milton-keynes', 'sheffield', 'liverpool', 'belfast', 'cardiff']
+  for (const uc of ukCities) {
+    baseRoutes.push(`/uk-sponsors/${uc}`)
+  }
   const marqueePairs = [
     ['openai-opco', 'anthropic'], ['openai-opco', 'google'], ['anthropic', 'google'],
     ['openai-opco', 'meta-platforms'], ['anthropic', 'meta-platforms'], ['openai-opco', 'nvidia'],
@@ -228,6 +232,9 @@ export default defineNuxtConfig({
             '/role/*',
             '/companies',
             '/compare-offers',
+            '/sponsors',
+            '/uk-sponsors',
+            '/uk-sponsors/*',
             '/us-salaries',
             '/us-salaries/*',
             '/ja',

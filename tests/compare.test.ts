@@ -15,9 +15,10 @@ import {
 } from '#shared/i18n/catalog'
 import { RELOCATION_GUIDES } from '#shared/data/guides'
 import { ROLES, getFxVolatilityMetric, rankCitiesForRole } from '#shared/engine/roles'
-import { COMPANIES, getCompanyBySlug, simulateCompanyAcrossUsHubs } from '#shared/engine/companies'
+import { COMPANIES, filterUsSponsors, getCompanyBySlug, serializeUsSponsorsCsv, simulateCompanyAcrossUsHubs } from '#shared/engine/companies'
 import { MARQUEE_COMPANY_PAIRS, compareCompanyOffers, parseCompanyPairSlug } from '#shared/engine/company-compare'
 import { US_OCCUPATIONS, rankStatesForOccupation } from '#shared/engine/us-occupations'
+import { UK_SPONSORS, UK_SPONSOR_CITIES, filterUkSponsors, serializeUkSponsorsCsv } from '#shared/engine/uk-sponsors'
 
 describe('CityNetPay Dual-City Purchasing Power Engine', () => {
   it('contains 30 verified global cities and 100 P0 city pairs', () => {
@@ -170,9 +171,10 @@ describe('CityNetPay Dual-City Purchasing Power Engine', () => {
     expect(jpy!.tradingDays).toBeGreaterThan(200)
     expect(jpy!.high52w).toBeGreaterThanOrEqual(jpy!.low52w)
 
-    expect(COMPANIES.length).toBe(2500)
+    expect(COMPANIES.length).toBe(5000)
     const google = getCompanyBySlug('google')
     expect(google).toBeDefined()
+    expect(google!.sponsorScore).toBeGreaterThanOrEqual(85)
     const openai = getCompanyBySlug('openai-opco')
     expect(openai).toBeDefined()
     const anthropic = getCompanyBySlug('anthropic')
@@ -180,6 +182,16 @@ describe('CityNetPay Dual-City Purchasing Power Engine', () => {
     const hubs = simulateCompanyAcrossUsHubs(google!, 'median')
     expect(hubs.length).toBe(8)
     expect(hubs[0]!.monthlySavingsUsd).toBeGreaterThan(hubs[7]!.monthlySavingsUsd)
+
+    const highPayPerm = filterUsSponsors({ minSalary: 180000, permOnly: true, minScore: 75 })
+    expect(highPayPerm.length).toBeGreaterThan(20)
+    expect(serializeUsSponsorsCsv(highPayPerm.slice(0, 5))).toContain('Sponsor Score (0-100)')
+
+    expect(UK_SPONSOR_CITIES.length).toBe(15)
+    expect(UK_SPONSORS.length).toBeGreaterThan(3000)
+    const londonUk = filterUkSponsors({ citySlug: 'london' })
+    expect(londonUk.length).toBeGreaterThan(500)
+    expect(serializeUkSponsorsCsv(londonUk.slice(0, 5))).toContain('Organisation Name')
   })
 
   it('40 marquee Company-vs-Company Offer PK pairs and 25 US DOL occupations-by-state compute cleanly', () => {

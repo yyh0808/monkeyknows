@@ -11,8 +11,9 @@ import {
   getCityBySlug
 } from '../../../shared/engine/compare'
 import { ROLES, getRoleBySlug, rankCitiesForRole, type SeniorityLevel } from '../../../shared/engine/roles'
-import { COMPANIES, getCompanyBySlug, simulateCompanyAcrossUsHubs, type SalaryBandKey } from '../../../shared/engine/companies'
+import { COMPANIES, filterUsSponsors, getCompanyBySlug, simulateCompanyAcrossUsHubs, type SalaryBandKey } from '../../../shared/engine/companies'
 import { compareCompanyOffers } from '../../../shared/engine/company-compare'
+import { filterUkSponsors } from '../../../shared/engine/uk-sponsors'
 import { calculateTax } from '../../../shared/tax/registry'
 import type { FilingStatus } from '../../../shared/types/tax'
 import type { HouseholdType, HousingType } from '../../../shared/types/compare'
@@ -153,6 +154,23 @@ const MCP_TOOLS = [
         base_b_usd: { type: 'number', description: 'Optional annual base offer USD at company B (defaults to official DOL median)' },
         equity_a_usd: { type: 'number', description: 'Optional annual RSU/bonus USD at company A' },
         equity_b_usd: { type: 'number', description: 'Optional annual RSU/bonus USD at company B' }
+      }
+    }
+  },
+  {
+    name: 'search_visa_sponsors',
+    description:
+      'Filter verified US H-1B/PERM employers (Top 5,000 scored from 150,001 US DOL records) or UK Skilled Worker visa sponsors (3,410 A-rated top hubs from 126,737 GOV.UK Home Office records) by state/city, minimum median salary, green-card PERM history, and Sponsor Score. Returns top 10 matches, total count, and full CSV export URL.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        dataset: { type: 'string', enum: ['us', 'uk'], default: 'us' },
+        state: { type: 'string', description: 'US 2-letter state code (e.g. CA, WA, TX, NY)' },
+        city: { type: 'string', description: 'UK city slug (e.g. london, manchester, edinburgh, cambridge, oxford)' },
+        min_salary_usd: { type: 'number', description: 'US only: minimum DOL median base salary USD (e.g. 150000)' },
+        perm_only: { type: 'boolean', description: 'US only: restrict to employers with certified Green Card PERM history' },
+        min_score: { type: 'number', description: 'Minimum Sponsor Score (0-100)' },
+        query: { type: 'string', description: 'Optional employer name or role keyword' }
       }
     }
   }
@@ -450,6 +468,58 @@ function executeTool(name: string, args: Record<string, unknown>, siteUrl: strin
     }
   }
 
+  if (name === 'search_visa_sponsors') {
+    const dataset = String(args.dataset || 'us').toLowerCase() === 'uk' ? 'uk' : 'us'
+    const base = siteUrl.replace(/\/$/, '')
+    const q = String(args.query || '').trim()
+    const minScore = Number(args.min_score || 0) || 0
+
+    if (dataset === 'uk') {
+      const city = String(args.city || 'all').toLowerCase()
+      const matches = filterUkSponsors({ citySlug: city, minScore, q })
+      const exportUrl = `${base}/sponsors/?dataset=uk${city !== 'all' ? `&city=${encodeURIComponent(city)}` : ''}${q ? `&q=${encodeURIComponent(q)}` : ''}`
+      const payload = {
+        dataset: 'uk',
+        warehouseTotal: 126737,
+        totalMatched: matches.length,
+        topMatches: matches.slice(0, 10),
+        exportUrl
+      }
+      const summary = `Found ${matches.length.toLocaleString('en-US')} A-rated UK Skilled Worker sponsors (from 126,737 GOV.UK Home Office records). Export full Excel-ready CSV lead list ($19.90): ${exportUrl}`
+      return {
+        content: [{ type: 'text', text: `${summary}\n\n${JSON.stringify(payload, null, 2)}` }],
+        structuredContent: payload
+      }
+    }
+
+    const state = String(args.state || 'ALL').toUpperCase()
+    const minSalary = Number(args.min_salary_usd || 0) || 0
+    const permOnly = Boolean(args.perm_only)
+    const matches = filterUsSponsors({ state, minSalary, permOnly, minScore, q })
+    const exportUrl = `${base}/sponsors/?dataset=us${state !== 'ALL' ? `&state=${encodeURIComponent(state)}` : ''}${minSalary > 0 ? `&minSalary=${minSalary}` : ''}${permOnly ? '&permOnly=1' : ''}`
+    const payload = {
+      dataset: 'us',
+      warehouseTotal: 150001,
+      totalMatched: matches.length,
+      topMatches: matches.slice(0, 10).map(c => ({
+        name: c.name,
+        slug: c.slug,
+        sponsorScore: c.sponsorScore,
+        topState: c.topState,
+        lcaTotal: c.lcaTotal,
+        permTotal: c.permTotal,
+        medianUsd: c.medianUsd,
+        url: `${base}/company/${c.slug}/`
+      })),
+      exportUrl
+    }
+    const summary = `Found ${matches.length.toLocaleString('en-US')} US H-1B/PERM employers matching your criteria (scored from 150,001 US DOL records). Export full Excel-ready CSV lead list ($19.90): ${exportUrl}`
+    return {
+      content: [{ type: 'text', text: `${summary}\n\n${JSON.stringify(payload, null, 2)}` }],
+      structuredContent: payload
+    }
+  }
+
   throw new Error(`Unknown tool: ${name}`)
 }
 
@@ -457,7 +527,7 @@ export async function handleMcpRequest(request: Request, env: Env): Promise<Resp
   if (request.method === 'GET') {
     return Response.json({
       name: 'citynetpay-mcp',
-      version: '2.2.0',
+      version: '2.3.0',
       protocol: 'Model Context Protocol (Streamable HTTP JSON-RPC 2.0)',
       endpoint: '/mcp',
       tools: MCP_TOOLS.map(t => t.name),

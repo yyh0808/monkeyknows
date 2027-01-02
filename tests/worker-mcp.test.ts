@@ -66,7 +66,8 @@ describe('Zero-KV Worker REST API & Remote MCP Server', () => {
       'find_equivalent_salary',
       'get_role_salary_benchmark',
       'get_company_h1b_salary',
-      'compare_company_offers'
+      'compare_company_offers',
+      'search_visa_sponsors'
     ])
 
     // 3. tools/call -> compare_city_offers
@@ -198,6 +199,25 @@ describe('Zero-KV Worker REST API & Remote MCP Server', () => {
     expect(pkJson.result.structuredContent.visualUrl).toContain('https://citynetpay.com/company-vs/openai-opco-vs-anthropic/')
     expect(pkJson.result.structuredContent.dossierUrl).toContain('https://citynetpay.com/dossier/')
     expect(pkJson.result.structuredContent.winner).toBe('b')
+
+    // 9. Visa Sponsor Search tool (#8) — US & UK
+    const spRes = await worker.fetch(new Request('https://api.citynetpay.com/mcp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 9,
+        method: 'tools/call',
+        params: {
+          name: 'search_visa_sponsors',
+          arguments: { dataset: 'uk', city: 'london' }
+        }
+      })
+    }), env)
+    const spJson = await spRes.json() as any
+    expect(spJson.result.isError).toBeUndefined()
+    expect(spJson.result.structuredContent.totalMatched).toBeGreaterThan(500)
+    expect(spJson.result.structuredContent.exportUrl).toContain('https://citynetpay.com/sponsors/?dataset=uk')
   })
 
   it('Stripe Dossier checkout handles unconfigured key gracefully and validates session_id format', async () => {
@@ -232,6 +252,30 @@ describe('Zero-KV Worker REST API & Remote MCP Server', () => {
     }), env)
     expect(agencyRes.status).toBe(200)
     expect((await agencyRes.json() as any).priceUsd).toBe(49)
+
+    const csvCheckoutRes = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/checkout/dossier', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tier: 'csv_export', dataset: 'us', state: 'CA', minSalary: 160000 })
+    }), env)
+    expect(csvCheckoutRes.status).toBe(200)
+    expect((await csvCheckoutRes.json() as any).priceUsd).toBe(19.9)
+
+    const apiProRes = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/checkout/dossier', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tier: 'api_pro', dataset: 'uk', city: 'london' })
+    }), env)
+    expect(apiProRes.status).toBe(200)
+    expect((await apiProRes.json() as any).priceUsd).toBe(29)
+
+    // Unpaid/invalid CSV export blocked cleanly
+    const badCsv = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/exports/csv?session_id=invalid'), env)
+    expect(badCsv.status).toBe(400)
+
+    const sponsorsRest = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/sponsors?dataset=uk&city=london'), env)
+    expect(sponsorsRest.status).toBe(200)
+    expect((await sponsorsRest.json() as any).totalMatched).toBeGreaterThan(500)
 
     const badVerify = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/checkout/verify?session_id=invalid'), env)
     expect(badVerify.status).toBe(400)

@@ -10,8 +10,8 @@ export function handleOpenApiSpec(_request: Request, env: Env): Response {
   const spec = {
     openapi: '3.1.0',
     info: {
-      title: 'CityNetPay Global After-Tax Salary, H-1B Offer PK & Relocation API',
-      version: '2.2.0',
+      title: 'CityNetPay Global Salary, US H-1B & UK Visa Sponsor Intelligence API',
+      version: '2.3.0',
       description:
         'Deterministic 2026 income tax, social security caps, dual-city relocation purchasing power across 30 global cities and 25 tax jurisdictions, 20 global job role salary benchmarks (600 city-role points), and Top 2,500 US DOL FY2024–FY2026 H-1B/PERM employers with instant offer grading.',
       contact: {
@@ -159,6 +159,22 @@ export function handleOpenApiSpec(_request: Request, env: Env): Response {
             { name: 'equity_b', in: 'query', required: false, schema: { type: 'number' } }
           ],
           responses: { '200': { description: 'Head-to-head after-tax company offer comparison with visualUrl and dossierUrl' } }
+        }
+      },
+      '/api/v1/sponsors': {
+        get: {
+          operationId: 'searchVisaSponsors',
+          summary: 'Search & filter Top 5,000 US H-1B/PERM employers or 3,410 UK A-rated Skilled Worker sponsors by state/city, salary, PERM history & Sponsor Score',
+          parameters: [
+            { name: 'dataset', in: 'query', required: false, schema: { type: 'string', enum: ['us', 'uk'], default: 'us' } },
+            { name: 'state', in: 'query', required: false, schema: { type: 'string' } },
+            { name: 'city', in: 'query', required: false, schema: { type: 'string' } },
+            { name: 'min_salary', in: 'query', required: false, schema: { type: 'number' } },
+            { name: 'perm_only', in: 'query', required: false, schema: { type: 'string', enum: ['0', '1'] } },
+            { name: 'min_score', in: 'query', required: false, schema: { type: 'number' } },
+            { name: 'q', in: 'query', required: false, schema: { type: 'string' } }
+          ],
+          responses: { '200': { description: 'Filtered sponsor preview, total count, and full CSV export URL' } }
         }
       }
     }

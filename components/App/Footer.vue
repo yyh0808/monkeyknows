@@ -37,7 +37,9 @@ const localePath = useLocalePath()
           <h3 class="font-semibold text-sm text-zinc-900 dark:text-white mb-3">{{ $t('footer.resources') }}</h3>
           <ul class="space-y-2 text-xs text-zinc-600 dark:text-zinc-400">
             <li><NuxtLink :to="localePath('/roles')" class="hover:text-emerald-600">Salaries by Job Role (20)</NuxtLink></li>
-            <li><NuxtLink to="/companies/" class="hover:text-emerald-600">Top 2,500 Companies (H-1B)</NuxtLink></li>
+            <li><NuxtLink to="/companies/" class="hover:text-emerald-600">Top 5,000 US H-1B Employers</NuxtLink></li>
+            <li><NuxtLink to="/sponsors/" class="hover:text-emerald-600">Visa Sponsor CSV Builder</NuxtLink></li>
+            <li><NuxtLink to="/uk-sponsors/" class="hover:text-emerald-600">UK Visa Sponsors (126k+)</NuxtLink></li>
             <li><NuxtLink to="/compare-offers/" class="hover:text-emerald-600">Tech Offer PK Comparator</NuxtLink></li>
             <li><NuxtLink to="/us-salaries/" class="hover:text-emerald-600">US Salaries by State (25)</NuxtLink></li>
             <li><NuxtLink :to="localePath('/guides')" class="hover:text-emerald-600">2026 Relocation Guides</NuxtLink></li>

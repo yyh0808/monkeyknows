@@ -22,6 +22,7 @@ export interface CompanyH1bProfile {
   p25Usd: number
   medianUsd: number
   p75Usd: number
+  sponsorScore: number
 }
 
 export interface CompanyUsHubSimulation {
@@ -41,7 +42,7 @@ export interface CompanyUsHubSimulation {
 type CompactCompanyTuple = [
   string, string, string, string, string, string,
   number, number, number, number, number, number,
-  string, number, number, number, number
+  string, number, number, number, number, number?
 ]
 
 function hydrateCompany(raw: CompactCompanyTuple | CompanyH1bProfile): CompanyH1bProfile {
@@ -63,7 +64,8 @@ function hydrateCompany(raw: CompactCompanyTuple | CompanyH1bProfile): CompanyH1
     topRoleFilings: raw[13],
     p25Usd: raw[14],
     medianUsd: raw[15],
-    p75Usd: raw[16]
+    p75Usd: raw[16],
+    sponsorScore: typeof raw[17] === 'number' ? raw[17] : 65
   }
 }
 
@@ -127,4 +129,72 @@ export function simulateCompanyAcrossUsHubs(
       isPrimaryHub: city.slug === primaryCity.slug
     }
   }).sort((a, b) => b.monthlySavingsUsd - a.monthlySavingsUsd)
+}
+
+export interface UsSponsorFilter {
+  q?: string
+  state?: string
+  minSalary?: number
+  permOnly?: boolean
+  minScore?: number
+}
+
+export function filterUsSponsors(filter: UsSponsorFilter = {}): CompanyH1bProfile[] {
+  const q = (filter.q || '').trim().toLowerCase()
+  const state = (filter.state || '').trim().toUpperCase()
+  const minSalary = Number(filter.minSalary) || 0
+  const minScore = Number(filter.minScore) || 0
+  const permOnly = Boolean(filter.permOnly)
+
+  return COMPANIES.filter(c => {
+    if (state && state !== 'ALL' && c.topState !== state && c.hqState !== state) return false
+    if (minSalary > 0 && c.medianUsd < minSalary) return false
+    if (minScore > 0 && c.sponsorScore < minScore) return false
+    if (permOnly && c.permTotal <= 0) return false
+    if (q) {
+      const hay = `${c.name} ${c.topRole} ${c.hqState} ${c.topState}`.toLowerCase()
+      if (!hay.includes(q)) return false
+    }
+    return true
+  })
+}
+
+function csvCell(val: string | number): string {
+  const s = String(val ?? '')
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+}
+
+export function serializeUsSponsorsCsv(rows: CompanyH1bProfile[], siteUrl = 'https://citynetpay.com'): string {
+  const base = siteUrl.replace(/\/$/, '')
+  const header = [
+    'Employer Name',
+    'Sponsor Score (0-100)',
+    'HQ State',
+    'Top Worksite State',
+    'H-1B LCA Filings (FY24-26)',
+    'FY2026 Filings',
+    'Green Card PERM Certified',
+    'Top Sponsored Role',
+    'DOL P25 Base (USD)',
+    'DOL Median Base (USD)',
+    'DOL P75 Base (USD)',
+    'CityNetPay Profile URL'
+  ].join(',')
+
+  const lines = rows.map(c => [
+    csvCell(c.name),
+    c.sponsorScore,
+    csvCell(c.hqState),
+    csvCell(c.topState),
+    c.lcaTotal,
+    c.lcaFy2026,
+    c.permTotal,
+    csvCell(c.topRole),
+    c.p25Usd,
+    c.medianUsd,
+    c.p75Usd,
+    csvCell(`${base}/company/${c.slug}/`)
+  ].join(','))
+
+  return `\uFEFF${header}\n${lines.join('\n')}\n`
 }

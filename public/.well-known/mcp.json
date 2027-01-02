@@ -2,7 +2,7 @@
   "name": "citynetpay-mcp",
   "title": "CityNetPay — Global After-Tax Salary, H-1B Employer Offer Grader & Relocation Calculator",
   "description": "Deterministic 2026 income tax, social security caps, dual-city relocation purchasing power across 30 global cities and 25 tax jurisdictions, 20 global job role benchmarks (600 city-role points), and Top 2,500 US DOL H-1B employer salary bands with instant offer grading.",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "homepage": "https://citynetpay.com/",
   "documentation": "https://citynetpay.com/llms.txt",
   "openapi": "https://api.citynetpay.com/openapi.json",
@@ -20,6 +20,7 @@
     "find_equivalent_salary",
     "get_role_salary_benchmark",
     "get_company_h1b_salary",
-    "compare_company_offers"
+    "compare_company_offers",
+    "search_visa_sponsors"
   ]
 }

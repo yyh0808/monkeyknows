@@ -1,15 +1,17 @@
 /**
  * Stateless Multi-SKU Stripe Checkout & Session Verification for CityNetPay:
- * - tier = 'single'  ($9.90 one-time): Single Dual-City Executive Relocation PDF Dossier
- * - tier = 'pass30d' ($19.90 one-time): 30-Day Unlimited Multi-Offer Pass (compare & print all 30 cities)
- * - tier = 'agency'  ($49.00/month subscription): B2B Recruiter / Relocation Agency White-Label Embed & Unlimited Dossiers
+ * - tier = 'single'     ($9.90 one-time):  Single Dual-City Executive Relocation PDF Dossier
+ * - tier = 'csv_export' ($19.90 one-time): Filtered US H-1B (5,000) or UK Skilled Worker (3,410) Sponsor CSV Lead List
+ * - tier = 'pass30d'    ($19.90 one-time): 30-Day Unlimited Multi-Offer Pass (compare & print all 30 cities)
+ * - tier = 'api_pro'    ($29.00/mo sub):   B2B Pro Data API & Unlimited Sponsor CSV Exports
+ * - tier = 'agency'     ($49.00/mo sub):   B2B Recruiter / Relocation Agency White-Label Embed & Unlimited Dossiers
  * Protected by Zero-KV Edge Risk Blacklist Shield (Geo/Sanctions/ASN/Rate-Limit/AVS/Non-Refundable Notice).
  */
 import { getCityBySlug } from '../../../shared/engine/compare'
 import { evaluateCheckoutRisk } from '../middleware/risk'
 import type { Env } from '../types'
 
-export type DossierTier = 'single' | 'pass30d' | 'agency'
+export type DossierTier = 'single' | 'csv_export' | 'pass30d' | 'api_pro' | 'agency'
 
 interface DossierCheckoutBody {
   tier?: DossierTier
@@ -24,11 +26,23 @@ interface DossierCheckoutBody {
   locale?: string
   email?: string
   brandName?: string
+  // Sponsor CSV export filter parameters
+  dataset?: 'us' | 'uk'
+  state?: string
+  city?: string
+  minSalary?: number
+  permOnly?: boolean
+  minScore?: number
+  gbmOnly?: boolean
+  premiumOnly?: boolean
+  q?: string
 }
 
 const TIER_PRICING: Record<DossierTier, { cents: number; mode: 'payment' | 'subscription'; priceUsd: number }> = {
   single: { cents: 990, mode: 'payment', priceUsd: 9.9 },
+  csv_export: { cents: 1990, mode: 'payment', priceUsd: 19.9 },
   pass30d: { cents: 1990, mode: 'payment', priceUsd: 19.9 },
+  api_pro: { cents: 2900, mode: 'subscription', priceUsd: 29.0 },
   agency: { cents: 4900, mode: 'subscription', priceUsd: 49.0 }
 }
 
@@ -51,9 +65,125 @@ export async function handleCreateDossierCheckout(request: Request, env: Env): P
     )
   }
 
-  const tier: DossierTier = (body.tier === 'pass30d' || body.tier === 'agency') ? body.tier : 'single'
+  const tier: DossierTier = (['csv_export', 'pass30d', 'api_pro', 'agency'].includes(String(body.tier))
+    ? String(body.tier)
+    : 'single') as DossierTier
   const pricing = TIER_PRICING[tier]
+  const siteUrl = (env.SITE_URL || 'https://citynetpay.com').replace(/\/$/, '')
 
+  // Sponsor CSV Export or B2B Pro Data API checkout branch
+  if (tier === 'csv_export' || tier === 'api_pro') {
+    const dataset = body.dataset === 'uk' ? 'uk' : 'us'
+    const state = String(body.state || 'ALL').trim().toUpperCase().slice(0, 8)
+    const city = String(body.city || 'all').trim().toLowerCase().slice(0, 32)
+    const minSalary = Math.max(0, Math.round(Number(body.minSalary) || 0))
+    const minScore = Math.max(0, Math.min(100, Math.round(Number(body.minScore) || 0)))
+    const permOnly = body.permOnly ? '1' : '0'
+    const gbmOnly = body.gbmOnly ? '1' : '0'
+    const premiumOnly = body.premiumOnly ? '1' : '0'
+    const q = String(body.q || '').trim().slice(0, 64)
+
+    const backParams = new URLSearchParams({
+      dataset,
+      ...(state !== 'ALL' ? { state } : {}),
+      ...(city !== 'all' ? { city } : {}),
+      ...(minSalary > 0 ? { minSalary: String(minSalary) } : {}),
+      ...(minScore > 0 ? { minScore: String(minScore) } : {}),
+      ...(permOnly === '1' ? { permOnly: '1' } : {}),
+      ...(gbmOnly === '1' ? { gbmOnly: '1' } : {}),
+      ...(q ? { q } : {})
+    })
+
+    if (!env.STRIPE_SECRET_KEY) {
+      return Response.json({
+        configured: false,
+        tier,
+        priceUsd: pricing.priceUsd,
+        previewUrl: `${siteUrl}/sponsors/?${backParams.toString()}`,
+        message: 'Stripe Checkout is not yet activated on this environment.'
+      })
+    }
+
+    const productName = tier === 'api_pro'
+      ? 'CityNetPay Pro Data API & Unlimited Sponsor CSV Exports'
+      : dataset === 'uk'
+        ? 'CityNetPay UK Licensed Worker Sponsors — Filtered Excel CSV Lead List'
+        : 'CityNetPay US H-1B & PERM Employers — Filtered Excel CSV Lead List'
+
+    const productDesc = tier === 'api_pro'
+      ? 'Monthly B2B subscription: unlimited filtered US H-1B & UK Skilled Worker CSV exports + priority Pro Data API access.'
+      : 'Instant Excel-ready UTF-8 CSV download of verified government sponsor records with Sponsor Scores, salary bands & routes (non-refundable once downloaded).'
+
+    const expiresAt = Math.floor(Date.now() / 1000) + 1800
+    const formEntries: Record<string, string> = {
+      mode: pricing.mode,
+      success_url: `${siteUrl}/sponsors/?paid=1&tier=${tier}&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${siteUrl}/sponsors/?${backParams.toString()}&canceled=1`,
+      expires_at: String(expiresAt),
+      billing_address_collection: 'required',
+      'custom_text[submit][message]':
+        pricing.mode === 'subscription'
+          ? 'Monthly B2B data subscription — cancel anytime before renewal. Terms & UK GDPR: https://citynetpay.com/terms/'
+          : 'Immediate digital CSV data download. By paying, you agree to https://citynetpay.com/terms/ and waive your UK 14-day cancellation right (CCR 2013 Reg. 37) once unlocked.',
+      'line_items[0][quantity]': '1',
+      'line_items[0][price_data][currency]': 'usd',
+      'line_items[0][price_data][unit_amount]': String(pricing.cents),
+      'line_items[0][price_data][product_data][name]': productName,
+      'line_items[0][price_data][product_data][description]': productDesc,
+      'metadata[product]': `sponsors_${tier}_v1`,
+      'metadata[tier]': tier,
+      'metadata[dataset]': dataset,
+      'metadata[state]': state,
+      'metadata[city]': city,
+      'metadata[minSalary]': String(minSalary),
+      'metadata[minScore]': String(minScore),
+      'metadata[permOnly]': permOnly,
+      'metadata[gbmOnly]': gbmOnly,
+      'metadata[premiumOnly]': premiumOnly,
+      'metadata[q]': q,
+      'metadata[buyerCountry]': risk.country,
+      'metadata[buyerIpHash]': risk.ipHash
+    }
+
+    if (pricing.mode === 'subscription') {
+      formEntries['line_items[0][price_data][recurring][interval]'] = 'month'
+      formEntries['subscription_data[metadata][tier]'] = tier
+      formEntries['subscription_data[metadata][buyerCountry]'] = risk.country
+      formEntries['subscription_data[metadata][buyerIpHash]'] = risk.ipHash
+    } else {
+      formEntries['payment_intent_data[statement_descriptor_suffix]'] = 'CITYNETPAY'
+      formEntries['payment_intent_data[metadata][tier]'] = tier
+      formEntries['payment_intent_data[metadata][buyerCountry]'] = risk.country
+      formEntries['payment_intent_data[metadata][buyerIpHash]'] = risk.ipHash
+    }
+
+    const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: new URLSearchParams(formEntries).toString()
+    })
+
+    const stripeData = await stripeRes.json() as { id?: string; url?: string; error?: { message?: string } }
+    if (!stripeRes.ok || !stripeData.url) {
+      return Response.json(
+        { error: 'Stripe session creation failed', message: stripeData.error?.message || 'Stripe error' },
+        { status: 502 }
+      )
+    }
+
+    return Response.json({
+      configured: true,
+      tier,
+      priceUsd: pricing.priceUsd,
+      sessionId: stripeData.id,
+      url: stripeData.url
+    })
+  }
+
+  // Relocation PDF Dossier / 30-Day Pass / Agency checkout branch
   const fromSlug = String(body.fromCitySlug || 'san-francisco').toLowerCase()
   const toSlug = String(body.toCitySlug || 'tokyo').toLowerCase()
   const fromCity = getCityBySlug(fromSlug)
@@ -74,7 +204,6 @@ export async function handleCreateDossierCheckout(request: Request, env: Env): P
   const locale = String(body.locale || 'en').slice(0, 2).toLowerCase()
   const brandName = String(body.brandName || '').trim().slice(0, 48)
 
-  const siteUrl = (env.SITE_URL || 'https://citynetpay.com').replace(/\/$/, '')
   const previewParams = new URLSearchParams({
     from: fromCity.slug,
     to: toCity.slug,
@@ -212,9 +341,8 @@ export async function handleVerifyDossierCheckout(request: Request, env: Env): P
     metadata?: Record<string, string>
   }
 
-  const tier = (session.metadata?.tier === 'pass30d' || session.metadata?.tier === 'agency')
-    ? session.metadata.tier
-    : 'single'
+  const rawTier = session.metadata?.tier || 'single'
+  const tier = (['csv_export', 'pass30d', 'api_pro', 'agency'].includes(rawTier) ? rawTier : 'single') as DossierTier
   const createdSec = session.created || Math.floor(Date.now() / 1000)
   const expiresAtSec = tier === 'pass30d' ? createdSec + PASS_30D_SECONDS : null
   const isExpired = expiresAtSec !== null && Math.floor(Date.now() / 1000) > expiresAtSec
@@ -223,7 +351,8 @@ export async function handleVerifyDossierCheckout(request: Request, env: Env): P
   return Response.json({
     paid,
     tier,
-    unlimited: paid && (tier === 'pass30d' || tier === 'agency'),
+    unlimited: paid && (tier === 'pass30d' || tier === 'agency' || tier === 'api_pro'),
+    csvDownloadable: paid && (tier === 'csv_export' || tier === 'api_pro' || tier === 'agency' || tier === 'pass30d'),
     whiteLabel: paid && tier === 'agency',
     expiresAt: expiresAtSec ? new Date(expiresAtSec * 1000).toISOString() : null,
     sessionId: session.id,

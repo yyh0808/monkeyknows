@@ -4,7 +4,7 @@
   "title": "CityNetPay Global Salary & H-1B Offer Calculator",
   "description": "Deterministic 2026 after-tax salary, 30-city relocation savings, 20 job role benchmarks, and Top 2,500 US DOL H-1B employer offer grading.",
   "websiteUrl": "https://citynetpay.com/",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "icons": [
     {
       "src": "https://citynetpay.com/icon-512.png",

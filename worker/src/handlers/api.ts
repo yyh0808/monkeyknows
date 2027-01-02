@@ -11,11 +11,17 @@ import { ROLES, getRoleBySlug, rankCitiesForRole, type SeniorityLevel } from '..
 import {
   COMPANIES,
   COMPANY_DATASET_META,
+  filterUsSponsors,
   getCompanyBySlug,
   simulateCompanyAcrossUsHubs,
   type SalaryBandKey
 } from '../../../shared/engine/companies'
 import { compareCompanyOffers } from '../../../shared/engine/company-compare'
+import {
+  UK_SPONSORS_META,
+  UK_SPONSOR_CITIES,
+  filterUkSponsors
+} from '../../../shared/engine/uk-sponsors'
 import { calculateTax } from '../../../shared/tax/registry'
 import type { FilingStatus } from '../../../shared/types/tax'
 import type { HouseholdType, HousingType } from '../../../shared/types/compare'
@@ -347,4 +353,58 @@ export function handleCompareCompanyOffers(request: Request, env: Env): Response
   } catch (err: any) {
     return Response.json({ error: err?.message || 'Failed to compare employers' }, { status: 404 })
   }
+}
+
+export function handleSearchSponsors(request: Request, env: Env): Response {
+  const url = new URL(request.url)
+  const dataset = (url.searchParams.get('dataset') || 'us').toLowerCase() === 'uk' ? 'uk' : 'us'
+  const q = (url.searchParams.get('q') || '').trim()
+  const siteUrl = (env.SITE_URL || 'https://citynetpay.com').replace(/\/$/, '')
+
+  if (dataset === 'uk') {
+    const citySlug = (url.searchParams.get('city') || 'all').toLowerCase()
+    const gbmOnly = url.searchParams.get('gbm_only') === '1'
+    const minScore = Number(url.searchParams.get('min_score') || 0) || 0
+    const matches = filterUkSponsors({ citySlug, gbmOnly, minScore, q })
+    return Response.json(
+      {
+        dataset: 'uk',
+        meta: UK_SPONSORS_META,
+        cities: UK_SPONSOR_CITIES,
+        totalMatched: matches.length,
+        previewLimit: 15,
+        preview: matches.slice(0, 15),
+        exportUrl: `${siteUrl}/sponsors/?dataset=uk${citySlug !== 'all' ? `&city=${encodeURIComponent(citySlug)}` : ''}${q ? `&q=${encodeURIComponent(q)}` : ''}`
+      },
+      { headers: CACHE_HEADERS }
+    )
+  }
+
+  const state = (url.searchParams.get('state') || 'ALL').toUpperCase()
+  const minSalary = Number(url.searchParams.get('min_salary') || 0) || 0
+  const permOnly = url.searchParams.get('perm_only') === '1'
+  const minScore = Number(url.searchParams.get('min_score') || 0) || 0
+  const matches = filterUsSponsors({ state, minSalary, permOnly, minScore, q })
+  return Response.json(
+    {
+      dataset: 'us',
+      meta: COMPANY_DATASET_META,
+      totalMatched: matches.length,
+      previewLimit: 15,
+      preview: matches.slice(0, 15).map(c => ({
+        slug: c.slug,
+        name: c.name,
+        sponsorScore: c.sponsorScore,
+        topState: c.topState,
+        lcaTotal: c.lcaTotal,
+        permTotal: c.permTotal,
+        topRole: c.topRole,
+        medianUsd: c.medianUsd,
+        p75Usd: c.p75Usd,
+        url: `${siteUrl}/company/${c.slug}/`
+      })),
+      exportUrl: `${siteUrl}/sponsors/?dataset=us${state !== 'ALL' ? `&state=${encodeURIComponent(state)}` : ''}${minSalary > 0 ? `&minSalary=${minSalary}` : ''}${permOnly ? '&permOnly=1' : ''}`
+    },
+    { headers: CACHE_HEADERS }
+  )
 }

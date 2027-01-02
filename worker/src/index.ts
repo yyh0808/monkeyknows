@@ -7,9 +7,11 @@ import {
   handleCompareCities,
   handleCompareCompanyOffers,
   handleListCities,
-  handleRoleBenchmark
+  handleRoleBenchmark,
+  handleSearchSponsors
 } from './handlers/api'
 import { handleCreateDossierCheckout, handleVerifyDossierCheckout } from './handlers/checkout'
+import { handleDownloadVerifiedCsv } from './handlers/exports'
 import { handleOpenApiSpec } from './handlers/openapi'
 import { handleMcpRequest } from './mcp/server'
 import { addCorsHeaders, handlePreflight, parseAllowedOrigins, type CorsConfig } from './middleware/cors'
@@ -79,6 +81,14 @@ async function routeRequest(
     return handleCompareCompanyOffers(request, env)
   }
 
+  if (pathname === '/api/v1/sponsors' && method === 'GET') {
+    return handleSearchSponsors(request, env)
+  }
+
+  if (pathname === '/api/v1/exports/csv' && method === 'GET') {
+    return handleDownloadVerifiedCsv(request, env)
+  }
+
   if (pathname === '/api/v1/checkout/dossier' && method === 'POST') {
     return handleCreateDossierCheckout(request, env)
   }
@@ -108,6 +118,8 @@ async function routeRequest(
         '/api/v1/roles',
         '/api/v1/companies',
         '/api/v1/compare-companies',
+        '/api/v1/sponsors',
+        '/api/v1/exports/csv',
         '/api/v1/checkout/dossier',
         '/api/v1/checkout/verify',
         '/mcp',
