@@ -42,6 +42,7 @@ const localePath = useLocalePath()
             <li><NuxtLink :to="localePath('/methodology')" class="hover:text-emerald-600">{{ $t('footer.methodology') }}</NuxtLink></li>
             <li><NuxtLink :to="localePath('/about')" class="hover:text-emerald-600">{{ $t('footer.about') }}</NuxtLink></li>
             <li><a href="/llms.txt" target="_blank" class="hover:text-emerald-600">{{ $t('footer.llmsTxt') }}</a></li>
+            <li><a href="https://glama.ai/mcp/connectors/com.citynetpay/salary-calculator" target="_blank" rel="noopener" class="hover:text-emerald-600">MCP Connector (Glama)</a></li>
             <li><a href="/sitemap.xml" target="_blank" class="hover:text-emerald-600">Sitemap XML</a></li>
             <li><NuxtLink :to="localePath('/contact')" class="hover:text-emerald-600">{{ $t('footer.contact') }}</NuxtLink></li>
           </ul>

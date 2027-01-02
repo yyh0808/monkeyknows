@@ -1,0 +1,16 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "identifier": "did:web:citynetpay.com",
+    "displayName": "CityNetPay"
+  },
+  "entries": [
+    {
+      "identifier": "com.citynetpay/salary-calculator",
+      "displayName": "CityNetPay Global Salary & H-1B Offer Calculator",
+      "type": "application/mcp-server-card+json",
+      "url": "https://citynetpay.com/.well-known/mcp-server-card.json",
+      "description": "Deterministic 2026 after-tax salary, 30-city relocation savings, 20 job roles & Top 2,500 US DOL H-1B offer grader."
+    }
+  ]
+}

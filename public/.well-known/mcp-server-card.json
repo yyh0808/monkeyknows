@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "com.citynetpay/salary-calculator",
+  "title": "CityNetPay Global Salary & H-1B Offer Calculator",
+  "description": "Deterministic 2026 after-tax salary, 30-city relocation savings, 20 job role benchmarks, and Top 2,500 US DOL H-1B employer offer grading.",
+  "websiteUrl": "https://citynetpay.com/",
+  "version": "2.1.0",
+  "icons": [
+    {
+      "src": "https://citynetpay.com/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.citynetpay.com/mcp"
+    }
+  ],
+  "_meta": {
+    "com.pulsemcp/remotes": [
+      {
+        "url": "https://api.citynetpay.com/mcp",
+        "authentication": "open",
+        "cost": "free"
+      }
+    ]
+  }
+}
