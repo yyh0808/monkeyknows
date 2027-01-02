@@ -277,6 +277,22 @@ describe('Zero-KV Worker REST API & Remote MCP Server', () => {
     expect(sponsorsRest.status).toBe(200)
     expect((await sponsorsRest.json() as any).totalMatched).toBeGreaterThan(500)
 
+    // Weekly alert D1 subscription endpoint accepts real email & blocks disposable email
+    const subOk = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/alerts/subscribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://citynetpay.com', 'CF-IPCountry': 'US', 'CF-Connecting-IP': '198.51.100.77' },
+      body: JSON.stringify({ email: 'candidate@gmail.com', focus: 'uk-sponsors', sourcePage: '/pricing/' })
+    }), env)
+    expect(subOk.status).toBe(200)
+    expect((await subOk.json() as any).subscribed).toBe(true)
+
+    const subSpam = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/alerts/subscribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://citynetpay.com', 'CF-IPCountry': 'US', 'CF-Connecting-IP': '198.51.100.78' },
+      body: JSON.stringify({ email: 'spam@mailinator.com', focus: 'all' })
+    }), env)
+    expect(subSpam.status).toBe(400)
+
     const badVerify = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/checkout/verify?session_id=invalid'), env)
     expect(badVerify.status).toBe(400)
 

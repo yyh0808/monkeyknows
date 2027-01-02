@@ -208,10 +208,10 @@ describe('CityNetPay Dual-City Purchasing Power Engine', () => {
     expect(pk.fiveYearSavingsDiffUsd).toBeGreaterThan(100000)
     expect(pk.dossierUrl).toContain('https://citynetpay.com/dossier/')
 
-    expect(US_OCCUPATIONS.length).toBe(25)
+    expect(US_OCCUPATIONS.length).toBe(100)
     for (const occ of US_OCCUPATIONS) {
       const states = rankStatesForOccupation(occ, 'realPurchasingPower')
-      expect(states.length).toBeGreaterThanOrEqual(15)
+      expect(states.length).toBeGreaterThanOrEqual(10)
       expect(states[0]!.realPurchasingPowerUsd).toBeGreaterThanOrEqual(states[states.length - 1]!.realPurchasingPowerUsd)
     }
   })

@@ -3,6 +3,7 @@ import { US_OCCUPATIONS, US_OCCUPATIONS_META, rankStatesForOccupation } from '#s
 
 const siteUrl = 'https://citynetpay.com'
 const fmtUsd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
+const search = ref('')
 
 const cards = US_OCCUPATIONS.map(occ => {
   const ranked = rankStatesForOccupation(occ, 'realPurchasingPower')
@@ -10,13 +11,19 @@ const cards = US_OCCUPATIONS.map(occ => {
   return { occ, best }
 })
 
+const filteredCards = computed(() => {
+  const q = search.value.trim().toLowerCase()
+  if (!q) return cards
+  return cards.filter(c => c.occ.title.toLowerCase().includes(q) || c.occ.socCode.includes(q))
+})
+
 const totalFilings = US_OCCUPATIONS.reduce((acc, o) => acc + o.totalFilings, 0)
 
 useSeoMeta({
-  title: '2026 US Salaries by State: Top 25 DOL Occupations Ranked After Tax & Cost of Living',
-  description: `Official US DOL salary data (${totalFilings.toLocaleString('en-US')} certified filings) across 25 high-demand occupations and 35 US states—ranked by 2026 after-tax take-home pay and BEA real purchasing power.`,
-  ogTitle: '2026 US Salaries by State — After-Tax & Purchasing Power Rankings',
-  ogDescription: 'Compare Software Developers, Physicians, Financial Analysts, CIS Managers & 21 more US DOL occupations across all major US states.'
+  title: `2026 US Salaries by State: Top ${US_OCCUPATIONS.length} DOL Occupations Ranked After Tax & Cost of Living`,
+  description: `Official US DOL salary data (${totalFilings.toLocaleString('en-US')} certified filings) across ${US_OCCUPATIONS.length} high-demand US occupations (Software, Physicians, Lawyers, Finance, Engineering) and 35 US states—ranked by 2026 after-tax take-home pay and BEA real purchasing power.`,
+  ogTitle: `2026 US Salaries by State — Top ${US_OCCUPATIONS.length} After-Tax & Purchasing Power Rankings`,
+  ogDescription: 'Compare Software Developers, Physicians, Lawyers, Financial Managers, Engineers & 95 more US occupations across all major US states.'
 })
 
 useHead({
@@ -36,19 +43,25 @@ useHead({
       <p class="text-zinc-600 dark:text-zinc-400 max-w-3xl">
         Which US state actually lets you keep the most money in your occupation? We combine {{ totalFilings.toLocaleString('en-US') }} official US Department of Labor wage filings with 2026 federal + state income taxes and US BEA Regional Price Parities across 35 states.
       </p>
-      <div class="flex flex-wrap gap-3 pt-1">
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <input
+          v-model="search"
+          type="text"
+          :placeholder="`Filter ${US_OCCUPATIONS.length} occupations (e.g. Lawyer, Physician, Manager, Engineer)...`"
+          class="rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3.5 py-2 text-sm w-full sm:w-80"
+        >
         <NuxtLink to="/compare-offers/" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">
           Compare 2 Company Offers (Offer PK) →
         </NuxtLink>
-        <NuxtLink to="/companies/" class="px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 text-sm font-medium hover:border-emerald-500">
-          Browse Top 2,500 US Employers
+        <NuxtLink to="/sponsors/" class="px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 text-sm font-medium hover:border-emerald-500">
+          Export Sponsor CSV Lists
         </NuxtLink>
       </div>
     </header>
 
     <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       <NuxtLink
-        v-for="item in cards"
+        v-for="item in filteredCards"
         :key="item.occ.slug"
         :to="`/us-salaries/${item.occ.slug}/`"
         class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 hover:border-emerald-500 transition flex flex-col justify-between gap-4"

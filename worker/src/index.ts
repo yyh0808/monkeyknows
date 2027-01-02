@@ -10,6 +10,7 @@ import {
   handleRoleBenchmark,
   handleSearchSponsors
 } from './handlers/api'
+import { handleAlertSubscribe } from './handlers/alerts'
 import { handleCreateDossierCheckout, handleVerifyDossierCheckout } from './handlers/checkout'
 import { handleDownloadVerifiedCsv } from './handlers/exports'
 import { handleOpenApiSpec } from './handlers/openapi'
@@ -89,6 +90,10 @@ async function routeRequest(
     return handleDownloadVerifiedCsv(request, env)
   }
 
+  if (pathname === '/api/v1/alerts/subscribe' && method === 'POST') {
+    return handleAlertSubscribe(request, env)
+  }
+
   if (pathname === '/api/v1/checkout/dossier' && method === 'POST') {
     return handleCreateDossierCheckout(request, env)
   }
@@ -120,6 +125,7 @@ async function routeRequest(
         '/api/v1/compare-companies',
         '/api/v1/sponsors',
         '/api/v1/exports/csv',
+        '/api/v1/alerts/subscribe',
         '/api/v1/checkout/dossier',
         '/api/v1/checkout/verify',
         '/mcp',

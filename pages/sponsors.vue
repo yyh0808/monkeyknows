@@ -440,6 +440,9 @@ useHead({
       </div>
     </section>
 
+    <!-- Free Retention Capture for Unconverted Visitors -->
+    <CommonWeeklyAlertBox source-page="/sponsors/" :default-focus="dataset === 'uk' ? 'uk-sponsors' : 'us-h1b'" />
+
     <!-- UK City Quick Links -->
     <section class="space-y-3">
       <div class="flex items-center justify-between">

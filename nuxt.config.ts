@@ -17,7 +17,7 @@ const GUIDE_SLUGS = [
 ]
 
 function getPrerenderRoutes(): string[] {
-  const baseRoutes = ['/', '/about', '/methodology', '/privacy', '/terms', '/contact', '/guides', '/roles', '/companies', '/compare-offers', '/us-salaries', '/sponsors', '/uk-sponsors']
+  const baseRoutes = ['/', '/about', '/methodology', '/privacy', '/terms', '/contact', '/pricing', '/guides', '/roles', '/companies', '/compare-offers', '/us-salaries', '/sponsors', '/uk-sponsors', '/uk-sponsors/changes']
   const ukCities = ['london', 'manchester', 'birmingham', 'edinburgh', 'cambridge', 'oxford', 'bristol', 'leeds', 'glasgow', 'reading', 'milton-keynes', 'sheffield', 'liverpool', 'belfast', 'cardiff']
   for (const uc of ukCities) {
     baseRoutes.push(`/uk-sponsors/${uc}`)
@@ -225,6 +225,7 @@ export default defineNuxtConfig({
             '/terms/*',
             '/contact',
             '/contact/*',
+            '/pricing',
             '/city/*',
             '/guides',
             '/guides/*',

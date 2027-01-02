@@ -150,7 +150,19 @@ const companyEntries = [
     <priority>0.95</priority>
   </url>`,
   `  <url>
+    <loc>${SITE_URL}/pricing/</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>`,
+  `  <url>
     <loc>${SITE_URL}/uk-sponsors/</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>`,
+  `  <url>
+    <loc>${SITE_URL}/uk-sponsors/changes/</loc>
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>

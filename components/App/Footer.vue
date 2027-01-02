@@ -40,8 +40,10 @@ const localePath = useLocalePath()
             <li><NuxtLink to="/companies/" class="hover:text-emerald-600">Top 5,000 US H-1B Employers</NuxtLink></li>
             <li><NuxtLink to="/sponsors/" class="hover:text-emerald-600">Visa Sponsor CSV Builder</NuxtLink></li>
             <li><NuxtLink to="/uk-sponsors/" class="hover:text-emerald-600">UK Visa Sponsors (126k+)</NuxtLink></li>
+            <li><NuxtLink to="/uk-sponsors/changes/" class="hover:text-emerald-600">UK Risk Watchlist & Diffs</NuxtLink></li>
             <li><NuxtLink to="/compare-offers/" class="hover:text-emerald-600">Tech Offer PK Comparator</NuxtLink></li>
-            <li><NuxtLink to="/us-salaries/" class="hover:text-emerald-600">US Salaries by State (25)</NuxtLink></li>
+            <li><NuxtLink to="/us-salaries/" class="hover:text-emerald-600">US Salaries by State (100)</NuxtLink></li>
+            <li><NuxtLink to="/pricing/" class="hover:text-emerald-600 font-semibold text-emerald-700 dark:text-emerald-400">Pricing & Pro API</NuxtLink></li>
             <li><NuxtLink :to="localePath('/guides')" class="hover:text-emerald-600">2026 Relocation Guides</NuxtLink></li>
             <li><NuxtLink :to="localePath('/methodology')" class="hover:text-emerald-600">{{ $t('footer.methodology') }}</NuxtLink></li>
             <li><NuxtLink :to="localePath('/about')" class="hover:text-emerald-600">{{ $t('footer.about') }}</NuxtLink></li>
