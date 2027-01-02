@@ -1,7 +1,13 @@
 /**
  * CityNetPay Worker — Zero-KV Edge API & Remote MCP Server
  */
-import { handleCalculateTax, handleCompareCities, handleListCities } from './handlers/api'
+import {
+  handleCalculateTax,
+  handleCompanySalary,
+  handleCompareCities,
+  handleListCities,
+  handleRoleBenchmark
+} from './handlers/api'
 import { handleCreateDossierCheckout, handleVerifyDossierCheckout } from './handlers/checkout'
 import { handleOpenApiSpec } from './handlers/openapi'
 import { handleMcpRequest } from './mcp/server'
@@ -60,6 +66,14 @@ async function routeRequest(
     return handleCompareCities(request, env)
   }
 
+  if (pathname === '/api/v1/roles' && method === 'GET') {
+    return handleRoleBenchmark(request, env)
+  }
+
+  if (pathname === '/api/v1/companies' && method === 'GET') {
+    return handleCompanySalary(request, env)
+  }
+
   if (pathname === '/api/v1/checkout/dossier' && method === 'POST') {
     return handleCreateDossierCheckout(request, env)
   }
@@ -86,6 +100,8 @@ async function routeRequest(
         '/api/v1/cities',
         '/api/v1/tax',
         '/api/v1/compare',
+        '/api/v1/roles',
+        '/api/v1/companies',
         '/api/v1/checkout/dossier',
         '/api/v1/checkout/verify',
         '/mcp',

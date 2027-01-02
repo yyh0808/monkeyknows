@@ -413,7 +413,7 @@ export async function handleMcpRequest(request: Request, env: Env): Promise<Resp
   if (request.method === 'GET') {
     return Response.json({
       name: 'citynetpay-mcp',
-      version: '2.0.0',
+      version: '2.1.0',
       protocol: 'Model Context Protocol (Streamable HTTP JSON-RPC 2.0)',
       endpoint: '/mcp',
       tools: MCP_TOOLS.map(t => t.name),
@@ -436,7 +436,7 @@ export async function handleMcpRequest(request: Request, env: Env): Promise<Resp
       protocolVersion: '2025-03-26',
       serverInfo: {
         name: 'citynetpay-mcp',
-        version: '2.0.0'
+        version: '2.1.0'
       },
       capabilities: {
         tools: {}

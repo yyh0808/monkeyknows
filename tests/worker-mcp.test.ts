@@ -220,6 +220,29 @@ describe('Zero-KV Worker REST API & Remote MCP Server', () => {
     const spec = await openapiRes.json() as any
     expect(spec.openapi).toBe('3.1.0')
     expect(spec.paths['/api/v1/compare']).toBeDefined()
+    expect(spec.paths['/api/v1/roles']).toBeDefined()
+    expect(spec.paths['/api/v1/companies']).toBeDefined()
+
+    // OpenAPI schema field `grossAnnualLocal` works on POST /api/v1/tax
+    const taxRes = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/tax', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ citySlug: 'san-francisco', grossAnnualLocal: 165000 })
+    }), env)
+    expect(taxRes.status).toBe(200)
+    expect((await taxRes.json() as any).tax.netAnnual).toBeGreaterThan(100000)
+
+    // GET /api/v1/roles & GET /api/v1/companies work for ChatGPT Actions
+    const roleRest = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/roles?role_slug=software-engineer&level=p50'), env)
+    expect(roleRest.status).toBe(200)
+    expect((await roleRest.json() as any).rankings.length).toBe(10)
+
+    const compRest = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/companies?q=anthropic&offer_usd=260000'), env)
+    expect(compRest.status).toBe(200)
+    const compData = await compRest.json() as any
+    expect(compData.slug).toBe('anthropic')
+    expect(compData.offerGrade.fiveYearGapToP75Usd).toBeGreaterThan(0)
+    expect(compData.dossierUrl).toContain('https://citynetpay.com/dossier/')
   })
 
   it('Edge anti-fraud shield blocks sanctioned countries, bulletproof ASNs, disposable emails, bad origins, and burst card-testing', async () => {

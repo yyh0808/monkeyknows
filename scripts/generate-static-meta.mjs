@@ -160,31 +160,36 @@ totalUrls += companyEntries.length
 // 4. llms.txt
 const llmsTxt = `# CityNetPay
 
-> Deterministic after-tax salary, mandatory social security, and relocation purchasing power comparison across ${cities.length} global cities and 25 tax jurisdictions in 7 languages (2026 official tax tables).
+> Deterministic after-tax salary, mandatory social security, dual-city relocation purchasing power (30 global cities, 25 tax jurisdictions, 7 languages), 20 global job role benchmarks, and Top ${companies.length.toLocaleString('en-US')} US DOL H-1B/PERM employer salary bands with instant offer grading (2026 official tax tables & FY2024–FY2026 DOL data).
 
 ## Key Capabilities
 - Exact progressive income tax, state/municipal taxes, and social security caps (US 7 states incl. CA/NYC/TX/FL/WA/MA/IL, Canada ON/BC, UK £100k taper, Germany §32a, France IR+CSG, Ireland IT+USC+PRSI, Netherlands 30% ruling, Portugal IFICI 20%, Spain Beckham Law, Switzerland Zurich, UAE 0% tax, Singapore IRAS, Japan NTA incl. 10% resident tax lag, Korea NTS, Australia ATO, China STA, Hong Kong IRD 15% cap).
 - Official open cost-of-living baselines (World Bank ICP, OECD, Eurostat, US BEA) paired with live rent overrides.
 - Binary-search break-even equivalent gross salary calculation between any two supported cities.
+- 20 global tech & finance job roles benchmarked across all 30 cities (P25 / P50 / P75 / P90 = 600 role-city data points).
+- Top ${companies.length.toLocaleString('en-US')} US DOL OFLC FY2024–FY2026 H-1B & PERM employers (aggregated from 150,001 official employer filings) with 8-US-hub after-tax net savings comparison and interactive Offer Grader.
 
 ## AI Agent & API Endpoints
 - Remote MCP Server (Streamable HTTP JSON-RPC 2.0): ${API_URL}/mcp
 - MCP Discovery Manifest: ${SITE_URL}/.well-known/mcp.json
-- OpenAPI 3.1 Spec: ${API_URL}/openapi.json
-- MCP Tools: \`list_supported_cities\`, \`calculate_after_tax_salary\`, \`compare_city_offers\`, \`find_equivalent_salary\`, \`get_role_salary_benchmark\`, \`get_company_h1b_salary\`
+- OpenAPI 3.1 Spec (ChatGPT Actions): ${API_URL}/openapi.json
+- MCP Tools (6): \`list_supported_cities\`, \`calculate_after_tax_salary\`, \`compare_city_offers\`, \`find_equivalent_salary\`, \`get_role_salary_benchmark\`, \`get_company_h1b_salary\`
 - REST API Catalog: GET ${API_URL}/api/v1/cities
 - REST Tax Endpoint: POST ${API_URL}/api/v1/tax
 - REST Compare Endpoint: POST ${API_URL}/api/v1/compare
+- REST Role Benchmarks: GET ${API_URL}/api/v1/roles?role_slug=software-engineer&level=p50
+- REST US H-1B Employer & Offer Grader: GET ${API_URL}/api/v1/companies?q=anthropic&offer_usd=260000
 - Full Reference Index: ${SITE_URL}/llms-full.txt
 
-## Web Pages (7 Languages: en, ja, de, fr, es, ko, zh)
+## Web Pages (3,656 Indexed URLs across 7 Languages: en, ja, de, fr, es, ko, zh)
 - Home & Interactive Comparator: ${SITE_URL}/
+- Top 2,500 US H-1B Employers Directory: ${SITE_URL}/companies/
+- 20 Global Job Role Benchmarks: ${SITE_URL}/roles/
 - 2026 Relocation & Tax Guides: ${SITE_URL}/guides/
+- Printable Counter-Offer & Relocation PDF Dossier: ${SITE_URL}/dossier/
 - Methodology & Official Sources: ${SITE_URL}/methodology/
-- Example Comparison: ${SITE_URL}/compare/san-francisco-vs-tokyo/
-- Example Comparison: ${SITE_URL}/compare/london-vs-dubai/
-- Example Comparison: ${SITE_URL}/compare/new-york-vs-miami/
-- Example Comparison: ${SITE_URL}/compare/paris-vs-zurich/
+- Featured Employer Pages: ${SITE_URL}/company/openai-opco/ · ${SITE_URL}/company/anthropic/ · ${SITE_URL}/company/nvidia/ · ${SITE_URL}/company/google/ · ${SITE_URL}/company/stripe/
+- Example Comparisons: ${SITE_URL}/compare/san-francisco-vs-tokyo/ · ${SITE_URL}/compare/london-vs-dubai/ · ${SITE_URL}/compare/new-york-vs-miami/ · ${SITE_URL}/compare/paris-vs-zurich/
 `
 writeFileSync(resolve(process.cwd(), 'public/llms.txt'), llmsTxt, 'utf-8')
 

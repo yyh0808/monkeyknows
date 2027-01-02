@@ -10,9 +10,10 @@ export function handleOpenApiSpec(_request: Request, env: Env): Response {
   const spec = {
     openapi: '3.1.0',
     info: {
-      title: 'CityNetPay Global After-Tax Salary & Relocation Purchasing Power API',
-      version: '2.0.0',
-      description: 'Deterministic 2026 income tax, social security caps, and dual-city relocation purchasing power engine covering 30 global cities and 25 tax jurisdictions.',
+      title: 'CityNetPay Global After-Tax Salary, H-1B Offer Grader & Relocation API',
+      version: '2.1.0',
+      description:
+        'Deterministic 2026 income tax, social security caps, dual-city relocation purchasing power across 30 global cities and 25 tax jurisdictions, 20 global job role salary benchmarks (600 city-role points), and Top 2,500 US DOL FY2024–FY2026 H-1B/PERM employers with instant offer grading.',
       contact: {
         name: 'CityNetPay',
         url: siteUrl,
@@ -83,7 +84,64 @@ export function handleOpenApiSpec(_request: Request, env: Env): Response {
               }
             }
           },
-          responses: { '200': { description: 'Deterministic dual-city comparison and interactive visualUrl' } }
+          responses: { '200': { description: 'Deterministic dual-city comparison, visualUrl, and dossierUrl' } }
+        }
+      },
+      '/api/v1/roles': {
+        get: {
+          operationId: 'getRoleSalaryBenchmark',
+          summary: 'Rank 30 global cities by after-tax net savings for 20 tech & finance job roles (P25–P90)',
+          parameters: [
+            {
+              name: 'role_slug',
+              in: 'query',
+              required: false,
+              description: 'Role slug such as software-engineer, ai-ml-engineer, product-manager, data-scientist (omit to list all 20 roles)',
+              schema: { type: 'string' }
+            },
+            {
+              name: 'level',
+              in: 'query',
+              required: false,
+              schema: { type: 'string', enum: ['p25', 'p50', 'p75', 'p90'], default: 'p50' }
+            },
+            {
+              name: 'city_slug',
+              in: 'query',
+              required: false,
+              schema: { type: 'string' }
+            }
+          ],
+          responses: { '200': { description: 'Ranked after-tax salary benchmarks by city' } }
+        }
+      },
+      '/api/v1/companies': {
+        get: {
+          operationId: 'getCompanyH1bSalary',
+          summary: 'Look up official US DOL FY2024–FY2026 H-1B/PERM base salary bands across Top 2,500 US employers, grade a candidate offer, and compare 8 US office hubs after tax',
+          parameters: [
+            {
+              name: 'q',
+              in: 'query',
+              required: false,
+              description: 'Company slug or name keyword (e.g. openai, anthropic, stripe, databricks, google, nvidia, meta, apple; omit to list Top 25 employers)',
+              schema: { type: 'string' }
+            },
+            {
+              name: 'band',
+              in: 'query',
+              required: false,
+              schema: { type: 'string', enum: ['p25', 'median', 'p75'], default: 'median' }
+            },
+            {
+              name: 'offer_usd',
+              in: 'query',
+              required: false,
+              description: 'Optional annual base salary offer in USD to grade against official DOL P25/Median/P75 bands',
+              schema: { type: 'number' }
+            }
+          ],
+          responses: { '200': { description: 'Employer H-1B salary bands, offerGrade, 8-US-hub after-tax matrix, visualUrl, and dossierUrl' } }
         }
       }
     }
