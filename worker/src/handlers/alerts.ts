@@ -28,11 +28,14 @@ export async function handleAlertSubscribe(request: Request, env: Env): Promise<
     return Response.json({ error: 'Please enter a valid email address.' }, { status: 400 })
   }
 
-  // Reuse edge risk shield (disposable emails + rate-limit + sanctioned/datacenter protection)
-  const risk = await evaluateCheckoutRisk(request, env, { email })
+  // Reuse edge risk shield (disposable emails + datacenter/sanctions protection, separate from checkout burst bucket)
+  const risk = await evaluateCheckoutRisk(request, env, { email, bypassRateLimit: true })
   if (!risk.allowed) {
+    const cleanMsg = risk.reason?.includes('Disposable')
+      ? 'Please use a permanent personal or work email address (disposable emails are not supported).'
+      : (risk.reason || 'Subscription blocked by anti-spam policy.')
     return Response.json(
-      { error: risk.reason || 'Subscription blocked by anti-spam policy.' },
+      { error: cleanMsg },
       { status: risk.status || 400 }
     )
   }

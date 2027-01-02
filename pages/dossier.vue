@@ -215,12 +215,14 @@ const fromExpat = ref(route.query.fromExpat === '1' || fromCity.value.jurisdicti
 const toExpat = ref(route.query.toExpat === '1' || toCity.value.jurisdictionId === 'sg')
 
 const isPaid = ref(false)
-const paidTier = ref<'single' | 'pass30d' | 'agency'>('single')
+const paidTier = ref<'single' | 'pass30d' | 'api_pro' | 'agency'>('single')
+const activeSessionId = ref('')
 const isUnlimited = ref(false)
 const isWhiteLabel = ref(false)
 const passExpiresAt = ref<string | null>(null)
 const selectedTier = ref<'single' | 'pass30d' | 'agency'>('pass30d')
 const verifying = ref(false)
+const verifyRetryable = ref(false)
 const checkoutLoading = ref(false)
 const checkoutError = ref('')
 const acceptedUkWaiver = ref(false)
@@ -240,37 +242,46 @@ function trackEvent(eventName: string, params: Record<string, unknown>) {
   }
 }
 
-onMounted(async () => {
-  const querySessionId = typeof route.query.session_id === 'string' ? route.query.session_id : ''
-  const savedPassId = typeof window !== 'undefined' ? (window.localStorage.getItem('cnp_unlimited_session_id') || '') : ''
-  const sessionId = querySessionId || savedPassId
-  if (!sessionId) return
+async function verifySessionWithRetry(sessionId: string, isFreshRedirect: boolean) {
   verifying.value = true
+  verifyRetryable.value = false
+  checkoutError.value = ''
+  const attemptVerify = () => $fetch<{
+    paid: boolean
+    tier?: 'single' | 'pass30d' | 'api_pro' | 'agency'
+    unlimited?: boolean
+    whiteLabel?: boolean
+    expiresAt?: string | null
+    customerEmail?: string | null
+    params?: Record<string, string>
+  }>(`${config.public.workerApiUrl}/api/v1/checkout/verify`, {
+    query: { session_id: sessionId }
+  })
+
   try {
-    const res = await $fetch<{
-      paid: boolean
-      tier?: 'single' | 'pass30d' | 'agency'
-      unlimited?: boolean
-      whiteLabel?: boolean
-      expiresAt?: string | null
-      customerEmail?: string | null
-      params?: Record<string, string>
-    }>(`${config.public.workerApiUrl}/api/v1/checkout/verify`, {
-      query: { session_id: sessionId }
-    })
+    let res = await attemptVerify()
+    // Retry once after 2s on fresh Stripe redirect in case payment_status is still finalizing
+    if (!res.paid && isFreshRedirect) {
+      await new Promise(resolve => setTimeout(resolve, 2000))
+      res = await attemptVerify()
+    }
     if (res.paid) {
       isPaid.value = true
+      activeSessionId.value = sessionId
       paidTier.value = res.tier || 'single'
       isUnlimited.value = Boolean(res.unlimited)
       isWhiteLabel.value = Boolean(res.whiteLabel)
       passExpiresAt.value = res.expiresAt || null
       customerEmail.value = res.customerEmail || null
 
-      if (res.unlimited && typeof window !== 'undefined') {
-        window.localStorage.setItem('cnp_unlimited_session_id', sessionId)
+      if (typeof window !== 'undefined') {
+        if (res.unlimited) {
+          window.localStorage.setItem('cnp_unlimited_session_id', sessionId)
+        } else {
+          window.localStorage.setItem('cnp_last_dossier_session_id', sessionId)
+        }
       }
-      // Only overwrite route query city/salary inputs when arriving directly from a fresh Stripe checkout redirect
-      if (querySessionId) {
+      if (isFreshRedirect) {
         if (res.params?.fromCitySlug) fromSlug.value = res.params.fromCitySlug
         if (res.params?.toCitySlug) toSlug.value = res.params.toCitySlug
         if (res.params?.fromGross) fromSalary.value = Number(res.params.fromGross)
@@ -283,10 +294,8 @@ onMounted(async () => {
         }
         fromExpat.value = res.params?.fromExpat === '1'
         toExpat.value = res.params?.toExpat === '1'
-      }
 
-      const purchaseValue = paidTier.value === 'agency' ? 49 : paidTier.value === 'pass30d' ? 19.9 : 9.9
-      if (querySessionId) {
+        const purchaseValue = paidTier.value === 'agency' ? 49 : paidTier.value === 'api_pro' ? 29 : paidTier.value === 'pass30d' ? 19.9 : 9.9
         trackEvent('purchase', {
           transaction_id: sessionId,
           value: purchaseValue,
@@ -294,16 +303,34 @@ onMounted(async () => {
           item_name: `${paidTier.value}:${fromSlug.value}-vs-${toSlug.value}`
         })
       }
-    } else if (!querySessionId && savedPassId && typeof window !== 'undefined') {
-      window.localStorage.removeItem('cnp_unlimited_session_id')
+    } else if (!isFreshRedirect && typeof window !== 'undefined') {
+      if (window.localStorage.getItem('cnp_unlimited_session_id') === sessionId) {
+        window.localStorage.removeItem('cnp_unlimited_session_id')
+      }
+      if (window.localStorage.getItem('cnp_last_dossier_session_id') === sessionId) {
+        window.localStorage.removeItem('cnp_last_dossier_session_id')
+      }
+    } else if (isFreshRedirect) {
+      verifyRetryable.value = true
+      checkoutError.value = 'Payment is still finalizing with Stripe. Click "Retry Verification" below or contact contact@citynetpay.com with your receipt.'
     }
   } catch {
-    if (querySessionId) {
-      checkoutError.value = 'Could not verify payment session. Please refresh or contact contact@citynetpay.com.'
+    if (isFreshRedirect) {
+      verifyRetryable.value = true
+      checkoutError.value = 'Network hiccup while verifying payment session. Click "Retry Verification" or contact contact@citynetpay.com.'
     }
   } finally {
     verifying.value = false
   }
+}
+
+onMounted(async () => {
+  const querySessionId = typeof route.query.session_id === 'string' ? route.query.session_id : ''
+  const savedUnlimitedId = typeof window !== 'undefined' ? (window.localStorage.getItem('cnp_unlimited_session_id') || '') : ''
+  const savedSingleId = typeof window !== 'undefined' ? (window.localStorage.getItem('cnp_last_dossier_session_id') || '') : ''
+  const sessionId = querySessionId || savedUnlimitedId || savedSingleId
+  if (!sessionId) return
+  await verifySessionWithRetry(sessionId, Boolean(querySessionId))
 })
 
 const result = computed(() =>
@@ -407,9 +434,14 @@ const wealthHorizonRows = computed(() => {
 })
 
 async function startStripeCheckout(tierOverride?: 'single' | 'pass30d' | 'agency') {
-  const tier = tierOverride || selectedTier.value
+  const tier: 'single' | 'pass30d' | 'agency' = (typeof tierOverride === 'string' && ['single', 'pass30d', 'agency'].includes(tierOverride))
+    ? tierOverride
+    : selectedTier.value
   if (tier !== 'agency' && !acceptedUkWaiver.value) {
     waiverWarning.value = true
+    if (typeof document !== 'undefined') {
+      document.getElementById('dossier-consent-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
     return
   }
   waiverWarning.value = false
@@ -486,7 +518,7 @@ function printPdf() {
           color="emerald"
           :loading="checkoutLoading"
           icon="i-heroicons-lock-open"
-          @click="startStripeCheckout"
+          @click="startStripeCheckout('single')"
         >
           {{ tCopy.unlockCta }}
         </UButton>
@@ -528,8 +560,16 @@ function printPdf() {
       </div>
     </div>
 
-    <div v-if="checkoutError" class="rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-950/30 p-4 text-sm text-rose-700 dark:text-rose-300 print:hidden">
-      {{ checkoutError }}
+    <div v-if="checkoutError" class="rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-950/30 p-4 text-sm text-rose-700 dark:text-rose-300 flex flex-wrap items-center justify-between gap-3 print:hidden">
+      <span>{{ checkoutError }}</span>
+      <UButton
+        v-if="verifyRetryable && typeof route.query.session_id === 'string'"
+        color="rose"
+        size="xs"
+        @click="verifySessionWithRetry(String(route.query.session_id), true)"
+      >
+        Retry Verification
+      </UButton>
     </div>
 
     <div v-if="stripeNotReadyNotice" class="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 p-4 text-sm text-amber-900 dark:text-amber-200 print:hidden">
@@ -602,6 +642,7 @@ function printPdf() {
 
         <!-- Mandatory UK Consumer Contracts Regulations 2013 (Reg. 37) Digital Delivery Consent -->
         <div
+          id="dossier-consent-box"
           class="rounded-xl border p-3.5 text-xs leading-relaxed transition-colors"
           :class="waiverWarning ? 'border-rose-400 bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-200' : 'border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/80 text-zinc-600 dark:text-zinc-400'"
         >
@@ -697,7 +738,7 @@ function printPdf() {
           </div>
         </div>
         <div class="absolute inset-0 bg-gradient-to-t from-white via-white/40 to-transparent dark:from-zinc-900 dark:via-zinc-900/40 flex items-end justify-center pb-6">
-          <UButton color="emerald" :loading="checkoutLoading" icon="i-heroicons-lock-open" @click="startStripeCheckout">
+          <UButton color="emerald" :loading="checkoutLoading" icon="i-heroicons-lock-open" @click="startStripeCheckout('single')">
             {{ tCopy.payCta }}
           </UButton>
         </div>

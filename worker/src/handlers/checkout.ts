@@ -8,6 +8,8 @@
  * Protected by Zero-KV Edge Risk Blacklist Shield (Geo/Sanctions/ASN/Rate-Limit/AVS/Non-Refundable Notice).
  */
 import { getCityBySlug } from '../../../shared/engine/compare'
+import { filterUsSponsors } from '../../../shared/engine/companies'
+import { filterUkSponsors } from '../../../shared/engine/uk-sponsors'
 import { evaluateCheckoutRisk } from '../middleware/risk'
 import type { Env } from '../types'
 
@@ -82,6 +84,19 @@ export async function handleCreateDossierCheckout(request: Request, env: Env): P
     const gbmOnly = body.gbmOnly ? '1' : '0'
     const premiumOnly = body.premiumOnly ? '1' : '0'
     const q = String(body.q || '').trim().slice(0, 64)
+
+    // Guard: prevent anyone from ever paying $19.90 for a 0-row empty CSV!
+    if (tier === 'csv_export') {
+      const matched = dataset === 'uk'
+        ? filterUkSponsors({ citySlug: city, gbmOnly: gbmOnly === '1', premiumOnly: premiumOnly === '1', minScore, q }).length
+        : filterUsSponsors({ state, minSalary, permOnly: permOnly === '1', minScore, q }).length
+      if (matched === 0) {
+        return Response.json(
+          { error: 'No matching employers', message: '0 employers match your current filter. Broaden your filters before purchasing a CSV export.' },
+          { status: 400 }
+        )
+      }
+    }
 
     const backParams = new URLSearchParams({
       dataset,
@@ -346,7 +361,8 @@ export async function handleVerifyDossierCheckout(request: Request, env: Env): P
   const createdSec = session.created || Math.floor(Date.now() / 1000)
   const expiresAtSec = tier === 'pass30d' ? createdSec + PASS_30D_SECONDS : null
   const isExpired = expiresAtSec !== null && Math.floor(Date.now() / 1000) > expiresAtSec
-  const paid = session.payment_status === 'paid' && !isExpired
+  const statusPaid = session.payment_status === 'paid' || session.payment_status === 'no_payment_required'
+  const paid = statusPaid && !isExpired
 
   return Response.json({
     paid,

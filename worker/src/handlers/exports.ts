@@ -42,7 +42,7 @@ export async function handleDownloadVerifiedCsv(request: Request, env: Env): Pro
     metadata?: Record<string, string>
   }
 
-  if (session.payment_status !== 'paid') {
+  if (session.payment_status !== 'paid' && session.payment_status !== 'no_payment_required') {
     return Response.json(
       { error: 'Payment not completed. Complete Stripe checkout to unlock CSV export.' },
       { status: 402 }

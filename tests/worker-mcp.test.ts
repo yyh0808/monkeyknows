@@ -261,6 +261,14 @@ describe('Zero-KV Worker REST API & Remote MCP Server', () => {
     expect(csvCheckoutRes.status).toBe(200)
     expect((await csvCheckoutRes.json() as any).priceUsd).toBe(19.9)
 
+    // Guard: 0-row CSV checkout must be rejected BEFORE charging customer $19.90
+    const emptyCsvRes = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/checkout/dossier', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tier: 'csv_export', dataset: 'us', q: 'nonexistent-company-xyz-99999' })
+    }), env)
+    expect(emptyCsvRes.status).toBe(400)
+
     const apiProRes = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/checkout/dossier', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

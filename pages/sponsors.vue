@@ -29,6 +29,8 @@ const verifiedSession = ref<{
   customerEmail?: string | null
 } | null>(null)
 const verifyingSession = ref(false)
+const verifyError = ref('')
+const verifyRetryable = ref(false)
 
 const usStates = ['ALL', 'CA', 'TX', 'WA', 'NY', 'NJ', 'IL', 'MA', 'VA', 'GA', 'NC', 'PA', 'FL', 'MI', 'OH', 'CO', 'AZ', 'MD', 'MN', 'CT', 'OR']
 
@@ -87,8 +89,15 @@ function trackEvent(eventName: string, params: Record<string, unknown>) {
 
 async function startStripeExportCheckout(tier: 'csv_export' | 'api_pro') {
   checkoutError.value = ''
+  if (tier === 'csv_export' && matchedCount.value === 0) {
+    checkoutError.value = '0 employers match your current filters. Broaden your filters above before exporting CSV.'
+    return
+  }
   if (!ukWaiverAccepted.value) {
-    checkoutError.value = 'Please tick the UK digital content delivery consent box below before proceeding to checkout.'
+    checkoutError.value = 'Please tick the UK digital content delivery consent box above before proceeding to checkout.'
+    if (typeof document !== 'undefined') {
+      document.getElementById('sponsors-consent-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
     return
   }
   checkoutLoading.value = tier
@@ -128,25 +137,45 @@ async function startStripeExportCheckout(tier: 'csv_export' | 'api_pro') {
   }
 }
 
-onMounted(async () => {
-  const sid = String(route.query.session_id || '').trim()
-  if (sid && /^cs_(test|live)_[a-zA-Z0-9]+$/.test(sid)) {
-    verifyingSession.value = true
-    try {
-      const res = await fetch(`${apiUrl}/api/v1/checkout/verify?session_id=${encodeURIComponent(sid)}`)
-      const data = await res.json() as any
-      if (data?.paid && data?.csvDownloadable) {
-        verifiedSession.value = {
-          paid: true,
-          tier: data.tier || 'csv_export',
-          sessionId: sid,
-          unlimited: Boolean(data.unlimited),
-          csvDownloadable: true,
-          customerEmail: data.customerEmail
+async function verifySponsorSession(sid: string, isFreshRedirect: boolean) {
+  verifyingSession.value = true
+  verifyError.value = ''
+  verifyRetryable.value = false
+  const fetchVerify = async () => {
+    const res = await fetch(`${apiUrl}/api/v1/checkout/verify?session_id=${encodeURIComponent(sid)}`)
+    return await res.json() as any
+  }
+  try {
+    let data = await fetchVerify()
+    if (!data?.paid && isFreshRedirect) {
+      await new Promise(resolve => setTimeout(resolve, 2000))
+      data = await fetchVerify()
+    }
+    if (data?.paid && data?.csvDownloadable) {
+      verifiedSession.value = {
+        paid: true,
+        tier: data.tier || 'csv_export',
+        sessionId: sid,
+        unlimited: Boolean(data.unlimited),
+        csvDownloadable: true,
+        customerEmail: data.customerEmail
+      }
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem('cnp_csv_session_id', sid)
+        if (data.unlimited) {
+          window.localStorage.setItem('cnp_unlimited_session_id', sid)
         }
-        if (data.params?.dataset === 'uk' || data.params?.dataset === 'us') {
-          dataset.value = data.params.dataset
-        }
+      }
+      // Restore exact paid filter criteria on fresh redirect so UI table matches downloaded CSV 1:1
+      if (isFreshRedirect && data.params) {
+        if (data.params.dataset === 'uk' || data.params.dataset === 'us') dataset.value = data.params.dataset
+        if (data.params.state) state.value = data.params.state
+        if (data.params.city) city.value = data.params.city
+        if (data.params.minSalary !== undefined) minSalary.value = Number(data.params.minSalary) || 0
+        if (data.params.minScore !== undefined) minScore.value = Number(data.params.minScore) || 0
+        permOnly.value = data.params.permOnly === '1'
+        gbmOnly.value = data.params.gbmOnly === '1'
+        if (data.params.q !== undefined) q.value = data.params.q
         trackEvent('purchase', {
           transaction_id: sid,
           currency: 'USD',
@@ -154,9 +183,29 @@ onMounted(async () => {
           tier: data.tier || 'csv_export'
         })
       }
-    } finally {
-      verifyingSession.value = false
+    } else if (!isFreshRedirect && typeof window !== 'undefined') {
+      if (window.localStorage.getItem('cnp_csv_session_id') === sid) window.localStorage.removeItem('cnp_csv_session_id')
+    } else if (isFreshRedirect) {
+      verifyRetryable.value = true
+      verifyError.value = 'Stripe payment is still finalizing. Click Retry Verification or contact contact@citynetpay.com with your receipt.'
     }
+  } catch {
+    if (isFreshRedirect) {
+      verifyRetryable.value = true
+      verifyError.value = 'Network hiccup while verifying Stripe payment. Click Retry Verification or contact contact@citynetpay.com.'
+    }
+  } finally {
+    verifyingSession.value = false
+  }
+}
+
+onMounted(async () => {
+  const querySid = String(route.query.session_id || '').trim()
+  const savedUnlimited = typeof window !== 'undefined' ? (window.localStorage.getItem('cnp_unlimited_session_id') || '') : ''
+  const savedCsv = typeof window !== 'undefined' ? (window.localStorage.getItem('cnp_csv_session_id') || '') : ''
+  const sid = querySid || savedUnlimited || savedCsv
+  if (sid && /^cs_(test|live)_[a-zA-Z0-9]+$/.test(sid)) {
+    await verifySponsorSession(sid, Boolean(querySid))
   }
 })
 
@@ -213,6 +262,18 @@ useHead({
 
     <div v-if="verifyingSession" class="text-sm text-emerald-600 font-mono">
       Verifying Stripe checkout session...
+    </div>
+
+    <div v-if="verifyError" class="rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-950/30 p-4 text-sm text-rose-700 dark:text-rose-300 flex flex-wrap items-center justify-between gap-3">
+      <span>{{ verifyError }}</span>
+      <button
+        v-if="verifyRetryable && route.query.session_id"
+        type="button"
+        class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold"
+        @click="verifySponsorSession(String(route.query.session_id), true)"
+      >
+        Retry Verification
+      </button>
     </div>
 
     <!-- Dataset Switcher + Filters -->
@@ -400,7 +461,7 @@ useHead({
             </ul>
           </div>
 
-          <div class="space-y-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 p-5">
+          <div id="sponsors-consent-box" class="space-y-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 p-5">
             <label class="flex items-start gap-2.5 text-xs text-zinc-600 dark:text-zinc-400 cursor-pointer">
               <input v-model="ukWaiverAccepted" type="checkbox" class="mt-0.5 rounded border-zinc-400 text-emerald-600">
               <span>
@@ -417,11 +478,11 @@ useHead({
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <button
                 type="button"
-                :disabled="checkoutLoading !== null"
-                class="w-full px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold text-sm shadow-sm transition"
+                :disabled="checkoutLoading !== null || matchedCount === 0"
+                class="w-full px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm transition"
                 @click="startStripeExportCheckout('csv_export')"
               >
-                {{ checkoutLoading === 'csv_export' ? 'Opening Stripe...' : 'Download CSV — $19.90' }}
+                {{ checkoutLoading === 'csv_export' ? 'Opening Stripe...' : matchedCount === 0 ? '0 Matches — Broaden Filters' : 'Download CSV — $19.90' }}
               </button>
               <button
                 type="button"
