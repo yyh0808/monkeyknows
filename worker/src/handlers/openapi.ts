@@ -10,8 +10,8 @@ export function handleOpenApiSpec(_request: Request, env: Env): Response {
   const spec = {
     openapi: '3.1.0',
     info: {
-      title: 'CityNetPay Global After-Tax Salary, H-1B Offer Grader & Relocation API',
-      version: '2.1.0',
+      title: 'CityNetPay Global After-Tax Salary, H-1B Offer PK & Relocation API',
+      version: '2.2.0',
       description:
         'Deterministic 2026 income tax, social security caps, dual-city relocation purchasing power across 30 global cities and 25 tax jurisdictions, 20 global job role salary benchmarks (600 city-role points), and Top 2,500 US DOL FY2024–FY2026 H-1B/PERM employers with instant offer grading.',
       contact: {
@@ -142,6 +142,23 @@ export function handleOpenApiSpec(_request: Request, env: Env): Response {
             }
           ],
           responses: { '200': { description: 'Employer H-1B salary bands, offerGrade, 8-US-hub after-tax matrix, visualUrl, and dossierUrl' } }
+        }
+      },
+      '/api/v1/compare-companies': {
+        get: {
+          operationId: 'compareCompanyOffers',
+          summary: 'Compare two US employer offers head-to-head across Top 2,500 DOL H-1B employers with 2026 taxes, 5-year wealth gap, DOL leverage, and Negotiation PDF Dossier link',
+          parameters: [
+            { name: 'company_a', in: 'query', required: true, schema: { type: 'string' }, description: 'First employer slug or name (e.g. openai, google)' },
+            { name: 'company_b', in: 'query', required: true, schema: { type: 'string' }, description: 'Second employer slug or name (e.g. anthropic, nvidia)' },
+            { name: 'city_a', in: 'query', required: false, schema: { type: 'string' } },
+            { name: 'city_b', in: 'query', required: false, schema: { type: 'string' } },
+            { name: 'offer_a', in: 'query', required: false, schema: { type: 'number' } },
+            { name: 'offer_b', in: 'query', required: false, schema: { type: 'number' } },
+            { name: 'equity_a', in: 'query', required: false, schema: { type: 'number' } },
+            { name: 'equity_b', in: 'query', required: false, schema: { type: 'number' } }
+          ],
+          responses: { '200': { description: 'Head-to-head after-tax company offer comparison with visualUrl and dossierUrl' } }
         }
       }
     }

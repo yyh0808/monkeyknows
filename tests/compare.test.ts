@@ -16,6 +16,8 @@ import {
 import { RELOCATION_GUIDES } from '#shared/data/guides'
 import { ROLES, getFxVolatilityMetric, rankCitiesForRole } from '#shared/engine/roles'
 import { COMPANIES, getCompanyBySlug, simulateCompanyAcrossUsHubs } from '#shared/engine/companies'
+import { MARQUEE_COMPANY_PAIRS, compareCompanyOffers, parseCompanyPairSlug } from '#shared/engine/company-compare'
+import { US_OCCUPATIONS, rankStatesForOccupation } from '#shared/engine/us-occupations'
 
 describe('CityNetPay Dual-City Purchasing Power Engine', () => {
   it('contains 30 verified global cities and 100 P0 city pairs', () => {
@@ -178,5 +180,27 @@ describe('CityNetPay Dual-City Purchasing Power Engine', () => {
     const hubs = simulateCompanyAcrossUsHubs(google!, 'median')
     expect(hubs.length).toBe(8)
     expect(hubs[0]!.monthlySavingsUsd).toBeGreaterThan(hubs[7]!.monthlySavingsUsd)
+  })
+
+  it('40 marquee Company-vs-Company Offer PK pairs and 25 US DOL occupations-by-state compute cleanly', () => {
+    expect(MARQUEE_COMPANY_PAIRS.length).toBe(40)
+    for (const pair of MARQUEE_COMPANY_PAIRS) {
+      const parsed = parseCompanyPairSlug(`${pair.a}-vs-${pair.b}`)
+      expect(parsed, `Missing marquee pair ${pair.a}-vs-${pair.b}`).not.toBeNull()
+    }
+    const pk = compareCompanyOffers(
+      { companyQuery: 'openai-opco', citySlug: 'san-francisco', baseUsd: 255000 },
+      { companyQuery: 'anthropic', citySlug: 'austin', baseUsd: 260000 }
+    )
+    expect(pk.winner).toBe('b')
+    expect(pk.fiveYearSavingsDiffUsd).toBeGreaterThan(100000)
+    expect(pk.dossierUrl).toContain('https://citynetpay.com/dossier/')
+
+    expect(US_OCCUPATIONS.length).toBe(25)
+    for (const occ of US_OCCUPATIONS) {
+      const states = rankStatesForOccupation(occ, 'realPurchasingPower')
+      expect(states.length).toBeGreaterThanOrEqual(15)
+      expect(states[0]!.realPurchasingPowerUsd).toBeGreaterThanOrEqual(states[states.length - 1]!.realPurchasingPowerUsd)
+    }
   })
 })

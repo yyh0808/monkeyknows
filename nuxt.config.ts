@@ -17,7 +17,26 @@ const GUIDE_SLUGS = [
 ]
 
 function getPrerenderRoutes(): string[] {
-  const baseRoutes = ['/', '/about', '/methodology', '/privacy', '/terms', '/contact', '/guides', '/roles', '/companies']
+  const baseRoutes = ['/', '/about', '/methodology', '/privacy', '/terms', '/contact', '/guides', '/roles', '/companies', '/compare-offers', '/us-salaries']
+  const marqueePairs = [
+    ['openai-opco', 'anthropic'], ['openai-opco', 'google'], ['anthropic', 'google'],
+    ['openai-opco', 'meta-platforms'], ['anthropic', 'meta-platforms'], ['openai-opco', 'nvidia'],
+    ['anthropic', 'nvidia'], ['openai-opco', 'databricks'], ['databricks', 'snowflake'],
+    ['nvidia', 'databricks'], ['google', 'meta-platforms'], ['google', 'apple'],
+    ['google', 'microsoft'], ['google', 'amazon-com-services'], ['google', 'nvidia'],
+    ['meta-platforms', 'apple'], ['meta-platforms', 'nvidia'], ['meta-platforms', 'amazon-com-services'],
+    ['meta-platforms', 'netflix'], ['apple', 'nvidia'], ['apple', 'microsoft'],
+    ['microsoft', 'amazon-com-services'], ['amazon-com-services', 'nvidia'], ['amazon-com-services', 'netflix'],
+    ['netflix', 'google'], ['netflix', 'apple'], ['salesforce', 'google'],
+    ['tesla', 'nvidia'], ['tiktok', 'meta-platforms'], ['uber-technologies', 'doordash'],
+    ['stripe', 'coinbase'], ['stripe', 'block'], ['stripe', 'google'],
+    ['stripe', 'databricks'], ['figma', 'stripe'], ['figma', 'airbnb'],
+    ['palantir-technologies', 'google'], ['palantir-technologies', 'openai-opco'],
+    ['jpmorgan-chase', 'goldman-sachs-and'], ['citadel-securities-americas-services', 'openai-opco']
+  ]
+  for (const [a, b] of marqueePairs) {
+    baseRoutes.push(`/company-vs/${a}-vs-${b}`)
+  }
   for (const g of GUIDE_SLUGS) {
     baseRoutes.push(`/guides/${g}`)
   }
@@ -34,6 +53,13 @@ function getPrerenderRoutes(): string[] {
     const citiesPath = resolve(process.cwd(), 'shared/data/cities.json')
     const rolesPath = resolve(process.cwd(), 'shared/data/role-benchmarks.json')
     const companiesPath = resolve(process.cwd(), 'shared/data/company-salaries.json')
+    const occupationsPath = resolve(process.cwd(), 'shared/data/us-occupations.json')
+    if (existsSync(occupationsPath)) {
+      const occDoc = JSON.parse(readFileSync(occupationsPath, 'utf-8')) as { occupations: Array<{ slug: string }> }
+      for (const o of occDoc.occupations || []) {
+        if (o.slug) baseRoutes.push(`/us-salaries/${o.slug}`)
+      }
+    }
     if (existsSync(companiesPath)) {
       const compDoc = JSON.parse(readFileSync(companiesPath, 'utf-8')) as { companies: Array<string[] | { slug: string }> }
       // Prerender Top 100 marquee brands statically; remaining 2,400 companies render via CDN-cached edge SSR (s-maxage=86400, 0 KV!)
@@ -201,6 +227,9 @@ export default defineNuxtConfig({
             '/roles',
             '/role/*',
             '/companies',
+            '/compare-offers',
+            '/us-salaries',
+            '/us-salaries/*',
             '/ja',
             '/ja/about',
             '/ja/methodology',
@@ -266,6 +295,7 @@ export default defineNuxtConfig({
     '/terms': { prerender: true },
     '/contact': { prerender: true },
     '/company/**': { headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' } },
+    '/company-vs/**': { headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' } },
     '/api/**': { cors: true }
   },
   compatibilityDate: '2025-07-15',

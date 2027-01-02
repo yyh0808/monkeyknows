@@ -65,7 +65,8 @@ describe('Zero-KV Worker REST API & Remote MCP Server', () => {
       'compare_city_offers',
       'find_equivalent_salary',
       'get_role_salary_benchmark',
-      'get_company_h1b_salary'
+      'get_company_h1b_salary',
+      'compare_company_offers'
     ])
 
     // 3. tools/call -> compare_city_offers
@@ -177,6 +178,26 @@ describe('Zero-KV Worker REST API & Remote MCP Server', () => {
     expect(compJson.result.structuredContent.visualUrl).toContain('https://citynetpay.com/company/anthropic/')
     expect(compJson.result.structuredContent.dossierUrl).toContain('https://citynetpay.com/dossier/')
     expect(compJson.result.structuredContent.offerGrade.fiveYearGapToP75Usd).toBeGreaterThan(0)
+
+    // 8. Company-vs-Company Offer PK tool (#7)
+    const pkRes = await worker.fetch(new Request('https://api.citynetpay.com/mcp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 8,
+        method: 'tools/call',
+        params: {
+          name: 'compare_company_offers',
+          arguments: { company_a: 'openai', company_b: 'anthropic', city_a: 'san-francisco', city_b: 'austin', base_a_usd: 255000, base_b_usd: 260000 }
+        }
+      })
+    }), env)
+    const pkJson = await pkRes.json() as any
+    expect(pkJson.result.isError).toBeUndefined()
+    expect(pkJson.result.structuredContent.visualUrl).toContain('https://citynetpay.com/company-vs/openai-opco-vs-anthropic/')
+    expect(pkJson.result.structuredContent.dossierUrl).toContain('https://citynetpay.com/dossier/')
+    expect(pkJson.result.structuredContent.winner).toBe('b')
   })
 
   it('Stripe Dossier checkout handles unconfigured key gracefully and validates session_id format', async () => {
@@ -243,6 +264,13 @@ describe('Zero-KV Worker REST API & Remote MCP Server', () => {
     expect(compData.slug).toBe('anthropic')
     expect(compData.offerGrade.fiveYearGapToP75Usd).toBeGreaterThan(0)
     expect(compData.dossierUrl).toContain('https://citynetpay.com/dossier/')
+
+    const pkRest = await worker.fetch(new Request('https://api.citynetpay.com/api/v1/compare-companies?company_a=google&company_b=nvidia&city_a=san-francisco&city_b=austin'), env)
+    expect(pkRest.status).toBe(200)
+    const pkData = await pkRest.json() as any
+    expect(pkData.sideA.company.slug).toBe('google')
+    expect(pkData.sideB.company.slug).toBe('nvidia')
+    expect(pkData.dossierUrl).toContain('https://citynetpay.com/dossier/')
   })
 
   it('Edge anti-fraud shield blocks sanctioned countries, bulletproof ASNs, disposable emails, bad origins, and burst card-testing', async () => {

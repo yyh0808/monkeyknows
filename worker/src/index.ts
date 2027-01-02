@@ -5,6 +5,7 @@ import {
   handleCalculateTax,
   handleCompanySalary,
   handleCompareCities,
+  handleCompareCompanyOffers,
   handleListCities,
   handleRoleBenchmark
 } from './handlers/api'
@@ -74,6 +75,10 @@ async function routeRequest(
     return handleCompanySalary(request, env)
   }
 
+  if (pathname === '/api/v1/compare-companies' && method === 'GET') {
+    return handleCompareCompanyOffers(request, env)
+  }
+
   if (pathname === '/api/v1/checkout/dossier' && method === 'POST') {
     return handleCreateDossierCheckout(request, env)
   }
@@ -102,6 +107,7 @@ async function routeRequest(
         '/api/v1/compare',
         '/api/v1/roles',
         '/api/v1/companies',
+        '/api/v1/compare-companies',
         '/api/v1/checkout/dossier',
         '/api/v1/checkout/verify',
         '/mcp',

@@ -12,6 +12,7 @@ import {
 } from '../../../shared/engine/compare'
 import { ROLES, getRoleBySlug, rankCitiesForRole, type SeniorityLevel } from '../../../shared/engine/roles'
 import { COMPANIES, getCompanyBySlug, simulateCompanyAcrossUsHubs, type SalaryBandKey } from '../../../shared/engine/companies'
+import { compareCompanyOffers } from '../../../shared/engine/company-compare'
 import { calculateTax } from '../../../shared/tax/registry'
 import type { FilingStatus } from '../../../shared/types/tax'
 import type { HouseholdType, HousingType } from '../../../shared/types/compare'
@@ -133,6 +134,25 @@ const MCP_TOOLS = [
           type: 'number',
           description: 'Optional annual base salary offer in USD to grade against official DOL P25 / Median / P75 bands'
         }
+      }
+    }
+  },
+  {
+    name: 'compare_company_offers',
+    description:
+      'Compare two US employer job offers head-to-head across any of the Top 2,500 US DOL H-1B employers (e.g. OpenAI vs Anthropic, Google vs NVIDIA, Stripe vs Databricks), computing exact 2026 federal + state taxes, office-hub cost of living, 5-year net savings difference, DOL percentile leverage, and pre-filled Negotiation PDF Dossier link.',
+    inputSchema: {
+      type: 'object',
+      required: ['company_a', 'company_b'],
+      properties: {
+        company_a: { type: 'string', description: 'First employer slug or keyword (e.g. openai, google, stripe)' },
+        company_b: { type: 'string', description: 'Second employer slug or keyword (e.g. anthropic, nvidia, databricks)' },
+        city_a: { type: 'string', description: 'Optional US office hub for company A (san-francisco, new-york, seattle, austin, miami, boston, chicago, los-angeles)' },
+        city_b: { type: 'string', description: 'Optional US office hub for company B' },
+        base_a_usd: { type: 'number', description: 'Optional annual base offer USD at company A (defaults to official DOL median)' },
+        base_b_usd: { type: 'number', description: 'Optional annual base offer USD at company B (defaults to official DOL median)' },
+        equity_a_usd: { type: 'number', description: 'Optional annual RSU/bonus USD at company A' },
+        equity_b_usd: { type: 'number', description: 'Optional annual RSU/bonus USD at company B' }
       }
     }
   }
@@ -406,6 +426,30 @@ function executeTool(name: string, args: Record<string, unknown>, siteUrl: strin
     }
   }
 
+  if (name === 'compare_company_offers') {
+    const parseOptNum = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : undefined)
+    const res = compareCompanyOffers(
+      {
+        companyQuery: String(args.company_a || ''),
+        citySlug: args.city_a ? String(args.city_a).toLowerCase() : undefined,
+        baseUsd: parseOptNum(args.base_a_usd),
+        equityBonusUsd: parseOptNum(args.equity_a_usd)
+      },
+      {
+        companyQuery: String(args.company_b || ''),
+        citySlug: args.city_b ? String(args.city_b).toLowerCase() : undefined,
+        baseUsd: parseOptNum(args.base_b_usd),
+        equityBonusUsd: parseOptNum(args.equity_b_usd)
+      },
+      siteUrl
+    )
+    const summary = `${res.verdictEn}\n- ${res.sideA.company.name} (${res.sideA.city.nameEn}): ${formatMoney(res.sideA.totalCompUsd, 'USD')} total -> ${formatMoney(res.sideA.monthlySavingsUsd, 'USD')}/mo net savings [${res.sideA.dolBandLabel}]\n- ${res.sideB.company.name} (${res.sideB.city.nameEn}): ${formatMoney(res.sideB.totalCompUsd, 'USD')} total -> ${formatMoney(res.sideB.monthlySavingsUsd, 'USD')}/mo net savings [${res.sideB.dolBandLabel}]\nInteractive Head-to-Head Offer PK: ${res.visualUrl}\nPrintable Counter-Offer PDF Dossier ($9.90): ${res.dossierUrl}`
+    return {
+      content: [{ type: 'text', text: `${summary}\n\n${JSON.stringify(res, null, 2)}` }],
+      structuredContent: res
+    }
+  }
+
   throw new Error(`Unknown tool: ${name}`)
 }
 
@@ -413,7 +457,7 @@ export async function handleMcpRequest(request: Request, env: Env): Promise<Resp
   if (request.method === 'GET') {
     return Response.json({
       name: 'citynetpay-mcp',
-      version: '2.1.0',
+      version: '2.2.0',
       protocol: 'Model Context Protocol (Streamable HTTP JSON-RPC 2.0)',
       endpoint: '/mcp',
       tools: MCP_TOOLS.map(t => t.name),

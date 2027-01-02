@@ -15,6 +15,7 @@ import {
   simulateCompanyAcrossUsHubs,
   type SalaryBandKey
 } from '../../../shared/engine/companies'
+import { compareCompanyOffers } from '../../../shared/engine/company-compare'
 import { calculateTax } from '../../../shared/tax/registry'
 import type { FilingStatus } from '../../../shared/types/tax'
 import type { HouseholdType, HousingType } from '../../../shared/types/compare'
@@ -314,4 +315,36 @@ export function handleCompanySalary(request: Request, env: Env): Response {
     },
     { headers: CACHE_HEADERS }
   )
+}
+
+export function handleCompareCompanyOffers(request: Request, env: Env): Response {
+  const url = new URL(request.url)
+  const companyA = (url.searchParams.get('company_a') || url.searchParams.get('a') || '').trim()
+  const companyB = (url.searchParams.get('company_b') || url.searchParams.get('b') || '').trim()
+  if (!companyA || !companyB) {
+    return Response.json(
+      { error: 'Both company_a and company_b query parameters are required (e.g. ?company_a=openai&company_b=anthropic).' },
+      { status: 400 }
+    )
+  }
+
+  const cityA = url.searchParams.get('city_a') || undefined
+  const cityB = url.searchParams.get('city_b') || undefined
+  const parseNum = (v: string | null) => (v !== null && Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : undefined)
+  const baseA = parseNum(url.searchParams.get('offer_a') || url.searchParams.get('base_a'))
+  const baseB = parseNum(url.searchParams.get('offer_b') || url.searchParams.get('base_b'))
+  const equityA = parseNum(url.searchParams.get('equity_a'))
+  const equityB = parseNum(url.searchParams.get('equity_b'))
+  const siteUrl = (env.SITE_URL || 'https://citynetpay.com').replace(/\/$/, '')
+
+  try {
+    const res = compareCompanyOffers(
+      { companyQuery: companyA, citySlug: cityA, baseUsd: baseA, equityBonusUsd: equityA },
+      { companyQuery: companyB, citySlug: cityB, baseUsd: baseB, equityBonusUsd: equityB },
+      siteUrl
+    )
+    return Response.json(res, { headers: CACHE_HEADERS })
+  } catch (err: any) {
+    return Response.json({ error: err?.message || 'Failed to compare employers' }, { status: 404 })
+  }
 }

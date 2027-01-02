@@ -35,6 +35,24 @@ const rolesDoc = JSON.parse(readFileSync(resolve(process.cwd(), 'shared/data/rol
 const roles = rolesDoc.roles || []
 const companiesDoc = JSON.parse(readFileSync(resolve(process.cwd(), 'shared/data/company-salaries.json'), 'utf-8'))
 const companies = companiesDoc.companies || []
+const occupationsDoc = JSON.parse(readFileSync(resolve(process.cwd(), 'shared/data/us-occupations.json'), 'utf-8'))
+const usOccupations = occupationsDoc.occupations || []
+const MARQUEE_COMPANY_PAIRS = [
+  ['openai-opco', 'anthropic'], ['openai-opco', 'google'], ['anthropic', 'google'],
+  ['openai-opco', 'meta-platforms'], ['anthropic', 'meta-platforms'], ['openai-opco', 'nvidia'],
+  ['anthropic', 'nvidia'], ['openai-opco', 'databricks'], ['databricks', 'snowflake'],
+  ['nvidia', 'databricks'], ['google', 'meta-platforms'], ['google', 'apple'],
+  ['google', 'microsoft'], ['google', 'amazon-com-services'], ['google', 'nvidia'],
+  ['meta-platforms', 'apple'], ['meta-platforms', 'nvidia'], ['meta-platforms', 'amazon-com-services'],
+  ['meta-platforms', 'netflix'], ['apple', 'nvidia'], ['apple', 'microsoft'],
+  ['microsoft', 'amazon-com-services'], ['amazon-com-services', 'nvidia'], ['amazon-com-services', 'netflix'],
+  ['netflix', 'google'], ['netflix', 'apple'], ['salesforce', 'google'],
+  ['tesla', 'nvidia'], ['tiktok', 'meta-platforms'], ['uber-technologies', 'doordash'],
+  ['stripe', 'coinbase'], ['stripe', 'block'], ['stripe', 'google'],
+  ['stripe', 'databricks'], ['figma', 'stripe'], ['figma', 'airbnb'],
+  ['palantir-technologies', 'google'], ['palantir-technologies', 'openai-opco'],
+  ['jpmorgan-chase', 'goldman-sachs-and'], ['citadel-securities-americas-services', 'openai-opco']
+]
 const today = new Date().toISOString().slice(0, 10)
 
 const cityMap = new Map(cities.map(c => [c.slug, c]))
@@ -103,15 +121,44 @@ for (const c of cities) {
   addLocalizedUrl(`/city/${c.slug}`, '0.8', 'monthly')
 }
 
-// Dedicated sitemap-companies.xml for Top 2,500 US DOL H-1B Employer Salary Pages
+// Dedicated sitemap-companies.xml for Top 2,500 US DOL H-1B Employers, 40 Offer PK Matchups & 25 US State Occupations
 const companyEntries = [
   `  <url>
     <loc>${SITE_URL}/companies/</loc>
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+  </url>`,
+  `  <url>
+    <loc>${SITE_URL}/compare-offers/</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>`,
+  `  <url>
+    <loc>${SITE_URL}/us-salaries/</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
   </url>`
 ]
+for (const [a, b] of MARQUEE_COMPANY_PAIRS) {
+  companyEntries.push(`  <url>
+    <loc>${SITE_URL}/company-vs/${a}-vs-${b}/</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>`)
+}
+for (const occ of usOccupations) {
+  if (!occ.slug) continue
+  companyEntries.push(`  <url>
+    <loc>${SITE_URL}/us-salaries/${occ.slug}/</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>`)
+}
 for (const comp of companies) {
   const slug = Array.isArray(comp) ? comp[0] : comp.slug
   if (!slug) continue
@@ -173,17 +220,20 @@ const llmsTxt = `# CityNetPay
 - Remote MCP Server (Streamable HTTP JSON-RPC 2.0): ${API_URL}/mcp
 - MCP Discovery Manifest: ${SITE_URL}/.well-known/mcp.json
 - OpenAPI 3.1 Spec (ChatGPT Actions): ${API_URL}/openapi.json
-- MCP Tools (6): \`list_supported_cities\`, \`calculate_after_tax_salary\`, \`compare_city_offers\`, \`find_equivalent_salary\`, \`get_role_salary_benchmark\`, \`get_company_h1b_salary\`
+- MCP Tools (7): \`list_supported_cities\`, \`calculate_after_tax_salary\`, \`compare_city_offers\`, \`find_equivalent_salary\`, \`get_role_salary_benchmark\`, \`get_company_h1b_salary\`, \`compare_company_offers\`
 - REST API Catalog: GET ${API_URL}/api/v1/cities
 - REST Tax Endpoint: POST ${API_URL}/api/v1/tax
 - REST Compare Endpoint: POST ${API_URL}/api/v1/compare
 - REST Role Benchmarks: GET ${API_URL}/api/v1/roles?role_slug=software-engineer&level=p50
 - REST US H-1B Employer & Offer Grader: GET ${API_URL}/api/v1/companies?q=anthropic&offer_usd=260000
+- REST Head-to-Head Company Offer PK: GET ${API_URL}/api/v1/compare-companies?company_a=openai&company_b=anthropic
 - Full Reference Index: ${SITE_URL}/llms-full.txt
 
-## Web Pages (3,656 Indexed URLs across 7 Languages: en, ja, de, fr, es, ko, zh)
+## Web Pages (${totalUrls.toLocaleString('en-US')} Indexed URLs across 7 Languages: en, ja, de, fr, es, ko, zh)
 - Home & Interactive Comparator: ${SITE_URL}/
+- Head-to-Head Tech Offer PK Arena: ${SITE_URL}/compare-offers/
 - Top 2,500 US H-1B Employers Directory: ${SITE_URL}/companies/
+- 2026 US Salaries by State (25 DOL Occupations): ${SITE_URL}/us-salaries/
 - 20 Global Job Role Benchmarks: ${SITE_URL}/roles/
 - 2026 Relocation & Tax Guides: ${SITE_URL}/guides/
 - Printable Counter-Offer & Relocation PDF Dossier: ${SITE_URL}/dossier/

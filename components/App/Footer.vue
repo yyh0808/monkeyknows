@@ -38,6 +38,8 @@ const localePath = useLocalePath()
           <ul class="space-y-2 text-xs text-zinc-600 dark:text-zinc-400">
             <li><NuxtLink :to="localePath('/roles')" class="hover:text-emerald-600">Salaries by Job Role (20)</NuxtLink></li>
             <li><NuxtLink to="/companies/" class="hover:text-emerald-600">Top 2,500 Companies (H-1B)</NuxtLink></li>
+            <li><NuxtLink to="/compare-offers/" class="hover:text-emerald-600">Tech Offer PK Comparator</NuxtLink></li>
+            <li><NuxtLink to="/us-salaries/" class="hover:text-emerald-600">US Salaries by State (25)</NuxtLink></li>
             <li><NuxtLink :to="localePath('/guides')" class="hover:text-emerald-600">2026 Relocation Guides</NuxtLink></li>
             <li><NuxtLink :to="localePath('/methodology')" class="hover:text-emerald-600">{{ $t('footer.methodology') }}</NuxtLink></li>
             <li><NuxtLink :to="localePath('/about')" class="hover:text-emerald-600">{{ $t('footer.about') }}</NuxtLink></li>
